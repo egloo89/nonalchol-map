@@ -1,0 +1,4 @@
+Vendored from https://github.com/cloudflare/security-audit-skill (MIT License, see LICENSE)
+Commit: c1c8a8c1471069fb0e188eeaff69b8e8db6564a8
+Copied: 2026-11-29
+Update: re-copy skills/security-audit/ from the upstream repo.
