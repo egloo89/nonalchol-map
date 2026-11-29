@@ -865,7 +865,8 @@
 
   function loadReports() {
     loadHidden();
-    db.collection("reports").where("status", "==", "pending").onSnapshot((snap) => {
+    // 스팸이 몰려도 페이지가 멈추지 않도록 한 번에 최대 300건만 불러온다
+    db.collection("reports").where("status", "==", "pending").limit(300).onSnapshot((snap) => {
       reportsCache = snap.docs.map((d) => normalizeReport(d.id, d.data()));
       reportsCache.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 

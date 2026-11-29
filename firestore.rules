@@ -22,14 +22,48 @@ service cloud.firestore {
     // 제보: 누구나 '대기 중' 새 제보만 보낼 수 있다 (가게 제보 + 정보 수정 신고)
     //       읽기·승인·거절·삭제는 운영자만
     match /reports/{docId} {
-      allow create: if request.resource.data.status == 'pending'
-        && request.resource.data.keys().hasOnly(['type', 'placeId', 'name', 'address', 'lat', 'lng', 'brands',
-                                                 'reason', 'comment', 'reportedBy', 'status', 'createdAt'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 100
-        && request.resource.data.get('comment', '') is string
-        && request.resource.data.get('comment', '').size() <= 500;
+      function optStr(f, max) {
+        return request.resource.data.get(f, '') is string
+          && request.resource.data.get(f, '').size() <= max;
+      }
+      function brandOk(l, i) {
+        return l.size() <= i || (l[i] is string && l[i].size() > 0 && l[i].size() <= 100);
+      }
+      function brandsOk(l) {
+        return l is list && l.size() > 0 && l.size() <= 20
+          && brandOk(l, 0) && brandOk(l, 1) && brandOk(l, 2) && brandOk(l, 3) && brandOk(l, 4)
+          && brandOk(l, 5) && brandOk(l, 6) && brandOk(l, 7) && brandOk(l, 8) && brandOk(l, 9)
+          && brandOk(l, 10) && brandOk(l, 11) && brandOk(l, 12) && brandOk(l, 13) && brandOk(l, 14)
+          && brandOk(l, 15) && brandOk(l, 16) && brandOk(l, 17) && brandOk(l, 18) && brandOk(l, 19);
+      }
+      function commonOk(d) {
+        return d.status == 'pending'
+          && d.createdAt == request.time
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+          && optStr('address', 200)
+          && optStr('comment', 500)
+          && optStr('reportedBy', 100);
+      }
+      function storeReportOk(d) {
+        return d.keys().hasOnly(['name', 'address', 'lat', 'lng', 'brands', 'comment', 'reportedBy', 'status', 'createdAt'])
+          && d.keys().hasAll(['name', 'address', 'lat', 'lng', 'brands', 'status', 'createdAt'])
+          && d.lat is number && d.lat >= -90 && d.lat <= 90
+          && d.lng is number && d.lng >= -180 && d.lng <= 180
+          && brandsOk(d.brands);
+      }
+      function correctionOk(d) {
+        return d.keys().hasOnly(['type', 'placeId', 'name', 'address', 'reason', 'comment', 'reportedBy', 'status', 'createdAt'])
+          && d.keys().hasAll(['type', 'placeId', 'name', 'reason', 'status', 'createdAt'])
+          && d.type == 'correction'
+          && d.placeId is string
+          && d.placeId.matches('^(curated-[^/]{1,150}|[A-Za-z0-9]{20})$')
+          && d.reason in ['폐업했어요', '논알콜 메뉴가 없어졌어요', '주소·위치가 달라요', '다른 정보가 달라요'];
+      }
+      // 문서 ID는 앱이 add()로 만드는 자동 ID(영문·숫자 20자)만 허용한다.
+      // (임의 ID에 따옴표·꺾쇠를 넣어 관리자 화면에 스크립트를 심는 공격을 막는다)
+      allow create: if docId.matches('^[A-Za-z0-9]{20}$')
+        && commonOk(request.resource.data)
+        && (storeReportOk(request.resource.data) || correctionOk(request.resource.data));
       allow read, update, delete: if isOperator();
     }
 
@@ -40,14 +74,24 @@ service cloud.firestore {
     }
 
     // 일자별 방문자 통계 (문서 ID = 한국 날짜 YYYY-MM-DD)
-    // 읽기: 공개(관리자 페이지에서 표시). 쓰기: 한 번에 pageviews +1, visitors +0/+1 만. 삭제 불가
+    // 읽기: 공개(관리자 페이지에서 표시). 쓰기: 한 번에 pageviews +1, visitors +0/+1 만, 오늘(한국 날짜) 문서만. 삭제 불가
     match /stats_daily/{day} {
+      // 문서 ID 날짜(00:00 UTC)가 요청 시각 ±1일 안이어야 한다 (한국 날짜 = UTC+9 이므로 오늘 문서는 항상 이 안에 든다)
+      function isCurrentDay() {
+        let p = day.split('-');
+        let d = timestamp.date(int(p[0]), int(p[1]), int(p[2]));
+        return d > request.time - duration.value(1, 'd')
+          && d < request.time + duration.value(1, 'd');
+      }
       allow read: if true;
       allow create: if day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && isCurrentDay()
         && request.resource.data.keys().hasOnly(['pageviews', 'visitors'])
         && request.resource.data.pageviews == 1
         && request.resource.data.get('visitors', 0) in [0, 1];
-      allow update: if request.resource.data.keys().hasOnly(['pageviews', 'visitors'])
+      allow update: if day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && isCurrentDay()
+        && request.resource.data.keys().hasOnly(['pageviews', 'visitors'])
         && request.resource.data.pageviews == resource.data.pageviews + 1
         && request.resource.data.get('visitors', 0) - resource.data.get('visitors', 0) in [0, 1];
       allow delete: if false;

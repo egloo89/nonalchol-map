@@ -1803,7 +1803,7 @@ function initReportModal() {
     document.querySelectorAll("#report-brands .brand-checkbox.checked").forEach((el) => {
       const val = el.dataset.value;
       if (val === "기타") {
-        const custom = document.getElementById("report-other-brand").value.trim();
+        const custom = document.getElementById("report-other-brand").value.trim().slice(0, 100);
         if (custom) brands.push(custom);
       } else {
         brands.push(val);
@@ -1820,14 +1820,15 @@ function initReportModal() {
     btn.disabled = true;
 
     try {
+      // firestore.rules 의 길이 제한과 맞춘다 (이름 100, 주소 200, 한마디 500, 제보자 100, 브랜드 20개)
       await db.collection("reports").add({
-        name,
-        address,
+        name: name.slice(0, 100),
+        address: address.slice(0, 200),
         lat: reportGeocoderResult.lat,
         lng: reportGeocoderResult.lng,
-        brands,
-        comment: document.getElementById("report-comment").value.trim(),
-        reportedBy: currentUser?.nickname || "익명",
+        brands: brands.slice(0, 20),
+        comment: document.getElementById("report-comment").value.trim().slice(0, 500),
+        reportedBy: String(currentUser?.nickname || "익명").slice(0, 100),
         status: "pending",
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       });
@@ -2293,7 +2294,7 @@ function initCorrection() {
         address: String(place.address || "").slice(0, 200),
         reason,
         comment: document.getElementById("correction-comment").value.trim().slice(0, 300),
-        reportedBy: currentUser?.nickname || "익명",
+        reportedBy: String(currentUser?.nickname || "익명").slice(0, 100),
         status: "pending",
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
       });
