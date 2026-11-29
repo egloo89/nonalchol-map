@@ -1106,7 +1106,7 @@ function formatDistance(m) {
 function placeCardHtml(p, distM) {
   const desc = cleanDescription(p.description);
   return `
-      <div class="place-card${p.id === activePlaceId ? " active" : ""}" role="button" tabindex="0" data-id="${p.id}" onclick="focusPlace('${p.id}')" aria-label="${escapeHtml(p.name)} 지도에서 보기">
+      <div class="place-card${p.id === activePlaceId ? " active" : ""}" role="button" tabindex="0" data-id="${escapeHtml(String(p.id))}" aria-label="${escapeHtml(p.name)} 지도에서 보기">
         <div class="name">${escapeHtml(p.name)}${distM != null ? `<span class="dist">내 위치에서 ${formatDistance(distM)}</span>` : ""}</div>
         <div class="address">📍 ${escapeHtml(p.address)}</div>
         <div class="brands">
@@ -1116,10 +1116,25 @@ function placeCardHtml(p, distM) {
       </div>`;
 }
 
+// 가게 카드 클릭/Enter → 지도에서 보기 (데이터를 onclick 문자열에 넣지 않고 data-id 로 전달)
+function bindPlaceListEvents(container) {
+  if (container.dataset.bound) return;
+  container.dataset.bound = "1";
+  const open = (e) => {
+    const card = e.target.closest(".place-card[data-id]");
+    if (card) focusPlace(card.dataset.id);
+  };
+  container.addEventListener("click", open);
+  container.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); }
+  });
+}
+
 // 목록: 지금 지도에 보이는 가게만, 가까운 순서로. 검색 중이면 화면 밖 결과까지 모두.
 function renderSidebarForView() {
   const container = document.getElementById("place-list");
   if (!container) return;
+  bindPlaceListEvents(container);
   const list = lastFiltered;
 
   if (list.length === 0) {

@@ -367,6 +367,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="firebase-config.js"></script>
+<script src="curated-places.js"></script>
 <script>
   // 카카오맵 SDK (지오코딩용)
   (function() {
@@ -722,6 +723,7 @@
   function loadPlaces() {
     db.collection("places").orderBy("createdAt", "desc").onSnapshot((snap) => {
       const places = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      adminPlaces = places;
       document.getElementById("place-count").textContent = `직접 등록 ${places.length}곳`;
       placesLoaded = true;
       document.getElementById("loading").style.display = "none";
@@ -743,7 +745,7 @@
       const hasCoords = p.lat && p.lng && !(p.lat === 0 && p.lng === 0);
       const coordCell = hasCoords
         ? `<span style="color:#10b981;font-size:11px">✓ ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</span>`
-        : `<span style="color:#ef4444;font-size:11px">❌ 좌표 없음</span><br><button class="btn-fix-coord" onclick="fixCoords('${p.id}','${h(p.address)}')">📍 주소로 재설정</button>`;
+        : `<span style="color:#ef4444;font-size:11px">❌ 좌표 없음</span><br><button class="btn-fix-coord" data-act="fix-coords" data-id="${h(p.id)}">📍 주소로 재설정</button>`;
       return `
       <tr>
         <td class="td-num">${i + 1}</td>
@@ -755,7 +757,7 @@
         <td style="font-size:11px">${coordCell}</td>
         <td>${h(p.addedBy||"익명")}</td>
         <td style="white-space:nowrap">${fmtDate(p.createdAt)}</td>
-        <td class="td-actions"><button class="btn-del" onclick="del('${p.id}')">삭제</button></td>
+        <td class="td-actions"><button class="btn-del" data-act="del-place" data-id="${h(p.id)}">삭제</button></td>
       </tr>`;
     }).join("");
     labelCells("places-table");
@@ -770,6 +772,27 @@
       [...tr.children].forEach((td, i) => { if (heads[i] && !td.dataset.label) td.dataset.label = heads[i]; });
     });
   }
+
+  // 관리 버튼: 데이터를 onclick 문자열에 넣지 않고 data-act / data-id 로만 전달한다 (저장형 XSS 방지)
+  let adminPlaces = [];
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn || !document.getElementById("admin-wrap").contains(btn)) return;
+    const id = btn.dataset.id;
+    switch (btn.dataset.act) {
+      case "approve": approveReport(id); break;
+      case "reject": rejectReport(id); break;
+      case "hide": hideFromReport(id); break;
+      case "resolve": resolveReport(id); break;
+      case "unhide": unhidePlace(id); break;
+      case "del-place": del(id); break;
+      case "fix-coords": {
+        const place = adminPlaces.find((p) => p.id === id);
+        if (place) fixCoords(id, place.address || "");
+        break;
+      }
+    }
+  });
 
   async function fixCoords(id, address) {
     kakao.maps.load(async () => {
@@ -811,17 +834,39 @@
         .sort((a, b) => (b.hiddenAt?.seconds || 0) - (a.hiddenAt?.seconds || 0));
       document.getElementById("hidden-count").textContent = `${hiddenCache.length}곳`;
       document.getElementById("hidden-list").innerHTML = hiddenCache.length
-        ? hiddenCache.map((x) => `<div class="hidden-row"><span class="hn">${h(x.name || x.id)}</span><span class="hr">${h(x.reason || "")} · ${fmtDate(x.hiddenAt)}</span><button class="btn-resolve" onclick="unhidePlace('${h(x.id)}')">다시 보이기</button></div>`).join("")
+        ? hiddenCache.map((x) => `<div class="hidden-row"><span class="hn">${h(x.name || x.id)}</span><span class="hr">${h(x.reason || "")} · ${fmtDate(x.hiddenAt)}</span><button class="btn-resolve" data-act="unhide" data-id="${h(x.id)}">다시 보이기</button></div>`).join("")
         : "숨긴 가게가 없습니다.";
     }, (err) => {
       document.getElementById("hidden-list").textContent = "숨긴 가게 목록을 읽지 못했습니다: " + err.message;
     });
   }
 
+  // 제보는 누구나 쓸 수 있는 데이터라, 화면에 그리거나 가게로 승인하기 전에 타입·길이를 정리한다.
+  // (이상한 값 하나 때문에 제보 목록 전체가 안 그려지거나, 승인된 가게 데이터가 깨지는 것을 막는다)
+  function normalizeReport(id, d) {
+    const str = (v, max) => (typeof v === "string" ? v : v == null ? "" : String(v)).slice(0, max);
+    const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+    return {
+      id,
+      type: d.type === "correction" ? "correction" : "store",
+      placeId: str(d.placeId, 128),
+      name: str(d.name, 100),
+      address: str(d.address, 200),
+      lat: num(d.lat),
+      lng: num(d.lng),
+      brands: Array.isArray(d.brands) ? d.brands.filter((b) => typeof b === "string").map((b) => b.slice(0, 40)).slice(0, 20) : [],
+      reason: str(d.reason, 60),
+      comment: str(d.comment, 500),
+      reportedBy: str(d.reportedBy, 30) || "익명",
+      status: str(d.status, 20),
+      createdAt: d.createdAt && typeof d.createdAt.seconds === "number" ? d.createdAt : null,
+    };
+  }
+
   function loadReports() {
     loadHidden();
     db.collection("reports").where("status", "==", "pending").onSnapshot((snap) => {
-      reportsCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      reportsCache = snap.docs.map((d) => normalizeReport(d.id, d.data()));
       reportsCache.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
       const badge = document.getElementById("report-badge");
@@ -867,13 +912,15 @@
         <td style="font-size:12px">${naverMapCell(r)}</td>
         <td class="td-brands" data-label="신고 사유"><b style="color:#b91c1c">${h(r.reason || "")}</b></td>
         <td class="td-desc" data-label="메모">${h(r.comment||"") || '<span style="color:var(--muted)">없음</span>'}</td>
-        <td style="font-size:11px;color:var(--muted)" data-label="가게 ID">${h(r.placeId || "")}</td>
+        <td data-label="실제 가게">${(() => { const pl = resolvePlace(r.placeId); return pl
+          ? `${h(pl.name)}${pl.name !== r.name ? ' <b style="color:#b91c1c">(신고 이름과 다름!)</b>' : ""}<br><span style="font-size:11px;color:var(--muted)">${h(pl.address || "")}</span>`
+          : '<span style="color:#b91c1c">지도에 없는 가게 ID</span>'; })()}</td>
         <td>${h(r.reportedBy||"익명")}</td>
         <td style="white-space:nowrap">${fmtDate(r.createdAt)}</td>
         <td class="td-actions" style="white-space:nowrap">
-          <button class="btn-hide" onclick="hideFromReport('${r.id}')">🙈 지도에서 숨기기</button>
-          <button class="btn-resolve" onclick="resolveReport('${r.id}')">✓ 확인 완료</button>
-          <button class="btn-del" onclick="rejectReport('${r.id}')">거절</button>
+          <button class="btn-hide" data-act="hide" data-id="${h(r.id)}">🙈 지도에서 숨기기</button>
+          <button class="btn-resolve" data-act="resolve" data-id="${h(r.id)}">✓ 확인 완료</button>
+          <button class="btn-del" data-act="reject" data-id="${h(r.id)}">거절</button>
         </td>
       </tr>` : `
       <tr>
@@ -889,8 +936,8 @@
         <td>${h(r.reportedBy||"익명")}</td>
         <td style="white-space:nowrap">${fmtDate(r.createdAt)}</td>
         <td class="td-actions" style="white-space:nowrap">
-          <button class="btn-approve" onclick="approveReport('${r.id}')">✓ 승인</button>
-          <button class="btn-del" onclick="rejectReport('${r.id}')">거절</button>
+          <button class="btn-approve" data-act="approve" data-id="${h(r.id)}">✓ 승인</button>
+          <button class="btn-del" data-act="reject" data-id="${h(r.id)}">거절</button>
         </td>
       </tr>
     `).join("");
@@ -954,14 +1001,27 @@
     }
   }
 
+  // 신고에 적힌 가게 ID로 '실제' 가게를 찾는다 (신고자가 적은 이름은 믿지 않는다)
+  function resolvePlace(placeId) {
+    if (!placeId) return null;
+    return adminPlaces.find((p) => p.id === placeId)
+      || (typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES.find((p) => p.id === placeId) : null)
+      || null;
+  }
+
   // 정보 수정 신고: 가게를 지도에서 숨기고(폐업 등) 신고는 처리 완료로
   async function hideFromReport(id) {
     const r = reportsCache.find((x) => x.id === id);
     if (!r || !r.placeId) return;
-    if (!confirm(`'${r.name}' 가게를 지도에서 숨길까요?\n사유: ${r.reason || "-"}\n(관리자 페이지 아래 '숨긴 가게'에서 다시 보이게 할 수 있습니다)`)) return;
+    const place = resolvePlace(r.placeId);
+    if (!place) {
+      alert("이 신고의 가게 ID와 일치하는 가게가 지도에 없어서 숨길 수 없습니다.\n'확인 완료' 또는 '거절'로 정리해 주세요.");
+      return;
+    }
+    if (!confirm(`'${place.name}' 가게를 지도에서 숨길까요?\n주소: ${place.address || "-"}\n신고 사유: ${r.reason || "-"}\n(관리자 페이지 아래 '숨긴 가게'에서 다시 보이게 할 수 있습니다)`)) return;
     try {
-      await db.collection("hidden_places").doc(r.placeId).set({
-        name: r.name || "",
+      await db.collection("hidden_places").doc(place.id).set({
+        name: place.name || "",
         reason: r.reason || "",
         reportId: r.id,
         hiddenAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -1005,7 +1065,7 @@
 
   function h(s) {
     if (!s) return "";
-    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
 </script>
 <script src="analytics.js"></script>
