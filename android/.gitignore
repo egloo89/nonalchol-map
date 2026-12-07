@@ -1,0 +1,11 @@
+# 서명 키·비밀번호·빌드 결과물은 절대 올리지 않는다
+*.keystore
+*.jks
+key.properties
+local.properties
+*.aab
+*.apk
+*.idsig
+.gradle/
+build/
+app/build/

@@ -295,4 +295,11 @@ T = [
 'Ver na Amazon',
 'Ver Amazon (exterior)',
 'Ver Coupang (Coreia)',
+# 구글 플레이 후원
+'Pague uma bebida sem álcool ao desenvolvedor',
+'Bebida pequena',
+'Bebida grande',
+'Pago pelo Google Play',
+'Obrigado! Seu apoio mantém isto vivo 🍻',
+'Pagamento cancelado',
 ]

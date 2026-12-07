@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 휴대폰 언어별 앱 이름 -->
+<resources>
+    <string name="launcherName">Carte Sans Alcool</string>
+    <string name="appName">Carte Sans Alcool</string>
+</resources>
