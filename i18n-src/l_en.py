@@ -287,4 +287,12 @@ T = [
 'Restaurant & café',
 'Open in Google Maps',
 'Website',
+# 해외 구입(아마존)
+'Buy on Amazon',
+'Alcohol-free spirits',
+'Alcohol-free cocktails',
+'Alcohol-free sparkling',
+'View on Amazon',
+'Show Amazon (overseas)',
+'Show Coupang (Korea)',
 ]

@@ -1,0 +1,104 @@
+// =====================================================
+// 해외 사용자용 구입 링크 (아마존 제휴)
+// - 한국(서울 시간대 또는 한국어)이면 기존 쿠팡 목록을 그대로 보여준다.
+// - 그 밖의 나라는 그 나라 아마존의 '검색 결과' 링크를 보여준다.
+//   (아마존 정책상 상품 이미지는 가져오지 않고 글자 링크만 쓴다)
+// - 아마존 제휴 가입 후 받은 추적 ID 를 AMAZON_TAGS 에 넣으면 수수료가 붙는다.
+//   ID 가 비어 있는 나라는 일반 링크로 나가고, 제휴 고지 문구도 숨긴다.
+// =====================================================
+(function () {
+  "use strict";
+  var T = typeof window.t === "function" ? window.t : function (s) { return s; };
+
+  var AMAZON_TAGS = {
+    us: "", // 예: "nonalcmap-20"
+    uk: "",
+    jp: "",
+    ca: "",
+    au: "",
+    br: "",
+  };
+  var STORES = {
+    us: { host: "www.amazon.com", label: "Amazon.com" },
+    uk: { host: "www.amazon.co.uk", label: "Amazon.co.uk" },
+    jp: { host: "www.amazon.co.jp", label: "Amazon.co.jp" },
+    ca: { host: "www.amazon.ca", label: "Amazon.ca" },
+    au: { host: "www.amazon.com.au", label: "Amazon.com.au" },
+    br: { host: "www.amazon.com.br", label: "Amazon.com.br" },
+  };
+  // 나라별 검색어 (그 나라에서 실제로 쓰는 말)
+  var SEARCHES = {
+    us: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"], ["🍾", "논알콜 스파클링", "non alcoholic sparkling wine"]],
+    uk: [["🍺", "논알콜 맥주", "alcohol free beer"], ["🍷", "논알콜 와인", "alcohol free wine"], ["🥃", "논알콜 증류주", "alcohol free spirits"], ["🍹", "논알콜 칵테일", "alcohol free cocktails"], ["🍾", "논알콜 스파클링", "alcohol free prosecco"]],
+    jp: [["🍺", "논알콜 맥주", "ノンアルコールビール"], ["🍷", "논알콜 와인", "ノンアルコールワイン"], ["🍋", "논알콜 사와", "ノンアルコール サワー"], ["🥃", "논알콜 증류주", "ノンアルコール ジン"], ["🍾", "논알콜 스파클링", "ノンアルコール スパークリング"]],
+    ca: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"]],
+    au: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"]],
+    br: [["🍺", "논알콜 맥주", "cerveja sem álcool"], ["🍷", "논알콜 와인", "vinho sem álcool"], ["🍹", "논알콜 칵테일", "drink sem álcool"]],
+  };
+
+  function region() {
+    var tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    var lang = (navigator.language || "").toLowerCase();
+    if (tz === "Asia/Seoul" || lang.indexOf("ko") === 0) return "kr";
+    if (tz === "Europe/London" || /-gb$/.test(lang)) return "uk";
+    if (tz === "Asia/Tokyo" || lang.indexOf("ja") === 0) return "jp";
+    if (/^Australia\//.test(tz)) return "au";
+    if (/^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Maceio|Santarem|Noronha)/.test(tz) || lang === "pt-br") return "br";
+    if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Whitehorse|Yellowknife|Iqaluit)/.test(tz) || /-ca$/.test(lang)) return "ca";
+    return "us";
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function amazonUrl(code, q) {
+    var tag = AMAZON_TAGS[code];
+    return "https://" + STORES[code].host + "/s?k=" + encodeURIComponent(q) + (tag ? "&tag=" + encodeURIComponent(tag) : "");
+  }
+
+  function renderAmazon(code) {
+    var box = document.getElementById("amazon-list");
+    var items = SEARCHES[code] || SEARCHES.us;
+    box.innerHTML =
+      '<section class="cat"><div class="cat-title" style="background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%)">' +
+      '<span class="emoji">🛒</span><span>' + esc(T("아마존에서 사기")) + '</span><span class="count" data-no-i18n>' + esc(STORES[code].label) + '</span></div>' +
+      '<div class="grid">' + items.map(function (it) {
+        return '<a class="product amazon" href="' + esc(amazonUrl(code, it[2])) + '" target="_blank" rel="noopener sponsored">' +
+          '<div class="thumb"><span class="ph">' + it[0] + '</span></div>' +
+          '<div class="body"><div class="name">' + esc(T(it[1])) + '</div>' +
+          '<div class="price" data-no-i18n>“' + esc(it[2]) + '”</div>' +
+          '<div class="buy">' + esc(T("아마존에서 보기")) + ' →</div></div></a>';
+      }).join("") + '</div></section>';
+    var disc = document.getElementById("amazon-disclosure");
+    disc.style.display = AMAZON_TAGS[code] ? "block" : "none";
+  }
+
+  var subKo = null;
+  function show(r) {
+    var kr = r === "kr";
+    var sub = document.querySelector("header p");
+    if (sub) {
+      if (subKo === null) subKo = "엄선한 논알콜 맥주·사와·하이볼·제로 탄산·와인을 쿠팡에서 바로 구매하세요";
+      sub.textContent = kr ? T(subKo) : T("인기 논알콜 음료 둘러보기");
+    }
+    document.getElementById("shop-list").style.display = kr ? "" : "none";
+    document.getElementById("coupang-disclosure").style.display = kr ? "" : "none";
+    document.getElementById("amazon-wrap").style.display = kr ? "none" : "";
+    if (!kr) renderAmazon(r);
+    var sw = document.getElementById("store-switch");
+    if (sw) sw.textContent = kr ? T("해외 아마존 보기") : T("한국 쿠팡 보기");
+    sw && (sw.dataset.target = kr ? (region() === "kr" ? "us" : region()) : "kr");
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var r = region();
+    show(r);
+    var sw = document.getElementById("store-switch");
+    if (sw) sw.addEventListener("click", function () { show(sw.dataset.target); });
+    // 해외 사용자는 '지도로 돌아가기'를 해외 지도로
+    var back = document.querySelector(".back-link");
+    var world = false;
+    try { world = localStorage.getItem("nam_region") !== "kr" && r !== "kr"; } catch (e) {}
+    if (back && world) back.setAttribute("href", "world.html");
+  });
+})();
