@@ -302,4 +302,6 @@ T = [
 'Se paga con Google Play',
 '¡Gracias! Tu apoyo nos permite seguir 🍻',
 'Pago cancelado',
+# 개인정보처리방침
+'Política de privacidad',
 ]
