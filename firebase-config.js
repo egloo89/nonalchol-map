@@ -61,3 +61,12 @@ async function isAdminEmailAsync(email) {
   try { return ADMIN_EMAIL_HASHES.includes(await adminEmailHash(email)); } catch (e) { return false; }
 }
 
+
+// =====================================================
+// 구글 지도 JavaScript 키 (해외 지도 world.html 전용)
+// 브라우저에 공개되는 키이므로 구글 클라우드 콘솔에서
+// nonalchol-map.vercel.app 주소에서만 작동하도록 잠가 두었다.
+// 지도 불러오기 하루 330회 상한, 월 1만 원 예산 알림 설정됨.
+// =====================================================
+
+const GOOGLE_MAPS_KEY = "AIzaSyBMmyGeyg7OmOiKW_BQCB2wuK_oOSYaKd0";

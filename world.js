@@ -1,0 +1,358 @@
+// =====================================================
+// 논알콜맵 월드 — 한국 밖 가게를 구글 지도로 보여준다
+// - 한국 지도(index.html, 카카오맵)와 따로 돈다. 구글 지도는 이 페이지에서만 불러온다.
+// - 가게 = 코드에 넣어 둔 해외 가게(world-places.js) + Firestore 에 승인된 한국 밖 가게
+// - Firestore 읽기는 한국 지도와 같은 저장본(localStorage)을 같이 쓴다
+// - 사용자 글·가게 정보는 화면에 넣기 전에 모두 esc() 로 이스케이프한다
+// =====================================================
+(function () {
+  "use strict";
+  var T = typeof window.t === "function" ? window.t : function (s) { return s; };
+  try { localStorage.setItem("nam_region", "world"); } catch (e) {}
+
+  var CITIES = [
+    { id: "nyc", ko: "뉴욕", lat: 40.728, lng: -73.985, zoom: 12, tz: ["America/New_York"] },
+    { id: "la", ko: "LA", lat: 34.05, lng: -118.3, zoom: 11, tz: ["America/Los_Angeles"] },
+    { id: "london", ko: "런던", lat: 51.513, lng: -0.12, zoom: 12, tz: ["Europe/London"] },
+    { id: "sydney", ko: "시드니", lat: -33.84, lng: 151.22, zoom: 11, tz: ["Australia/Sydney"] },
+    { id: "toronto", ko: "토론토", lat: 43.656, lng: -79.39, zoom: 12, tz: ["America/Toronto"] },
+    { id: "tokyo", ko: "도쿄", lat: 35.672, lng: 139.72, zoom: 12, tz: ["Asia/Tokyo"] },
+  ];
+  // 한국 범위(대략) — 이 안의 가게는 한국 지도에서 보여주므로 여기선 뺀다
+  function inKorea(lat, lng) { return lat > 32.8 && lat < 38.8 && lng > 124.3 && lng < 131.2; }
+
+  var map = null, info = null, markers = new Map();
+  var places = [];
+  var activeCity = null;
+  var query = "";
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+  function safeUrl(u) { return /^https:\/\//i.test(String(u || "")) ? String(u) : ""; }
+  function toast(msg) {
+    var el = $("w-toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("show"); }, 2800);
+  }
+
+  // ─── 가게 목록 (Firestore 저장본 공유) ───────────
+  var CACHE_KEY = "nam_places_cache_v1";
+  var FULL_MS = 6 * 60 * 60 * 1000;
+  function plain(v) {
+    if (v && typeof v.toMillis === "function" && typeof v.seconds === "number") return { seconds: v.seconds, nanoseconds: v.nanoseconds || 0 };
+    if (Array.isArray(v)) return v.map(plain);
+    if (v && typeof v === "object") { var o = {}; Object.keys(v).forEach(function (k) { o[k] = plain(v[k]); }); return o; }
+    return v;
+  }
+  function readCache() {
+    try { var v = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); return v && Array.isArray(v.items) ? v : null; } catch (e) { return null; }
+  }
+  function writeCache(items, at) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: at, items: items })); } catch (e) {} }
+
+  function dbWorld(items) {
+    return items.filter(function (p) {
+      var lat = Number(p.lat), lng = Number(p.lng);
+      return lat && lng && !inKorea(lat, lng);
+    }).map(function (p) {
+      return { id: String(p.id), name: p.name, address: p.address || "", lat: Number(p.lat), lng: Number(p.lng), kind: "bar", allNA: false, note: p.description || "", fromDb: true };
+    });
+  }
+  function setPlaces(dbItems) {
+    var curated = (window.WORLD_PLACES || []).slice();
+    var seen = new Set(curated.map(function (p) { return (p.name + "|" + p.lat.toFixed(3)).toLowerCase(); }));
+    var extra = dbWorld(dbItems || []).filter(function (p) { return !seen.has((p.name + "|" + p.lat.toFixed(3)).toLowerCase()); });
+    places = curated.concat(extra);
+    if (map) { drawMarkers(); renderList(); }
+  }
+
+  function initFirebase() {
+    try {
+      if (!window.firebase || typeof FIREBASE_CONFIG === "undefined") return null;
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      return firebase.firestore();
+    } catch (e) { return null; }
+  }
+  var db = initFirebase();
+
+  function loadDbPlaces() {
+    var cached = readCache();
+    if (cached) setPlaces(cached.items); else setPlaces([]);
+    if (!db) return;
+    var now = Date.now();
+    if (cached && now - cached.at <= FULL_MS) return; // 한국 지도와 같은 주기로만 새로 읽는다
+    db.collection("places").get().then(function (snap) {
+      var items = snap.docs.map(function (d) { return plain(Object.assign({ id: d.id }, d.data())); });
+      writeCache(items, now);
+      setPlaces(items);
+    }).catch(function () {});
+  }
+
+  // ─── 구글 지도 ─────────────────────────────────
+  function gLang() {
+    var l = (window.I18N && I18N.lang) || "ko";
+    return { "zh-Hans": "zh-CN", "zh-Hant": "zh-TW", pt: "pt-BR" }[l] || l;
+  }
+  function loadGoogle() {
+    if (typeof GOOGLE_MAPS_KEY === "undefined" || !GOOGLE_MAPS_KEY) { $("w-msg").textContent = T("지도를 불러오지 못했어요."); return; }
+    window.__namInitWorld = initMap;
+    var s = document.createElement("script");
+    s.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(GOOGLE_MAPS_KEY) +
+      "&v=weekly&loading=async&language=" + encodeURIComponent(gLang()) + "&callback=__namInitWorld";
+    s.async = true;
+    s.onerror = function () { $("w-msg").textContent = T("지도를 불러오지 못했어요."); };
+    document.head.appendChild(s);
+    // 하루 사용량 상한 등으로 인증이 거부되면 구글이 이 함수를 부른다
+    window.gm_authFailure = function () { $("w-msg").textContent = T("지금은 지도를 불러올 수 없어요. 잠시 후 다시 시도해 주세요."); };
+  }
+
+  function pinIcon(allNA) {
+    var c = allNA ? "#10b981" : "#2563eb";
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48"><path d="M20 47s16-15.6 16-27A16 16 0 0 0 4 20c0 11.4 16 27 16 27z" fill="' + c + '" stroke="#fff" stroke-width="2"/><text x="20" y="24.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">NON</text></svg>';
+    return { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg), scaledSize: new google.maps.Size(34, 41), anchor: new google.maps.Point(17, 41) };
+  }
+
+  function kindLabel(p) {
+    var k = { bar: "논알콜 바", shop: "논알콜 바틀숍", restaurant: "식당·카페", cafe: "식당·카페" }[p.kind] || "논알콜 바";
+    return T(k);
+  }
+  function cityName(id) { var c = CITIES.find(function (x) { return x.id === id; }); return c ? T(c.ko) : ""; }
+
+  function infoHtml(p) {
+    var gq = encodeURIComponent(p.name + " " + (p.address || ""));
+    var gUrl = "https://www.google.com/maps/search/?api=1&query=" + gq + (p.placeId ? "&query_place_id=" + encodeURIComponent(p.placeId) : "");
+    var site = safeUrl(p.url);
+    return '<div class="w-iw">' +
+      '<div class="n" data-no-i18n>' + esc(p.name) + '</div>' +
+      '<span class="w-tag' + (p.allNA ? " all" : "") + '">' + esc(p.allNA ? T("전부 논알콜") : T("논알콜 메뉴 있음")) + '</span>' +
+      '<span class="w-tag">' + esc(kindLabel(p)) + '</span>' +
+      '<div class="a" data-no-i18n>📍 ' + esc(p.address) + '</div>' +
+      (p.note ? '<div class="note" data-no-i18n>' + esc(p.note) + '</div>' : "") +
+      '<div class="row">' +
+        '<a class="g" href="' + esc(gUrl) + '" target="_blank" rel="noopener">' + esc(T("구글 지도에서 보기")) + '</a>' +
+        (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + esc(T("공식 사이트")) + '</a>' : "") +
+        '<button type="button" data-share="' + esc(p.id) + '">' + esc(T("공유")) + '</button>' +
+        '<button type="button" data-fix="' + esc(p.id) + '">' + esc(T("정보가 달라요")) + '</button>' +
+      '</div></div>';
+  }
+
+  function openPlace(p, pan) {
+    var m = markers.get(p.id);
+    if (!m) return;
+    if (pan) { map.panTo(m.getPosition()); if (map.getZoom() < 14) map.setZoom(14); }
+    info.setContent(infoHtml(p));
+    info.open({ map: map, anchor: m });
+    try { history.replaceState(null, "", "?place=" + encodeURIComponent(p.id)); } catch (e) {}
+  }
+
+  function drawMarkers() {
+    markers.forEach(function (m) { m.setMap(null); });
+    markers.clear();
+    places.forEach(function (p) {
+      var m = new google.maps.Marker({ position: { lat: p.lat, lng: p.lng }, map: map, title: p.name, icon: pinIcon(p.allNA) });
+      m.addListener("click", function () { openPlace(p, false); });
+      markers.set(p.id, m);
+    });
+  }
+
+  function matches(p) {
+    if (!query) return true;
+    var hay = (p.name + " " + p.address + " " + cityName(p.city) + " " + (CITIES.find(function (c) { return c.id === p.city; }) || {}).id).toLowerCase();
+    return hay.indexOf(query) !== -1;
+  }
+  function dist(a, b) {
+    var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+    var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  }
+
+  function renderList() {
+    if (!map) return;
+    var list = places.filter(matches);
+    markers.forEach(function (m, id) {
+      var p = places.find(function (x) { return x.id === id; });
+      m.setVisible(!!p && matches(p));
+    });
+    var b = map.getBounds();
+    var c = map.getCenter();
+    var center = c ? { lat: c.lat(), lng: c.lng() } : { lat: 0, lng: 0 };
+    var inView = b ? list.filter(function (p) { return b.contains({ lat: p.lat, lng: p.lng }); }) : list;
+    var shown = (inView.length ? inView : list).slice().sort(function (a, b2) { return dist(center, a) - dist(center, b2); }).slice(0, 60);
+    $("w-count").textContent = inView.length ? T("이 지도에 {0}곳", inView.length) : T("가까운 가게 {0}곳", shown.length);
+    var box = $("w-list");
+    if (!shown.length) { box.innerHTML = '<div class="w-empty">' + esc(T("아직 등록된 가게가 없어요. 아는 곳을 제보해 주세요!")) + '</div>'; return; }
+    box.innerHTML = shown.map(function (p) {
+      return '<button type="button" class="w-item" data-id="' + esc(p.id) + '">' +
+        '<div class="n" data-no-i18n>' + esc(p.name) + '</div>' +
+        '<div class="s"><span class="w-tag' + (p.allNA ? " all" : "") + '">' + esc(p.allNA ? T("전부 논알콜") : T("논알콜 메뉴 있음")) + '</span>' +
+        esc(cityName(p.city) || "") + (p.city ? " · " : "") + esc(kindLabel(p)) + '</div></button>';
+    }).join("");
+  }
+
+  function renderCities() {
+    var nav = $("w-cities");
+    nav.innerHTML = '<button type="button" class="w-city" data-city="all">' + esc(T("전체")) + '</button>' +
+      CITIES.map(function (c) { return '<button type="button" class="w-city" data-city="' + c.id + '">' + esc(T(c.ko)) + '</button>'; }).join("");
+    nav.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-city]"); if (!b) return;
+      goCity(b.dataset.city);
+    });
+  }
+  function goCity(id) {
+    activeCity = id;
+    document.querySelectorAll(".w-city").forEach(function (b) { b.classList.toggle("active", b.dataset.city === id); });
+    if (!map) return;
+    var c = CITIES.find(function (x) { return x.id === id; });
+    if (c) { map.setCenter({ lat: c.lat, lng: c.lng }); map.setZoom(c.zoom); }
+    else fitAll();
+  }
+  function fitAll() {
+    if (!places.length) { map.setCenter({ lat: 30, lng: 0 }); map.setZoom(2); return; }
+    var b = new google.maps.LatLngBounds();
+    places.forEach(function (p) { b.extend({ lat: p.lat, lng: p.lng }); });
+    map.fitBounds(b, 40);
+  }
+  function guessCity() {
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      var c = CITIES.find(function (x) { return x.tz.indexOf(tz) !== -1; });
+      return c ? c.id : null;
+    } catch (e) { return null; }
+  }
+
+  function initMap() {
+    $("w-msg").style.display = "none";
+    map = new google.maps.Map($("w-map"), {
+      center: { lat: 30, lng: 0 }, zoom: 2,
+      mapTypeControl: false, streetViewControl: false, fullscreenControl: false,
+      clickableIcons: false, gestureHandling: "greedy",
+    });
+    info = new google.maps.InfoWindow();
+    drawMarkers();
+    map.addListener("idle", renderList);
+
+    var sp = new URLSearchParams(location.search);
+    var pid = sp.get("place");
+    var target = pid && places.find(function (p) { return p.id === pid; });
+    if (target) { map.setCenter({ lat: target.lat, lng: target.lng }); map.setZoom(15); setTimeout(function () { openPlace(target, false); }, 300); }
+    else goCity(sp.get("city") || guessCity() || "all");
+  }
+
+  // ─── 이벤트 ───────────────────────────────────
+  document.addEventListener("click", function (e) {
+    var it = e.target.closest(".w-item");
+    if (it) { var p = places.find(function (x) { return x.id === it.dataset.id; }); if (p) { openPlace(p, true); if (innerWidth < 769) $("w-sheet").classList.add("collapsed"); } return; }
+    var sh = e.target.closest("[data-share]");
+    if (sh) { sharePlace(sh.getAttribute("data-share")); return; }
+    var fx = e.target.closest("[data-fix]");
+    if (fx) { openFix(fx.getAttribute("data-fix")); return; }
+    if (e.target.closest("[data-close]") || e.target.classList.contains("w-overlay")) { closeOverlays(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeOverlays(); });
+  $("w-sheet-toggle").addEventListener("click", function () {
+    var s = $("w-sheet"); s.classList.toggle("collapsed");
+    this.textContent = s.classList.contains("collapsed") ? T("목록 보기") : T("지도 보기");
+  });
+  $("w-search").addEventListener("input", function () { query = this.value.trim().toLowerCase(); renderList(); });
+  $("w-korea").addEventListener("click", function () { try { localStorage.setItem("nam_region", "kr"); } catch (e) {} });
+
+  function sharePlace(id) {
+    var p = places.find(function (x) { return x.id === id; }); if (!p) return;
+    var url = location.origin + "/world.html?place=" + encodeURIComponent(id);
+    var title = T("{0} · 논알콜맵", p.name);
+    if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast(T("링크 복사됨 ✓ 붙여넣어 보내세요")); }, function () { toast(url); });
+  }
+
+  function closeOverlays() {
+    document.querySelectorAll(".w-overlay.active").forEach(function (o) { o.classList.remove("active"); o.setAttribute("aria-hidden", "true"); });
+  }
+  function openOverlay(id) { var o = $(id); o.classList.add("active"); o.setAttribute("aria-hidden", "false"); }
+
+  // ─── 정보 수정 신고 ───────────────────────────
+  var fixTarget = null;
+  function openFix(id) {
+    fixTarget = places.find(function (x) { return x.id === id; }); if (!fixTarget) return;
+    $("w-fix-form").reset();
+    $("w-fix-place").textContent = fixTarget.name + " · " + (fixTarget.address || "");
+    openOverlay("w-fix");
+  }
+  $("w-fix-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var r = document.querySelector('input[name="w-reason"]:checked');
+    if (!fixTarget || !r || !db) return;
+    var btn = $("w-fix-submit"); btn.disabled = true;
+    db.collection("reports").add({
+      type: "correction",
+      placeId: String(fixTarget.id),
+      name: String(fixTarget.name || "").slice(0, 100),
+      address: String(fixTarget.address || "").slice(0, 200),
+      reason: r.value,
+      comment: $("w-fix-comment").value.trim().slice(0, 300),
+      reportedBy: "익명",
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    }).then(function () { closeOverlays(); toast(T("신고가 접수됐어요. 확인 후 반영할게요 🙏")); })
+      .catch(function () { toast(T("신고를 보내지 못했어요. 잠시 후 다시 시도해 주세요.")); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  // ─── 가게 제보 (구글 장소 검색) ─────────────────
+  var picked = null, acReady = false;
+  $("w-report-btn").addEventListener("click", function () {
+    picked = null; $("w-report-form").reset(); $("w-picked").style.display = "none";
+    openOverlay("w-report");
+    setupAutocomplete();
+  });
+  async function setupAutocomplete() {
+    if (acReady || !window.google || !google.maps || !google.maps.importLibrary) return;
+    acReady = true;
+    try {
+      var lib = await google.maps.importLibrary("places");
+      var pac = new lib.PlaceAutocompleteElement({});
+      $("w-ac").appendChild(pac);
+      var onPick = async function (ev) {
+        try {
+          var place = ev.placePrediction ? ev.placePrediction.toPlace() : ev.place;
+          await place.fetchFields({ fields: ["displayName", "formattedAddress", "location"] });
+          var loc = place.location;
+          picked = { name: String(place.displayName || "").slice(0, 100), address: String(place.formattedAddress || "").slice(0, 200), lat: loc.lat(), lng: loc.lng() };
+          var box = $("w-picked");
+          box.textContent = "✓ " + picked.name + " — " + picked.address;
+          box.style.display = "block";
+        } catch (err) { toast(T("가게 정보를 가져오지 못했어요. 다시 골라 주세요.")); }
+      };
+      pac.addEventListener("gmp-select", onPick);
+      pac.addEventListener("gmp-placeselect", onPick);
+    } catch (e) {
+      acReady = false;
+      $("w-ac").textContent = T("지금은 가게 검색을 쓸 수 없어요. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+  $("w-report-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!picked) { toast(T("가게를 검색하고 목록에서 선택해 주세요.")); return; }
+    var kinds = Array.from(document.querySelectorAll('input[name="w-kind"]:checked')).map(function (i) { return i.value; });
+    if (!kinds.length) { toast(T("논알콜 종류를 1개 이상 선택해 주세요.")); return; }
+    if (!db) { toast(T("오류가 발생했습니다. 다시 시도해 주세요.")); return; }
+    var btn = $("w-report-submit"); btn.disabled = true;
+    db.collection("reports").add({
+      name: picked.name,
+      address: picked.address,
+      lat: picked.lat,
+      lng: picked.lng,
+      brands: kinds.slice(0, 20),
+      comment: $("w-comment").value.trim().slice(0, 500),
+      reportedBy: "익명",
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    }).then(function () { closeOverlays(); toast(T("제보 완료! 관리자 확인 후 지도에 표시됩니다. 🙏")); })
+      .catch(function () { toast(T("제보 중 오류가 발생했습니다. 다시 시도해 주세요.")); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  // ─── 시작 ─────────────────────────────────────
+  renderCities();
+  loadDbPlaces();
+  loadGoogle();
+})();

@@ -39,6 +39,20 @@
   <link rel="stylesheet" href="style.css" />
   <!-- 다국어 (8개 언어) -->
   <script src="i18n.js"></script>
+  <!-- 해외에서 처음 들어오면 해외 지도(world.html)로 보낸다. 검색 로봇·한국어 사용자·직접 고른 경우는 제외 -->
+  <script>
+    (function () {
+      try {
+        var sp = new URLSearchParams(location.search);
+        if (sp.get("region") === "kr") { localStorage.setItem("nam_region", "kr"); return; }
+        if (localStorage.getItem("nam_region") === "kr") return;
+        if (/bot|crawl|spider|slurp|yeti|daum|naver|google|bing|kakaotalk-scrap|facebookexternalhit/i.test(navigator.userAgent)) return;
+        if (sp.get("place") || sp.get("p")) return;
+        var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "";
+        if (tz !== "Asia/Seoul" && !/^ko/i.test(navigator.language || "")) location.replace("/world.html");
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- 구조화 데이터 (검색엔진 인식용) -->
   <script type="application/ld+json">
@@ -114,6 +128,7 @@
     </div>
   </div>
   <a href="admin.html" class="btn-admin-link" id="btn-admin-link" style="display:none">관리자</a>
+  <a href="world.html" id="btn-world-link">🌍 해외 지도</a>
   <a href="shop.html" class="btn-shop-link" id="btn-shop-link">🛒 논알콜 구입</a>
   <button id="btn-report-place">📢 가게 제보</button>
   <button id="btn-share-pc" type="button">🔗 공유</button>
@@ -194,6 +209,7 @@
     <!-- 모바일 전용: 지도 위 pill 버튼 -->
     <div id="mobile-map-pills">
       <a href="shop.html" class="map-pill">🛒 논알콜 구입</a>
+      <a href="world.html" class="map-pill">🌍 해외</a>
       <button id="mobile-report-pill" type="button" class="map-pill">📢 가게제보</button>
       <button id="mobile-secret-pill" type="button" class="map-pill">🤫 시크릿</button>
     </div>

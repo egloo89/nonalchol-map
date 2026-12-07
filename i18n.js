@@ -205,7 +205,11 @@
   }
 
   function translateEl(el) {
-    if (skipped(el)) return;
+    if (skipped(el)) {
+      // 입력칸(textarea) 안의 글은 사용자 글이라 두고, 안내 문구(placeholder)만 바꾼다
+      if (el && el.nodeName === "TEXTAREA" && !(el.closest && el.closest("[data-no-i18n]"))) translateAttrs(el);
+      return;
+    }
     if (el.attributes) translateAttrs(el);
     var txt = el.textContent;
     if (!txt || !HANGUL.test(txt)) {
@@ -255,7 +259,7 @@
           if (m.target.nodeType === 1 && m.addedNodes.length && inlineOnly(m.target)) translateEl(m.target);
         } else if (m.type === "characterData") {
           translateNode(m.target);
-        } else if (m.type === "attributes" && m.target.nodeType === 1 && !skipped(m.target)) {
+        } else if (m.type === "attributes" && m.target.nodeType === 1 && (!skipped(m.target) || m.target.nodeName === "TEXTAREA")) {
           translateAttrs(m.target);
         }
       }
