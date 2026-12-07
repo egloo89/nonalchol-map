@@ -136,8 +136,11 @@
     return { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg), scaledSize: new google.maps.Size(34, 41), anchor: new google.maps.Point(17, 41) };
   }
 
+  // 전부 논알콜인 전문점만 '논알콜 바/바틀숍', 나머지는 일반 업종 이름(바·펍, 판매점, 식당·카페)
   function kindLabel(p) {
-    var k = { bar: "논알콜 바", shop: "논알콜 바틀숍", restaurant: "식당·카페", cafe: "식당·카페" }[p.kind] || "논알콜 바";
+    var k = p.allNA
+      ? ({ shop: "논알콜 바틀숍", restaurant: "식당·카페", cafe: "식당·카페" }[p.kind] || "논알콜 바")
+      : ({ shop: "판매점", restaurant: "식당·카페", cafe: "식당·카페" }[p.kind] || "바·펍");
     return T(k);
   }
   function cityName(id) { var c = CITIES.find(function (x) { return x.id === id; }); return c ? T(c.ko) : ""; }
