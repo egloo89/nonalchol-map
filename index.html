@@ -37,6 +37,8 @@
   <meta name="theme-color" content="#ffffff" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="style.css" />
+  <!-- 다국어 (8개 언어) -->
+  <script src="i18n.js"></script>
 
   <!-- 구조화 데이터 (검색엔진 인식용) -->
   <script type="application/ld+json">
@@ -99,6 +101,7 @@
     <span class="hs-acct"><strong>하나은행</strong> 415-910260-48807 박건휘</span>
   </div>
   <div class="header-actions">
+  <button type="button" class="lang-btn" data-lang-open aria-label="Language">🌐 <span data-lang-label>KO</span></button>
   <span class="count-badge" id="place-count">0개 가게</span>
   <div id="auth-section">
     <div id="auth-logged-out">
@@ -123,6 +126,7 @@
 <div id="mobile-topbar">
   <div class="mobile-non-icon">NON</div>
   <button id="mobile-search-pill" type="button" class="mobile-search-pill">🔍 논알콜 판매 가게 검색</button>
+  <button type="button" class="lang-btn mobile-lang-btn" data-lang-open aria-label="Language">🌐</button>
   <div class="mobile-avatar-wrap">
     <button id="mobile-avatar-btn" type="button" class="mobile-avatar-btn" aria-label="내 정보">
       <img id="mobile-user-photo" alt="" />
@@ -438,7 +442,7 @@
     </span>
     공유 버튼 누르기 <small class="step-hint">(안 보이면 <b>⋯</b> 버튼 → 공유)</small>
     <br />
-    <span class="step-num">2</span> <b>홈 화면에 추가</b> 선택
+    <span class="step-num">2</span> <span><b>홈 화면에 추가</b> 선택</span>
   </div>
   <div class="install-steps" id="install-steps-menu" hidden>
     <span class="step-num">1</span> 오른쪽 위(또는 아래) <b>⋮ 메뉴</b> 누르기

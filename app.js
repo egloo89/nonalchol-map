@@ -2276,6 +2276,9 @@ function closeShare() {
   overlay.setAttribute("aria-hidden", "true");
 }
 
+// 다국어: i18n.js 가 없을 때도 동작하도록
+if (typeof window.t !== "function") window.t = (ko, ...a) => ko.replace(/\{(\d)\}/g, (_, i) => (a[+i] ?? ""));
+
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {
     const ta = document.createElement("textarea");
@@ -2290,10 +2293,10 @@ async function copyText(text) {
 
 async function shareNative(source) {
   if (!navigator.share) return false;
-  const title = shareTarget ? `${shareTarget.name} - 논알콜맵` : SHARE_TITLE;
+  const title = shareTarget ? t("{0} - 논알콜맵", shareTarget.name) : t(SHARE_TITLE);
   const text = shareTarget
-    ? `여기 ${placeDrinksText(shareTarget) || "논알콜"} 있대요 🍻 ${shareTarget.address || ""}`
-    : SHARE_TEXT;
+    ? t("여기 {0} 있대요 🍻 {1}", placeDrinksText(shareTarget) || t("논알콜"), shareTarget.address || "")
+    : t(SHARE_TEXT);
   try {
     await navigator.share({ title, text, url: shareUrl(source) });
     return true;
@@ -2310,16 +2313,16 @@ function shareKakao() {
     Kakao.Share.sendDefault({
       objectType: "feed",
       content: {
-        title: shareTarget ? `${shareTarget.name} · 논알콜맵` : "논알콜맵",
+        title: shareTarget ? t("{0} · 논알콜맵", shareTarget.name) : t("논알콜맵"),
         description: shareTarget
-          ? `여기 ${placeDrinksText(shareTarget) || "논알콜"} 있대요 🍻\n📍 ${shareTarget.address || ""}`
-          : "논알콜 맥주·하이볼·칵테일·와인 파는 가게를 지도에서 찾아보세요 🍻",
+          ? t("여기 {0} 있대요 🍻\n📍 {1}", placeDrinksText(shareTarget) || t("논알콜"), shareTarget.address || "")
+          : t("논알콜 맥주·하이볼·칵테일·와인 파는 가게를 지도에서 찾아보세요 🍻"),
         imageUrl: SHARE_BASE_URL + "icon-512.png",
         imageWidth: 512,
         imageHeight: 512,
         link: { mobileWebUrl: url, webUrl: url },
       },
-      buttons: [{ title: shareTarget ? "가게 위치 보기" : "지도 보기", link: { mobileWebUrl: url, webUrl: url } }],
+      buttons: [{ title: shareTarget ? t("가게 위치 보기") : t("지도 보기"), link: { mobileWebUrl: url, webUrl: url } }],
     });
     return true;
   } catch (e) {
