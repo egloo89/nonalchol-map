@@ -1,7 +1,8 @@
 // =====================================================
-// 논알콜맵 월드 — 한국 밖 가게를 구글 지도로 보여준다
-// - 한국 지도(index.html, 카카오맵)와 따로 돈다. 구글 지도는 이 페이지에서만 불러온다.
-// - 가게 = 코드에 넣어 둔 해외 가게(world-places.js) + Firestore 에 승인된 한국 밖 가게
+// 논알콜맵 월드 — 한국어가 아닌 사용자용 구글 지도 (한국 + 해외 가게 전부)
+// - 한국어 사용자는 카카오맵(index.html)을 쓰고, 다른 언어는 이 페이지로 온다.
+// - 가게 = 한국 가게(curated-places.js) + 해외 가게(world-places.js) + Firestore 에 승인된 가게
+//   (운영자가 숨긴 가게 hidden_places 는 뺀다)
 // - Firestore 읽기는 한국 지도와 같은 저장본(localStorage)을 같이 쓴다
 // - 사용자 글·가게 정보는 화면에 넣기 전에 모두 esc() 로 이스케이프한다
 // =====================================================
@@ -11,6 +12,7 @@
   try { localStorage.setItem("nam_region", "world"); } catch (e) {}
 
   var CITIES = [
+    { id: "seoul", ko: "서울", lat: 37.5565, lng: 126.978, zoom: 12, tz: ["Asia/Seoul"] },
     { id: "nyc", ko: "뉴욕", lat: 40.728, lng: -73.985, zoom: 12, tz: ["America/New_York"] },
     { id: "la", ko: "LA", lat: 34.05, lng: -118.3, zoom: 11, tz: ["America/Los_Angeles"] },
     { id: "london", ko: "런던", lat: 51.513, lng: -0.12, zoom: 12, tz: ["Europe/London"] },
@@ -50,20 +52,42 @@
   }
   function writeCache(items, at) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: at, items: items })); } catch (e) {} }
 
-  function dbWorld(items) {
-    return items.filter(function (p) {
-      var lat = Number(p.lat), lng = Number(p.lng);
-      return lat && lng && !inKorea(lat, lng);
-    }).map(function (p) {
-      return { id: String(p.id), name: p.name, address: p.address || "", lat: Number(p.lat), lng: Number(p.lng), kind: "bar", allNA: false, note: p.description || "", fromDb: true };
-    });
+  // 한국 가게(카카오맵 쪽 데이터)를 이 지도의 모양으로 바꾼다
+  function fromKorea(p) {
+    var lat = Number(p.lat), lng = Number(p.lng);
+    if (!lat || !lng) return null;
+    var venue = { bar: "bar", restaurant: "restaurant", cafe: "cafe", shop: "shop" }[p.venueType] || "bar";
+    return {
+      id: String(p.id), name: String(p.name || ""), address: String(p.address || ""), lat: lat, lng: lng,
+      kind: venue, allNA: false, brands: Array.isArray(p.brands) ? p.brands.slice(0, 4) : [],
+      city: inKorea(lat, lng) ? "seoul" : "", korea: inKorea(lat, lng),
+    };
   }
+  var hiddenIds = new Set();
+  var dbCache = [];
+  function keyOf(p) { return (String(p.name) + "|" + Number(p.lat).toFixed(3)).toLowerCase(); }
   function setPlaces(dbItems) {
-    var curated = (window.WORLD_PLACES || []).slice();
-    var seen = new Set(curated.map(function (p) { return (p.name + "|" + p.lat.toFixed(3)).toLowerCase(); }));
-    var extra = dbWorld(dbItems || []).filter(function (p) { return !seen.has((p.name + "|" + p.lat.toFixed(3)).toLowerCase()); });
-    places = curated.concat(extra);
+    if (dbItems) dbCache = dbItems;
+    var world = (window.WORLD_PLACES || []).slice();
+    var seen = new Set(world.map(keyOf));
+    var fromDb = dbCache.map(fromKorea).filter(Boolean).filter(function (p) { return !seen.has(keyOf(p)); });
+    fromDb.forEach(function (p) { seen.add(keyOf(p)); });
+    var kr = (typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES : []).map(fromKorea).filter(Boolean)
+      .filter(function (p) { return !seen.has(keyOf(p)); });
+    places = world.concat(fromDb, kr).filter(function (p) { return !hiddenIds.has(p.id); });
     if (map) { drawMarkers(); renderList(); }
+  }
+  function loadHidden() {
+    var KEY = "nam_hidden_cache_v1";
+    var c = null;
+    try { c = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (c && Array.isArray(c.items)) { hiddenIds = new Set(c.items); setPlaces(); }
+    if ((c && Date.now() - c.at <= FULL_MS) || !db) return;
+    db.collection("hidden_places").get().then(function (snap) {
+      var ids = snap.docs.map(function (d) { return d.id; });
+      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), items: ids })); } catch (e) {}
+      hiddenIds = new Set(ids); setPlaces();
+    }).catch(function () {});
   }
 
   function initFirebase() {
@@ -128,6 +152,7 @@
       '<span class="w-tag">' + esc(kindLabel(p)) + '</span>' +
       '<div class="a" data-no-i18n>📍 ' + esc(p.address) + '</div>' +
       (p.note ? '<div class="note" data-no-i18n>' + esc(p.note) + '</div>' : "") +
+      (p.brands && p.brands.length ? '<div class="note">' + p.brands.map(function (b) { return '<span class="w-tag">' + esc(T(b)) + '</span>'; }).join("") + '</div>' : "") +
       '<div class="row">' +
         '<a class="g" href="' + esc(gUrl) + '" target="_blank" rel="noopener">' + esc(T("구글 지도에서 보기")) + '</a>' +
         (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + esc(T("공식 사이트")) + '</a>' : "") +
@@ -354,5 +379,6 @@
   // ─── 시작 ─────────────────────────────────────
   renderCities();
   loadDbPlaces();
+  loadHidden();
   loadGoogle();
 })();

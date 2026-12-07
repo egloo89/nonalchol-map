@@ -29,6 +29,7 @@
     // 앱(구글 플레이) 안에서는 계좌 후원·홈 화면 추가 안내를 숨긴다 (구글 결제 정책)
     "html.is-twa #header-support,html.is-twa .secret-support,html.is-twa #install-banner,html.is-twa [data-web-only]{display:none!important}",
     "html:not(.is-twa) [data-app-only]{display:none!important}",
+    "html:not([lang=ko]) [data-ko-only]{display:none!important}",
     // 한국 은행 계좌 후원은 해외 사용자에게 의미가 없어 한국어일 때만 보여준다
     "html:not([lang=ko]) #header-support,html:not([lang=ko]) .secret-support{display:none!important}",
     ".lang-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid #e5e7eb;background:#fff;color:#111827;border-radius:999px;padding:6px 10px;font:600 13px/1 inherit;cursor:pointer;white-space:nowrap}",
@@ -311,6 +312,9 @@
     try { localStorage.setItem(STORE_KEY, code); } catch (e) {}
     var u = new URL(location.href);
     u.searchParams.delete("lang");
+    // 지도 화면이면: 한국어 → 카카오맵(/), 그 밖의 언어 → 구글 지도(/world.html)
+    var onMap = /^\/(index\.html)?$/.test(u.pathname) || /^\/world(\.html)?$/.test(u.pathname);
+    if (onMap) u.pathname = code === "ko" ? "/" : "/world.html";
     location.replace(u.toString());
   }
 

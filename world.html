@@ -19,6 +19,7 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
   <script src="firebase-config.js"></script>
+  <script src="curated-places.js"></script>
   <script src="world-places.js"></script>
   <style>
     :root { --primary:#2563eb; --accent:#10b981; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --bg:#f8fafc; }
@@ -100,7 +101,7 @@
   <input id="w-search" type="search" placeholder="가게, 도시 검색" aria-label="가게, 도시 검색" />
   <button type="button" class="w-pill primary" id="w-report-btn">📢 <span class="w-hide-sm">가게 제보</span></button>
   <a class="w-pill w-hide-sm" href="shop.html">🛒 논알콜 구입</a>
-  <a class="w-pill" href="/?region=kr" id="w-korea">🇰🇷 <span class="w-hide-sm">한국 지도</span></a>
+  <a class="w-pill" href="/?region=kr" id="w-korea" data-ko-only>🇰🇷 <span class="w-hide-sm">한국 지도</span></a>
   <button type="button" class="w-pill lang-btn" data-lang-open aria-label="Language">🌐</button>
 </header>
 
