@@ -64,9 +64,9 @@ async function isAdminEmailAsync(email) {
 
 // =====================================================
 // 구글 지도 JavaScript 키 (해외 지도 world.html 전용)
-// 브라우저에 공개되는 키이므로 구글 클라우드 콘솔에서
+// Firebase 와 같은 구글 클라우드 프로젝트(non-alchol-map)의 키. 브라우저에 공개되는 키이므로
 // nonalchol-map.vercel.app 주소에서만 작동하도록 잠가 두었다.
 // 지도 불러오기 하루 330회 상한, 월 1만 원 예산 알림 설정됨.
 // =====================================================
 
-const GOOGLE_MAPS_KEY = "AIzaSyBMmyGeyg7OmOiKW_BQCB2wuK_oOSYaKd0";
+const GOOGLE_MAPS_KEY = "AIzaSyAZhdqA2SvJj7aYGZ7po5xbV-OuH2EYOvQ";
