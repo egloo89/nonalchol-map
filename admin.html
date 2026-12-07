@@ -363,6 +363,14 @@
   </main>
 </div>
 
+<script>
+  // 관리자 페이지에서 가게를 추가·수정·삭제·숨김하면 지도 쪽 저장본이 낡게 된다.
+  // 관리자가 지도로 돌아가면 전체를 새로 읽도록 저장본을 지운다.
+  try { localStorage.removeItem("nam_places_cache_v1"); localStorage.removeItem("nam_hidden_cache_v1"); } catch (e) {}
+  window.addEventListener("pagehide", function () {
+    try { localStorage.removeItem("nam_places_cache_v1"); localStorage.removeItem("nam_hidden_cache_v1"); } catch (e) {}
+  });
+</script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>

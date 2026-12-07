@@ -877,50 +877,129 @@ function openModalWithPlaceData(place) {
 
 let prevPlaceCount = -1;
 
-function loadPlaces() {
-  watchHiddenPlaces();
-  db.collection("places")
-    .onSnapshot((snapshot) => {
-      const fromDb = snapshot.docs
-        .map((doc) => ({ id: doc.id, ...doc.data() }))
-        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-      const seen = new Set(fromDb.map(placeKey));
-      const curatedSource = typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES : [];
-      const curated = curatedSource.filter((place) => !seen.has(placeKey(place)));
-      allPlacesRaw = fromDb.concat(curated);
-      places = allPlacesRaw.filter((p) => !hiddenPlaceIds.has(p.id));
-      console.log("[loadPlaces] 가게 수:", places.length);
+// ─── 가게 목록: 한 번 읽고 휴대폰에 저장해 두기 ─────────────
+// Firestore 읽기 비용을 줄이려고 실시간 감시(onSnapshot) 대신 이렇게 한다.
+//  1) 저장해 둔 목록이 있으면 바로 지도에 그린다 (읽기 0번)
+//  2) 저장한 지 6시간이 안 됐으면 '새로 추가된 가게'만 물어본다 (새 가게가 없으면 읽기 1번)
+//  3) 6시간이 지났거나 저장본이 없으면 전체를 한 번 읽어 다시 저장한다 (수정·삭제·숨김 반영)
+//  주소에 ?refresh=1 을 붙이면 저장본을 무시하고 전체를 새로 읽는다.
+const PLACES_CACHE_KEY = "nam_places_cache_v1";
+const HIDDEN_CACHE_KEY = "nam_hidden_cache_v1";
+const PLACES_FULL_REFRESH_MS = 6 * 60 * 60 * 1000;
 
-      // 지도가 열린 상태에서 새 가게가 승인/추가되면 알려준다
-      if (prevPlaceCount !== -1 && places.length > prevPlaceCount) {
-        const newest = places[0]; // 가장 최근 추가된 가게
-        if (newest && Number(newest.lat) && Number(newest.lng)) {
-          showToast(`새 가게 '${newest.name}'가 지도에 추가됐어요!`, "success");
-        }
-      }
-      prevPlaceCount = places.length;
-
-      updateCount(places.length);
-      renderFilterBar();
-      applyFilters();
-    }, (err) => {
-      console.error("[loadPlaces] Firestore 오류 (보안 규칙 확인 필요):", err.code, err.message);
-      showToast("데이터를 불러오는 중 오류가 발생했습니다. (F12 콘솔 확인)", "error");
-    });
+function cacheRead(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || "null");
+    return v && typeof v.at === "number" && Array.isArray(v.items) ? v : null;
+  } catch (e) { return null; }
+}
+function cacheWrite(key, items, at) {
+  try { localStorage.setItem(key, JSON.stringify({ at, items })); } catch (e) {}
+}
+function forceRefreshRequested() {
+  try { return new URLSearchParams(location.search).get("refresh") === "1"; } catch (e) { return false; }
+}
+// Firestore Timestamp 등은 저장할 수 없으니 { seconds, nanoseconds } 모양으로 바꿔 둔다 (기존 코드가 .seconds 를 쓴다)
+function plainValue(v) {
+  if (v && typeof v.toMillis === "function" && typeof v.seconds === "number") {
+    return { seconds: v.seconds, nanoseconds: v.nanoseconds || 0 };
+  }
+  if (Array.isArray(v)) return v.map(plainValue);
+  if (v && typeof v === "object") {
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = plainValue(v[k]);
+    return o;
+  }
+  return v;
+}
+function placeFromDoc(doc) {
+  return plainValue({ id: doc.id, ...doc.data() });
 }
 
-// 운영자가 숨긴 가게 목록 (hidden_places/{가게ID}). 읽지 못해도 지도는 그대로 동작한다.
-function watchHiddenPlaces() {
+let dbPlaces = [];
+
+function applyPlaces(fromDbList, { announce = false } = {}) {
+  const fromDb = fromDbList
+    .slice()
+    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const seen = new Set(fromDb.map(placeKey));
+  const curatedSource = typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES : [];
+  const curated = curatedSource.filter((place) => !seen.has(placeKey(place)));
+  allPlacesRaw = fromDb.concat(curated);
+  places = allPlacesRaw.filter((p) => !hiddenPlaceIds.has(p.id));
+  console.log("[loadPlaces] 가게 수:", places.length);
+
+  // 새 가게가 승인/추가됐으면 알려준다
+  if (announce && prevPlaceCount !== -1 && places.length > prevPlaceCount) {
+    const newest = places[0]; // 가장 최근 추가된 가게
+    if (newest && Number(newest.lat) && Number(newest.lng)) {
+      showToast(`새 가게 '${newest.name}'가 지도에 추가됐어요!`, "success");
+    }
+  }
+  prevPlaceCount = places.length;
+
+  updateCount(places.length);
+  renderFilterBar();
+  applyFilters();
+}
+
+async function loadPlaces() {
+  loadHiddenPlaces();
+  const cached = forceRefreshRequested() ? null : cacheRead(PLACES_CACHE_KEY);
+  if (cached) {
+    dbPlaces = cached.items;
+    applyPlaces(dbPlaces);
+  }
+  try {
+    const now = Date.now();
+    if (!cached || now - cached.at > PLACES_FULL_REFRESH_MS) {
+      // 전체를 한 번 읽어 저장
+      const snap = await db.collection("places").get();
+      dbPlaces = snap.docs.map(placeFromDoc);
+      cacheWrite(PLACES_CACHE_KEY, dbPlaces, now);
+      applyPlaces(dbPlaces, { announce: !!cached });
+      return;
+    }
+    // 저장본 이후에 새로 추가된 가게만 읽는다
+    const newestMs = dbPlaces.reduce((m, p) => Math.max(m, (p.createdAt?.seconds || 0) * 1000 + Math.floor((p.createdAt?.nanoseconds || 0) / 1e6)), 0);
+    if (!newestMs) return;
+    const snap = await db.collection("places")
+      .where("createdAt", ">", firebase.firestore.Timestamp.fromMillis(newestMs))
+      .get();
+    if (snap.empty) return;
+    const byId = new Map(dbPlaces.map((p) => [p.id, p]));
+    snap.docs.forEach((doc) => byId.set(doc.id, placeFromDoc(doc)));
+    dbPlaces = Array.from(byId.values());
+    cacheWrite(PLACES_CACHE_KEY, dbPlaces, cached.at); // 전체 새로 읽기 시각은 그대로 둔다
+    applyPlaces(dbPlaces, { announce: true });
+  } catch (err) {
+    console.error("[loadPlaces] Firestore 오류 (보안 규칙 확인 필요):", err.code, err.message);
+    if (!cached) showToast("데이터를 불러오는 중 오류가 발생했습니다. (F12 콘솔 확인)", "error");
+  }
+}
+
+// 운영자가 숨긴 가게 목록 (hidden_places/{가게ID}). 가게 목록과 같은 방식으로 6시간마다 한 번만 읽는다.
+// 읽지 못해도 지도는 그대로 동작한다.
+async function loadHiddenPlaces() {
   if (!window.db) return;
-  db.collection("hidden_places").onSnapshot((snap) => {
-    hiddenPlaceIds = new Set(snap.docs.map((d) => d.id));
+  const applyHidden = (ids) => {
+    hiddenPlaceIds = new Set(ids);
     if (!allPlacesRaw.length) return;
     places = allPlacesRaw.filter((p) => !hiddenPlaceIds.has(p.id));
     prevPlaceCount = places.length;
     updateCount(places.length);
     renderFilterBar();
     applyFilters();
-  }, () => {});
+  };
+  const cached = forceRefreshRequested() ? null : cacheRead(HIDDEN_CACHE_KEY);
+  if (cached) applyHidden(cached.items);
+  if (cached && Date.now() - cached.at <= PLACES_FULL_REFRESH_MS) return;
+  try {
+    const snap = await db.collection("hidden_places").get();
+    const ids = snap.docs.map((d) => d.id);
+    cacheWrite(HIDDEN_CACHE_KEY, ids, Date.now());
+    applyHidden(ids);
+  } catch (e) {}
 }
 
 // ─── Firestore: 가게 추가 ──────────────────────────
@@ -1600,6 +1679,7 @@ document.getElementById("add-form").addEventListener("submit", async (e) => {
     });
 
     closeModal();
+    loadPlaces(); // 방금 추가한 가게만 새로 읽어 저장본에 더한다
     showToast(`'${name}' 가게가 등록되었습니다!`, "success");
     map.panTo(new kakao.maps.LatLng(geocoderResult.lat, geocoderResult.lng));
     map.setLevel(3);
