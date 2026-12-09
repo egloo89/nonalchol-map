@@ -304,4 +304,14 @@ T = [
 'Pago cancelado',
 # 개인정보처리방침
 'Política de privacidad',
+# 공유 카드·광고
+"Compartir como imagen para historia",
+"Aquí puedes beber sin alcohol 🍻",
+"Encontrado en Mapa Sin Alcohol",
+"Imagen guardada. ¡Súbela a tu historia!",
+"No se pudo crear la imagen",
+"Anuncio",
+"Quitar anuncios",
+"Anuncios eliminados. ¡Gracias! 🍻",
+"Puedes quitar los anuncios en la app de Google Play",
 ]

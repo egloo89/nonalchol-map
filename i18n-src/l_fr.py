@@ -304,4 +304,14 @@ T = [
 'Paiement annulé',
 # 개인정보처리방침
 'Politique de confidentialité',
+# 공유 카드·광고
+"Partager en image pour story",
+"Ici, on peut boire sans alcool 🍻",
+"Trouvé sur Carte Sans Alcool",
+"Image enregistrée. Publiez-la dans votre story !",
+"Impossible de créer l'image",
+"Annonce",
+"Supprimer les pubs",
+"Pubs supprimées. Merci ! 🍻",
+"Vous pouvez supprimer les pubs dans l'app Google Play",
 ]

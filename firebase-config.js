@@ -70,3 +70,9 @@ async function isAdminEmailAsync(email) {
 // =====================================================
 
 const GOOGLE_MAPS_KEY = "AIzaSyAZhdqA2SvJj7aYGZ7po5xbV-OuH2EYOvQ";
+
+// ─── 구글 애드센스 (사이트 승인 후 채운다) ───────────
+// 게시자 ID(ca-pub-...)와 광고 단위 ID는 웹페이지에 원래 공개되는 값이라 여기 둬도 된다.
+// 둘 중 하나라도 비어 있으면 광고를 띄우지 않는다 (ads.js).
+window.ADSENSE_CLIENT = "";
+window.ADSENSE_SLOT = "";

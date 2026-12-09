@@ -33,6 +33,7 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
   }
   function safeUrl(u) { return /^https:\/\//i.test(String(u || "")) ? String(u) : ""; }
+  window.NAMToast = function (m) { toast(m); };
   function toast(msg) {
     var el = $("w-toast"); el.textContent = msg; el.classList.add("show");
     clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove("show"); }, 2800);
@@ -160,6 +161,7 @@
         '<a class="g" href="' + esc(gUrl) + '" target="_blank" rel="noopener">' + esc(T("구글 지도에서 보기")) + '</a>' +
         (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + esc(T("공식 사이트")) + '</a>' : "") +
         '<button type="button" data-share="' + esc(p.id) + '">' + esc(T("공유")) + '</button>' +
+        '<button type="button" data-story="' + esc(p.id) + '">' + esc(T("스토리 이미지로 공유")) + '</button>' +
         '<button type="button" data-fix="' + esc(p.id) + '">' + esc(T("정보가 달라요")) + '</button>' +
       '</div></div>';
   }
@@ -272,6 +274,8 @@
     if (it) { var p = places.find(function (x) { return x.id === it.dataset.id; }); if (p) { openPlace(p, true); if (innerWidth < 769) $("w-sheet").classList.add("collapsed"); } return; }
     var sh = e.target.closest("[data-share]");
     if (sh) { sharePlace(sh.getAttribute("data-share")); return; }
+    var st = e.target.closest("[data-story]");
+    if (st) { storyPlace(st.getAttribute("data-story")); return; }
     var fx = e.target.closest("[data-fix]");
     if (fx) { openFix(fx.getAttribute("data-fix")); return; }
     if (e.target.closest("[data-close]") || e.target.classList.contains("w-overlay")) { closeOverlays(); }
@@ -290,6 +294,13 @@
     var title = T("{0} · 논알콜맵", p.name);
     if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast(T("링크 복사됨 ✓ 붙여넣어 보내세요")); }, function () { toast(url); });
+  }
+
+  function storyPlace(id) {
+    var p = places.find(function (x) { return x.id === id; }); if (!p || !window.NAMShareCard) return;
+    var tags = [p.allNA ? T("전부 논알콜") : T("논알콜 메뉴 있음"), kindLabel(p)].concat((p.brands || []).map(function (b) { return T(b); }));
+    window.NAMShareCard.share({ name: p.name, address: p.address, tags: tags,
+      url: location.origin + "/world.html?place=" + encodeURIComponent(id) });
   }
 
   function closeOverlays() {

@@ -2260,6 +2260,8 @@ function openShare(place) {
     if (title) title.textContent = "친구에게 논알콜맵 알려주기";
     if (sub) sub.innerHTML = "술 줄이고 싶은 친구, 운전하는 친구,<br>임산부 친구에게 논알콜 파는<br>가게 지도를 보내 주세요 🍻";
   }
+  const storyBtn = document.getElementById("share-story");
+  if (storyBtn) storyBtn.hidden = !(shareTarget && window.NAMShareCard);
   const urlEl = document.getElementById("share-url");
   if (urlEl) {
     let shown = shareUrl("share_link").replace(/^https:\/\//, "").replace(/[?&]utm_source=[^&]*/, "").replace(/\/$/, "");
@@ -2422,6 +2424,12 @@ function initShare() {
   });
   document.getElementById("share-native")?.addEventListener("click", async () => {
     if (await shareNative("share_app")) closeShare();
+  });
+  document.getElementById("share-story")?.addEventListener("click", async () => {
+    if (!shareTarget || !window.NAMShareCard) return;
+    const p = shareTarget;
+    const tags = (p.brands || []).map((b) => b.replace(" (종류 무관)", ""));
+    await window.NAMShareCard.share({ name: p.name, address: p.address, tags, url: shareUrl("share_story") });
   });
   document.getElementById("share-copy")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
