@@ -335,67 +335,64 @@ function initAuth() {
   document.getElementById("btn-naver-login")?.addEventListener("click", naverLogin);
 }
 
-// ─── 카카오 로그인 (클라이언트 전용) ───────────────
+// ─── 카카오 로그인 ─────────────────────────────────
+// 1) 브라우저: JavaScript 키(KAKAO_MAP_KEY, 도메인 제한됨)로 Kakao.Auth.authorize → 인가 코드
+// 2) 서버(/api/kakao-token): REST API 키 + 클라이언트 시크릿으로 토큰 발급 (키는 Vercel 환경변수에만 있음)
+// REST API 키는 브라우저 코드·저장소에 두지 않는다.
+const KAKAO_STATE_KEY = "kakaoState";
+
 function kakaoRedirectUri() {
-  return location.origin + location.pathname;
+  // 서버(api/kakao-token.js)의 허용 목록과 카카오 콘솔 Redirect URI 에 등록된 주소
+  return location.origin + (location.pathname === "/index.html" ? "/index.html" : "/");
 }
 
 function kakaoLogin() {
   setAuthError("");
-  if (typeof KAKAO_REST_KEY === "undefined" || !KAKAO_REST_KEY) {
-    setAuthError("카카오 로그인 준비 중입니다. (REST API 키 등록 필요)");
+  if (!window.Kakao || typeof KAKAO_MAP_KEY === "undefined" || !KAKAO_MAP_KEY) {
+    setAuthError("카카오 로그인을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
     return;
   }
-  // REST API 방식 authorize (토큰 발급과 동일한 client_id 사용)
-  const url =
-    "https://kauth.kakao.com/oauth/authorize?response_type=code" +
-    `&client_id=${KAKAO_REST_KEY}` +
-    `&redirect_uri=${encodeURIComponent(kakaoRedirectUri())}`;
-  location.href = url;
+  try {
+    if (!Kakao.isInitialized()) Kakao.init(KAKAO_MAP_KEY);
+    // 로그인 위조(CSRF) 방지: 돌아왔을 때 같은 값인지 확인한다
+    const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    try { sessionStorage.setItem(KAKAO_STATE_KEY, state); } catch (e) {}
+    Kakao.Auth.authorize({ redirectUri: kakaoRedirectUri(), state });
+  } catch (e) {
+    console.error("카카오 로그인 시작 오류", e);
+    setAuthError("카카오 로그인을 시작하지 못했습니다.");
+  }
 }
 
 async function handleKakaoRedirect() {
   const params = new URLSearchParams(location.search);
   const code = params.get("code");
   if (!code) return;
-  // 네이버 로그인 코드와 구분 (state가 있으면 네이버)
-  if (params.get("state") && sessionStorage.getItem("naverState")) return;
-  if (typeof KAKAO_REST_KEY === "undefined" || !KAKAO_REST_KEY) return;
+  let expected = null;
+  try { expected = sessionStorage.getItem(KAKAO_STATE_KEY); } catch (e) {}
+  // 카카오 로그인으로 우리가 보낸 요청이 아니면(네이버 등) 건드리지 않는다
+  if (!expected || params.get("state") !== expected) return;
+  try { sessionStorage.removeItem(KAKAO_STATE_KEY); } catch (e) {}
   // URL 정리 (코드 노출 방지 / 새로고침 시 재요청 방지)
   history.replaceState({}, "", location.pathname);
 
   try {
-    const res = await fetch("https://kauth.kakao.com/oauth/token", {
+    const res = await fetch("/api/kakao-token", {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
-      body: new URLSearchParams({
-        grant_type: "authorization_code",
-        client_id: KAKAO_REST_KEY,
-        redirect_uri: kakaoRedirectUri(),
-        code,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, redirectUri: kakaoRedirectUri() }),
     });
-    const token = await res.json();
-    if (!token.access_token) {
-      console.error("카카오 토큰 발급 실패", token);
-      showToast("카카오 로그인에 실패했습니다.", "error");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.profile) {
+      console.error("카카오 로그인 서버 오류", res.status, data.error);
+      showToast(data.error === "not_configured" ? "카카오 로그인 점검 중입니다. 구글·네이버 로그인을 이용해 주세요." : "카카오 로그인에 실패했습니다.", "error");
       return;
     }
-    // 사용자 정보 조회 (access token만 있으면 OK)
-    const meRes = await fetch("https://kapi.kakao.com/v2/user/me", {
-      headers: { Authorization: "Bearer " + token.access_token },
-    });
-    const me = await meRes.json();
-    const profile = me.kakao_account?.profile || {};
-    const nickname = profile.nickname || me.properties?.nickname || "카카오사용자";
-    const photoURL =
-      profile.thumbnail_image_url || profile.profile_image_url ||
-      me.properties?.thumbnail_image || me.properties?.profile_image || "";
-    const email = me.kakao_account?.email || "";
-    if (window.Kakao?.Auth?.setAccessToken) {
-      try { Kakao.Auth.setAccessToken(token.access_token); } catch {}
+    const { id, nickname, photoURL, email } = data.profile;
+    if (data.accessToken && window.Kakao?.Auth?.setAccessToken) {
+      try { Kakao.Auth.setAccessToken(data.accessToken); } catch (e) {}
     }
-    setExternalUser("kakao", String(me.id), nickname, photoURL, email);
+    setExternalUser("kakao", String(id), nickname, photoURL, email);
     showToast(`${nickname}님 환영합니다!`, "success");
   } catch (e) {
     console.error("카카오 로그인 처리 오류", e);
