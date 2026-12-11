@@ -370,8 +370,13 @@ async function handleKakaoRedirect() {
   if (!code) return;
   let expected = null;
   try { expected = sessionStorage.getItem(KAKAO_STATE_KEY); } catch (e) {}
-  // 카카오 로그인으로 우리가 보낸 요청이 아니면(네이버 등) 건드리지 않는다
-  if (!expected || params.get("state") !== expected) return;
+  // 로그인 위조 방지 값이 다르거나 사라졌으면(카카오톡 앱에서 다른 탭으로 돌아온 경우 등) 처리하지 않는다.
+  // ?code 는 카카오 로그인만 쓴다 (네이버는 주소 # 뒤로 돌아온다).
+  if (!expected || params.get("state") !== expected) {
+    history.replaceState({}, "", location.pathname);
+    showToast("카카오 로그인을 다시 시도해 주세요.", "error");
+    return;
+  }
   try { sessionStorage.removeItem(KAKAO_STATE_KEY); } catch (e) {}
   // URL 정리 (코드 노출 방지 / 새로고침 시 재요청 방지)
   history.replaceState({}, "", location.pathname);

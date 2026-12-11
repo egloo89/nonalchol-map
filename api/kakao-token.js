@@ -3,7 +3,7 @@
 // 카카오 문서: 인가 코드 → 토큰 요청은 REST API 키(+ 클라이언트 시크릿)로 '서버에서' 해야 한다.
 // 그래서 REST 키와 시크릿은 코드/저장소에 두지 않고 Vercel 환경변수에만 둔다.
 //   KAKAO_REST_API_KEY   : 카카오 콘솔 > 앱 키 > REST API 키
-//   KAKAO_CLIENT_SECRET  : 카카오 콘솔 > 보안 > Client Secret (활성화 상태 권장)
+//   KAKAO_CLIENT_SECRET  : 카카오 콘솔 > 보안 > Client Secret (활성화 필수, 없으면 함수가 동작하지 않는다)
 //
 // 브라우저는 JavaScript 키로 Kakao.Auth.authorize() 만 하고, 받은 인가 코드를 여기로 보낸다.
 // 응답으로는 로그인에 필요한 최소한의 프로필과 액세스 토큰만 돌려준다.
@@ -38,11 +38,15 @@ module.exports = async function handler(req, res) {
 
   const restKey = process.env.KAKAO_REST_API_KEY;
   const clientSecret = process.env.KAKAO_CLIENT_SECRET;
-  if (!restKey) {
+  // 예전 REST 키가 공개 저장소 기록에 남아 있으므로, 클라이언트 시크릿까지 있어야만 동작한다
+  if (!restKey || !clientSecret) {
     return res.status(503).json({ error: "not_configured" });
   }
 
-  const body = readBody(req);
+  let body;
+  try { body = readBody(req); } catch (e) {
+    return res.status(400).json({ error: "invalid_body" });
+  }
   const code = typeof body.code === "string" ? body.code : "";
   const redirectUri = typeof body.redirectUri === "string" ? body.redirectUri : "";
   if (!code || code.length > 1024 || !/^[A-Za-z0-9._~-]+$/.test(code)) {
@@ -59,7 +63,7 @@ module.exports = async function handler(req, res) {
       redirect_uri: redirectUri,
       code,
     });
-    if (clientSecret) params.set("client_secret", clientSecret);
+    params.set("client_secret", clientSecret);
 
     const tokenRes = await fetch("https://kauth.kakao.com/oauth/token", {
       method: "POST",
