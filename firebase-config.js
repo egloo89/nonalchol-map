@@ -60,3 +60,18 @@ async function isAdminEmailAsync(email) {
   try { return ADMIN_EMAIL_HASHES.includes(await adminEmailHash(email)); } catch (e) { return false; }
 }
 
+
+// =====================================================
+// 구글 지도 JavaScript 키 (해외 지도 world.html 전용)
+// Firebase 와 같은 구글 클라우드 프로젝트(non-alchol-map)의 키. 브라우저에 공개되는 키이므로
+// nonalchol-map.vercel.app 주소에서만 작동하도록 잠가 두었다.
+// 지도 불러오기 하루 330회 상한, 월 1만 원 예산 알림 설정됨.
+// =====================================================
+
+const GOOGLE_MAPS_KEY = "AIzaSyAZhdqA2SvJj7aYGZ7po5xbV-OuH2EYOvQ";
+
+// ─── 구글 애드센스 (사이트 승인 후 채운다) ───────────
+// 게시자 ID(ca-pub-...)와 광고 단위 ID는 웹페이지에 원래 공개되는 값이라 여기 둬도 된다.
+// 둘 중 하나라도 비어 있으면 광고를 띄우지 않는다 (ads.js).
+window.ADSENSE_CLIENT = "";
+window.ADSENSE_SLOT = "";

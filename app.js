@@ -874,50 +874,129 @@ function openModalWithPlaceData(place) {
 
 let prevPlaceCount = -1;
 
-function loadPlaces() {
-  watchHiddenPlaces();
-  db.collection("places")
-    .onSnapshot((snapshot) => {
-      const fromDb = snapshot.docs
-        .map((doc) => ({ id: doc.id, ...doc.data() }))
-        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-      const seen = new Set(fromDb.map(placeKey));
-      const curatedSource = typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES : [];
-      const curated = curatedSource.filter((place) => !seen.has(placeKey(place)));
-      allPlacesRaw = fromDb.concat(curated);
-      places = allPlacesRaw.filter((p) => !hiddenPlaceIds.has(p.id));
-      console.log("[loadPlaces] 가게 수:", places.length);
+// ─── 가게 목록: 한 번 읽고 휴대폰에 저장해 두기 ─────────────
+// Firestore 읽기 비용을 줄이려고 실시간 감시(onSnapshot) 대신 이렇게 한다.
+//  1) 저장해 둔 목록이 있으면 바로 지도에 그린다 (읽기 0번)
+//  2) 저장한 지 6시간이 안 됐으면 '새로 추가된 가게'만 물어본다 (새 가게가 없으면 읽기 1번)
+//  3) 6시간이 지났거나 저장본이 없으면 전체를 한 번 읽어 다시 저장한다 (수정·삭제·숨김 반영)
+//  주소에 ?refresh=1 을 붙이면 저장본을 무시하고 전체를 새로 읽는다.
+const PLACES_CACHE_KEY = "nam_places_cache_v1";
+const HIDDEN_CACHE_KEY = "nam_hidden_cache_v1";
+const PLACES_FULL_REFRESH_MS = 6 * 60 * 60 * 1000;
 
-      // 지도가 열린 상태에서 새 가게가 승인/추가되면 알려준다
-      if (prevPlaceCount !== -1 && places.length > prevPlaceCount) {
-        const newest = places[0]; // 가장 최근 추가된 가게
-        if (newest && Number(newest.lat) && Number(newest.lng)) {
-          showToast(`새 가게 '${newest.name}'가 지도에 추가됐어요!`, "success");
-        }
-      }
-      prevPlaceCount = places.length;
-
-      updateCount(places.length);
-      renderFilterBar();
-      applyFilters();
-    }, (err) => {
-      console.error("[loadPlaces] Firestore 오류 (보안 규칙 확인 필요):", err.code, err.message);
-      showToast("데이터를 불러오는 중 오류가 발생했습니다. (F12 콘솔 확인)", "error");
-    });
+function cacheRead(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || "null");
+    return v && typeof v.at === "number" && Array.isArray(v.items) ? v : null;
+  } catch (e) { return null; }
+}
+function cacheWrite(key, items, at) {
+  try { localStorage.setItem(key, JSON.stringify({ at, items })); } catch (e) {}
+}
+function forceRefreshRequested() {
+  try { return new URLSearchParams(location.search).get("refresh") === "1"; } catch (e) { return false; }
+}
+// Firestore Timestamp 등은 저장할 수 없으니 { seconds, nanoseconds } 모양으로 바꿔 둔다 (기존 코드가 .seconds 를 쓴다)
+function plainValue(v) {
+  if (v && typeof v.toMillis === "function" && typeof v.seconds === "number") {
+    return { seconds: v.seconds, nanoseconds: v.nanoseconds || 0 };
+  }
+  if (Array.isArray(v)) return v.map(plainValue);
+  if (v && typeof v === "object") {
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = plainValue(v[k]);
+    return o;
+  }
+  return v;
+}
+function placeFromDoc(doc) {
+  return plainValue({ id: doc.id, ...doc.data() });
 }
 
-// 운영자가 숨긴 가게 목록 (hidden_places/{가게ID}). 읽지 못해도 지도는 그대로 동작한다.
-function watchHiddenPlaces() {
+let dbPlaces = [];
+
+function applyPlaces(fromDbList, { announce = false } = {}) {
+  const fromDb = fromDbList
+    .slice()
+    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const seen = new Set(fromDb.map(placeKey));
+  const curatedSource = typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES : [];
+  const curated = curatedSource.filter((place) => !seen.has(placeKey(place)));
+  allPlacesRaw = fromDb.concat(curated);
+  places = allPlacesRaw.filter((p) => !hiddenPlaceIds.has(p.id));
+  console.log("[loadPlaces] 가게 수:", places.length);
+
+  // 새 가게가 승인/추가됐으면 알려준다
+  if (announce && prevPlaceCount !== -1 && places.length > prevPlaceCount) {
+    const newest = places[0]; // 가장 최근 추가된 가게
+    if (newest && Number(newest.lat) && Number(newest.lng)) {
+      showToast(`새 가게 '${newest.name}'가 지도에 추가됐어요!`, "success");
+    }
+  }
+  prevPlaceCount = places.length;
+
+  updateCount(places.length);
+  renderFilterBar();
+  applyFilters();
+}
+
+async function loadPlaces() {
+  loadHiddenPlaces();
+  const cached = forceRefreshRequested() ? null : cacheRead(PLACES_CACHE_KEY);
+  if (cached) {
+    dbPlaces = cached.items;
+    applyPlaces(dbPlaces);
+  }
+  try {
+    const now = Date.now();
+    if (!cached || now - cached.at > PLACES_FULL_REFRESH_MS) {
+      // 전체를 한 번 읽어 저장
+      const snap = await db.collection("places").get();
+      dbPlaces = snap.docs.map(placeFromDoc);
+      cacheWrite(PLACES_CACHE_KEY, dbPlaces, now);
+      applyPlaces(dbPlaces, { announce: !!cached });
+      return;
+    }
+    // 저장본 이후에 새로 추가된 가게만 읽는다
+    const newestMs = dbPlaces.reduce((m, p) => Math.max(m, (p.createdAt?.seconds || 0) * 1000 + Math.floor((p.createdAt?.nanoseconds || 0) / 1e6)), 0);
+    if (!newestMs) return;
+    const snap = await db.collection("places")
+      .where("createdAt", ">", firebase.firestore.Timestamp.fromMillis(newestMs))
+      .get();
+    if (snap.empty) return;
+    const byId = new Map(dbPlaces.map((p) => [p.id, p]));
+    snap.docs.forEach((doc) => byId.set(doc.id, placeFromDoc(doc)));
+    dbPlaces = Array.from(byId.values());
+    cacheWrite(PLACES_CACHE_KEY, dbPlaces, cached.at); // 전체 새로 읽기 시각은 그대로 둔다
+    applyPlaces(dbPlaces, { announce: true });
+  } catch (err) {
+    console.error("[loadPlaces] Firestore 오류 (보안 규칙 확인 필요):", err.code, err.message);
+    if (!cached) showToast("데이터를 불러오는 중 오류가 발생했습니다. (F12 콘솔 확인)", "error");
+  }
+}
+
+// 운영자가 숨긴 가게 목록 (hidden_places/{가게ID}). 가게 목록과 같은 방식으로 6시간마다 한 번만 읽는다.
+// 읽지 못해도 지도는 그대로 동작한다.
+async function loadHiddenPlaces() {
   if (!window.db) return;
-  db.collection("hidden_places").onSnapshot((snap) => {
-    hiddenPlaceIds = new Set(snap.docs.map((d) => d.id));
+  const applyHidden = (ids) => {
+    hiddenPlaceIds = new Set(ids);
     if (!allPlacesRaw.length) return;
     places = allPlacesRaw.filter((p) => !hiddenPlaceIds.has(p.id));
     prevPlaceCount = places.length;
     updateCount(places.length);
     renderFilterBar();
     applyFilters();
-  }, () => {});
+  };
+  const cached = forceRefreshRequested() ? null : cacheRead(HIDDEN_CACHE_KEY);
+  if (cached) applyHidden(cached.items);
+  if (cached && Date.now() - cached.at <= PLACES_FULL_REFRESH_MS) return;
+  try {
+    const snap = await db.collection("hidden_places").get();
+    const ids = snap.docs.map((d) => d.id);
+    cacheWrite(HIDDEN_CACHE_KEY, ids, Date.now());
+    applyHidden(ids);
+  } catch (e) {}
 }
 
 // ─── Firestore: 가게 추가 ──────────────────────────
@@ -1597,6 +1676,7 @@ document.getElementById("add-form").addEventListener("submit", async (e) => {
     });
 
     closeModal();
+    loadPlaces(); // 방금 추가한 가게만 새로 읽어 저장본에 더한다
     showToast(`'${name}' 가게가 등록되었습니다!`, "success");
     map.panTo(new kakao.maps.LatLng(geocoderResult.lat, geocoderResult.lng));
     map.setLevel(3);
@@ -2177,6 +2257,8 @@ function openShare(place) {
     if (title) title.textContent = "친구에게 논알콜맵 알려주기";
     if (sub) sub.innerHTML = "술 줄이고 싶은 친구, 운전하는 친구,<br>임산부 친구에게 논알콜 파는<br>가게 지도를 보내 주세요 🍻";
   }
+  const storyBtn = document.getElementById("share-story");
+  if (storyBtn) storyBtn.hidden = !(shareTarget && window.NAMShareCard);
   const urlEl = document.getElementById("share-url");
   if (urlEl) {
     let shown = shareUrl("share_link").replace(/^https:\/\//, "").replace(/[?&]utm_source=[^&]*/, "").replace(/\/$/, "");
@@ -2193,6 +2275,9 @@ function closeShare() {
   overlay.setAttribute("aria-hidden", "true");
 }
 
+// 다국어: i18n.js 가 없을 때도 동작하도록
+if (typeof window.t !== "function") window.t = (ko, ...a) => ko.replace(/\{(\d)\}/g, (_, i) => (a[+i] ?? ""));
+
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {
     const ta = document.createElement("textarea");
@@ -2207,10 +2292,10 @@ async function copyText(text) {
 
 async function shareNative(source) {
   if (!navigator.share) return false;
-  const title = shareTarget ? `${shareTarget.name} - 논알콜맵` : SHARE_TITLE;
+  const title = shareTarget ? t("{0} - 논알콜맵", shareTarget.name) : t(SHARE_TITLE);
   const text = shareTarget
-    ? `여기 ${placeDrinksText(shareTarget) || "논알콜"} 있대요 🍻 ${shareTarget.address || ""}`
-    : SHARE_TEXT;
+    ? t("여기 {0} 있대요 🍻 {1}", placeDrinksText(shareTarget) || t("논알콜"), shareTarget.address || "")
+    : t(SHARE_TEXT);
   try {
     await navigator.share({ title, text, url: shareUrl(source) });
     return true;
@@ -2227,16 +2312,16 @@ function shareKakao() {
     Kakao.Share.sendDefault({
       objectType: "feed",
       content: {
-        title: shareTarget ? `${shareTarget.name} · 논알콜맵` : "논알콜맵",
+        title: shareTarget ? t("{0} · 논알콜맵", shareTarget.name) : t("논알콜맵"),
         description: shareTarget
-          ? `여기 ${placeDrinksText(shareTarget) || "논알콜"} 있대요 🍻\n📍 ${shareTarget.address || ""}`
-          : "논알콜 맥주·하이볼·칵테일·와인 파는 가게를 지도에서 찾아보세요 🍻",
+          ? t("여기 {0} 있대요 🍻\n📍 {1}", placeDrinksText(shareTarget) || t("논알콜"), shareTarget.address || "")
+          : t("논알콜 맥주·하이볼·칵테일·와인 파는 가게를 지도에서 찾아보세요 🍻"),
         imageUrl: SHARE_BASE_URL + "icon-512.png",
         imageWidth: 512,
         imageHeight: 512,
         link: { mobileWebUrl: url, webUrl: url },
       },
-      buttons: [{ title: shareTarget ? "가게 위치 보기" : "지도 보기", link: { mobileWebUrl: url, webUrl: url } }],
+      buttons: [{ title: shareTarget ? t("가게 위치 보기") : t("지도 보기"), link: { mobileWebUrl: url, webUrl: url } }],
     });
     return true;
   } catch (e) {
@@ -2336,6 +2421,12 @@ function initShare() {
   });
   document.getElementById("share-native")?.addEventListener("click", async () => {
     if (await shareNative("share_app")) closeShare();
+  });
+  document.getElementById("share-story")?.addEventListener("click", async () => {
+    if (!shareTarget || !window.NAMShareCard) return;
+    const p = shareTarget;
+    const tags = (p.brands || []).map((b) => b.replace(" (종류 무관)", ""));
+    await window.NAMShareCard.share({ name: p.name, address: p.address, tags, url: shareUrl("share_story") });
   });
   document.getElementById("share-copy")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;

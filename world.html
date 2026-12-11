@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>논알콜맵 월드 - 해외 논알콜 바·바틀숍 지도</title>
+  <meta name="description" content="뉴욕, LA, 런던, 시드니, 토론토, 도쿄의 논알콜 바와 논알콜 전문 바틀숍을 지도에서 찾아보세요." />
+  <link rel="canonical" href="https://nonalchol-map.vercel.app/world.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="논알콜맵 월드 - 해외 논알콜 바·바틀숍 지도" />
+  <meta property="og:description" content="뉴욕, LA, 런던, 시드니, 토론토, 도쿄의 논알콜 바와 논알콜 전문 바틀숍을 지도에서 찾아보세요." />
+  <meta property="og:image" content="https://nonalchol-map.vercel.app/icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="i18n.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="curated-places.js"></script>
+  <script src="world-places.js"></script>
+  <style>
+    :root { --primary:#2563eb; --accent:#10b981; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --bg:#f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--text); background: var(--bg); overflow: hidden; }
+    button { font: inherit; cursor: pointer; }
+    a { color: inherit; }
+    #w-top { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--border); }
+    .w-logo { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg,#2563eb,#10b981); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+    .w-title { display: none; font-weight: 800; font-size: 17px; white-space: nowrap; }
+    .w-title small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+    #w-search { flex: 1 1 auto; min-width: 0; height: 40px; border: 1px solid var(--border); border-radius: 999px; padding: 0 14px; font: inherit; font-size: 15px; background: #f1f5f9; }
+    .w-pill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-weight: 600; font-size: 13px; color: var(--text); text-decoration: none; white-space: nowrap; }
+    .w-pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .w-hide-sm { display: none; }
+    #w-cities { position: fixed; z-index: 15; left: 0; right: 0; top: calc(57px + env(safe-area-inset-top)); display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; scrollbar-width: none; }
+    #w-cities::-webkit-scrollbar { display: none; }
+    .w-city { flex: 0 0 auto; height: 34px; padding: 0 12px; border-radius: 999px; border: 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12); font-weight: 600; font-size: 13px; color: var(--text); }
+    .w-city.active { background: var(--primary); color: #fff; }
+    /* 구글 지도가 상자에 position:relative 를 직접 넣으므로 !important 로 화면 전체 크기를 고정한다 */
+    #w-map { position: fixed !important; top: 0; left: 0; width: 100%; height: 100%; background: #e5e7eb; }
+    #w-msg { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--muted); z-index: 1; pointer-events: none; }
+    #w-sheet { position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; max-height: 42vh; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.12); display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); transition: max-height .2s; }
+    #w-sheet.collapsed { max-height: 64px; }
+    .w-sheet-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .w-sheet-head b { flex: 1; font-size: 14px; }
+    .w-sheet-toggle { border: 0; background: #f1f5f9; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+    #w-list { overflow-y: auto; padding: 4px 0 8px; }
+    .w-item { display: block; width: 100%; text-align: start; border: 0; background: none; padding: 10px 14px; border-bottom: 1px solid #f1f5f9; }
+    .w-item:hover { background: #f8fafc; }
+    .w-item .n { font-weight: 700; font-size: 15px; }
+    .w-item .s { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .w-tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; margin-inline-end: 4px; }
+    .w-tag.all { background: #eff6ff; color: #1d4ed8; }
+    .w-empty { padding: 18px 14px; color: var(--muted); font-size: 14px; text-align: center; }
+    .w-iw { max-width: 260px; font-family: inherit; }
+    .w-iw .n { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+    .w-iw .a { font-size: 12.5px; color: var(--muted); margin: 4px 0 8px; }
+    .w-iw .note { font-size: 13px; margin-bottom: 8px; }
+    .w-iw .row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .w-iw .row a, .w-iw .row button { font-size: 12.5px; font-weight: 700; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 6px 8px; text-decoration: none; color: var(--text); }
+    .w-iw .row a.g { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .w-overlay { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.45); display: none; align-items: flex-end; justify-content: center; }
+    .w-overlay.active { display: flex; }
+    .w-modal { width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); position: relative; }
+    .w-modal h2 { font-size: 18px; margin: 0 28px 6px 0; }
+    .w-modal p.sub { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+    .w-close { position: absolute; top: 12px; inset-inline-end: 12px; width: 32px; height: 32px; border-radius: 999px; border: 0; background: #f1f5f9; font-size: 15px; }
+    .w-field { margin-bottom: 12px; }
+    .w-field > label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .w-field textarea { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font: inherit; font-size: 14px; min-height: 70px; }
+    .w-picked { font-size: 13px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 8px 10px; margin-top: 8px; display: none; }
+    .w-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+    .w-checks label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 7px 12px; font-size: 13.5px; }
+    .w-submit { width: 100%; height: 46px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 800; font-size: 15px; }
+    .w-submit:disabled { opacity: .6; }
+    .w-reasons label { display: block; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; font-size: 14px; }
+    #w-toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 60; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center; }
+    #w-toast.show { opacity: 1; }
+    gmp-place-autocomplete { width: 100%; }
+    @media (min-width: 769px) {
+      .w-title { display: block; }
+      .w-hide-sm { display: inline-flex; }
+      #w-search { max-width: 420px; }
+      #w-sheet { top: calc(108px + env(safe-area-inset-top)); left: 12px; right: auto; bottom: 12px; width: 340px; max-height: none; border-radius: 16px; }
+      #w-sheet.collapsed { max-height: none; }
+      .w-sheet-toggle { display: none; }
+      .w-overlay { align-items: center; }
+      .w-modal { border-radius: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header id="w-top">
+  <a class="w-logo" href="/" aria-label="논알콜맵">NON</a>
+  <div class="w-title">논알콜맵 월드<small>해외 논알콜 바·바틀숍</small></div>
+  <input id="w-search" type="search" placeholder="가게, 도시 검색" aria-label="가게, 도시 검색" />
+  <button type="button" class="w-pill primary" id="w-report-btn">📢 <span class="w-hide-sm">가게 제보</span></button>
+  <a class="w-pill w-hide-sm" href="shop.html">🛒 논알콜 구입</a>
+  <a class="w-pill" href="/?region=kr" id="w-korea" data-ko-only>🇰🇷 <span class="w-hide-sm">한국 지도</span></a>
+  <button type="button" class="w-pill lang-btn" data-lang-open aria-label="Language">🌐</button>
+</header>
+
+<nav id="w-cities" aria-label="도시"></nav>
+
+<div id="w-msg" role="status">지도를 불러오는 중...</div>
+<div id="w-map" role="application" aria-label="해외 논알콜 가게 지도"></div>
+
+<section id="w-sheet" class="collapsed" aria-label="가게 목록">
+  <div class="w-sheet-head">
+    <b id="w-count"></b>
+    <button type="button" class="w-sheet-toggle" id="w-sheet-toggle">목록 보기</button>
+  </div>
+  <div id="w-list"></div>
+  <a href="privacy.html" style="display:block;text-align:center;font-size:12px;color:#64748b;padding:6px 0 8px">개인정보처리방침</a>
+</section>
+
+<!-- 가게 제보 -->
+<div class="w-overlay" id="w-report" aria-hidden="true">
+  <form class="w-modal" id="w-report-form" role="dialog" aria-modal="true" aria-labelledby="w-report-title">
+    <button type="button" class="w-close" data-close aria-label="닫기">✕</button>
+    <h2 id="w-report-title">논알콜 가게 제보하기</h2>
+    <p class="sub">논알콜 바나 논알콜 전문 바틀숍을 알려 주세요. 운영자가 확인한 뒤 지도에 올려요.</p>
+    <div class="w-field">
+      <label>가게 검색</label>
+      <div id="w-ac"></div>
+      <div class="w-picked" id="w-picked"></div>
+    </div>
+    <div class="w-field">
+      <label>파는 논알콜 종류</label>
+      <div class="w-checks">
+        <label><input type="checkbox" name="w-kind" value="논알콜 맥주 (종류 무관)" /> 🍺 <span>논알콜 맥주</span></label>
+        <label><input type="checkbox" name="w-kind" value="논알콜 칵테일 (종류 무관)" /> 🍹 <span>칵테일·하이볼</span></label>
+        <label><input type="checkbox" name="w-kind" value="논알콜 와인 (종류 무관)" /> 🍷 <span>논알콜 와인</span></label>
+        <label><input type="checkbox" name="w-kind" value="논알콜 전문 매장" /> 🏪 <span>논알콜 전문 매장</span></label>
+      </div>
+    </div>
+    <div class="w-field">
+      <label for="w-comment">한마디</label>
+      <textarea id="w-comment" maxlength="500" placeholder="예: 메뉴 전체가 논알콜이에요!"></textarea>
+    </div>
+    <button type="submit" class="w-submit" id="w-report-submit">제보하기</button>
+  </form>
+</div>
+
+<!-- 정보 수정 신고 -->
+<div class="w-overlay" id="w-fix" aria-hidden="true">
+  <form class="w-modal" id="w-fix-form" role="dialog" aria-modal="true" aria-labelledby="w-fix-title">
+    <button type="button" class="w-close" data-close aria-label="닫기">✕</button>
+    <h2 id="w-fix-title">정보가 달라요</h2>
+    <p class="sub" id="w-fix-place" data-no-i18n></p>
+    <div class="w-reasons">
+      <label><input type="radio" name="w-reason" value="폐업했어요" required /> 🚫 폐업했어요</label>
+      <label><input type="radio" name="w-reason" value="논알콜 메뉴가 없어졌어요" /> 🍺 논알콜 메뉴가 없어졌어요</label>
+      <label><input type="radio" name="w-reason" value="주소·위치가 달라요" /> 📍 주소·위치가 달라요</label>
+      <label><input type="radio" name="w-reason" value="다른 정보가 달라요" /> ✏️ 다른 정보가 달라요</label>
+    </div>
+    <div class="w-field"><textarea id="w-fix-comment" maxlength="300" placeholder="자세히 알려주시면 더 빨리 고칠 수 있어요 (선택)"></textarea></div>
+    <button type="submit" class="w-submit" id="w-fix-submit">신고 보내기</button>
+  </form>
+</div>
+
+<div id="w-toast" role="status" aria-live="polite"></div>
+
+<script src="share-card.js"></script>
+<script src="world.js"></script>
+<script src="ads.js"></script>
+<script src="analytics.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
