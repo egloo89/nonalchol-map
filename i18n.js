@@ -80,6 +80,8 @@
       var saved = localStorage.getItem(STORE_KEY);
       if (saved && CODES.indexOf(saved) !== -1) return saved;
     } catch (e) {}
+    // 앱(글로벌 출시)은 영어로 시작한다. 언어는 🌐 버튼으로 바꾸고, 고른 언어는 기억한다.
+    if (isTwa) return "en";
     var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
     for (var i = 0; i < list.length; i++) {
       var c = matchCode(list[i]);
