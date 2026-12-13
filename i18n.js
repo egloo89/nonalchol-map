@@ -80,8 +80,8 @@
       var saved = localStorage.getItem(STORE_KEY);
       if (saved && CODES.indexOf(saved) !== -1) return saved;
     } catch (e) {}
-    // 앱(글로벌 출시)은 영어로 시작한다. 언어는 🌐 버튼으로 바꾸고, 고른 언어는 기억한다.
-    if (isTwa) return "en";
+    // 앱·웹 모두 휴대폰 언어(지역 포함, 예: ja-JP, zh-TW, pt-BR)를 따른다.
+    // 지원하지 않는 언어면 영어. 🌐 버튼으로 고른 언어가 있으면 그게 먼저다.
     var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
     for (var i = 0; i < list.length; i++) {
       var c = matchCode(list[i]);
