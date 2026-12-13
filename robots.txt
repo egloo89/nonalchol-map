@@ -1,12 +1,35 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /api/
 
-# 네이버 검색로봇
+# 네이버·다음 검색로봇
 User-agent: Yeti
 Allow: /
 
-# 다음 검색로봇
 User-agent: Daumoa
+Allow: /
+
+# AI 검색·답변 서비스 (GEO): 가게 목록이 AI 답변에 인용되도록 허용
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://nonalcoholmap.com/sitemap.xml

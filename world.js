@@ -303,6 +303,13 @@
       url: location.origin + "/world.html?place=" + encodeURIComponent(id) });
   }
 
+  (function () {
+    var g = document.getElementById("w-guide");
+    var lang = (window.I18N && window.I18N.lang) || "en";
+    var path = { "zh-Hans": "zh-hans", "zh-Hant": "zh-hant" }[lang] || lang;
+    if (g) g.href = "/" + path + "/";
+  })();
+
   function closeOverlays() {
     document.querySelectorAll(".w-overlay.active").forEach(function (o) { o.classList.remove("active"); o.setAttribute("aria-hidden", "true"); });
   }

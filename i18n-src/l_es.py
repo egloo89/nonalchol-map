@@ -324,4 +324,6 @@ T = [
 "Una botella",
 "Una caja entera",
 "¿Quieres apoyar a lo grande? Escríbenos",
+# 도시 가이드 링크
+"🌍 Lugares sin alcohol por ciudad",
 ]

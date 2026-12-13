@@ -1,0 +1,25 @@
+# NonAlcohol Map (논알콜맵)
+
+> Free map of bars, cafés and bottle shops that serve alcohol-free (non-alcoholic) beer, wine and cocktails. 130 verified places in Seoul, New York, Los Angeles, London, Sydney, Toronto and Tokyo. No sign-up. Each place was featured by the press or an official source as serving alcohol-free drinks (last checked December 2026). Operated by BLACK BAY, Seoul. Contact: nonalcholmap@gmail.com
+
+## Cities (English)
+- [Alcohol-free bars & bottle shops in Seoul](https://nonalcoholmap.com/en/seoul/): 71 places
+- [Alcohol-free bars & bottle shops in New York](https://nonalcoholmap.com/en/nyc/): 10 places
+- [Alcohol-free bars & bottle shops in Los Angeles](https://nonalcoholmap.com/en/la/): 14 places
+- [Alcohol-free bars & bottle shops in London](https://nonalcoholmap.com/en/london/): 7 places
+- [Alcohol-free bars & bottle shops in Sydney](https://nonalcoholmap.com/en/sydney/): 13 places
+- [Alcohol-free bars & bottle shops in Toronto](https://nonalcoholmap.com/en/toronto/): 9 places
+- [Alcohol-free bars & bottle shops in Tokyo](https://nonalcoholmap.com/en/tokyo/): 6 places
+
+## Other languages
+- [日本語](https://nonalcoholmap.com/ja/)
+- [简体中文](https://nonalcoholmap.com/zh-hans/)
+- [繁體中文](https://nonalcoholmap.com/zh-hant/)
+- [Español](https://nonalcoholmap.com/es/)
+- [Português](https://nonalcoholmap.com/pt/)
+- [Français](https://nonalcoholmap.com/fr/)
+- [한국어](https://nonalcoholmap.com/ko/)
+
+## App
+- Interactive map: https://nonalcoholmap.com/world.html
+- Korea (Kakao map, Korean): https://nonalcoholmap.com/

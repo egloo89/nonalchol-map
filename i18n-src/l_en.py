@@ -324,4 +324,6 @@ T = [
 "A bottle",
 "A whole case",
 "Want to support in a bigger way? Get in touch",
+# 도시 가이드 링크
+"🌍 Alcohol-free places by city",
 ]
