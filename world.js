@@ -172,6 +172,7 @@
     if (pan) { map.panTo(m.getPosition()); if (map.getZoom() < 14) map.setZoom(14); }
     info.setContent(infoHtml(p));
     info.open({ map: map, anchor: m });
+    if (window.NAMStats) window.NAMStats.setPlace(p.id);
     try { history.replaceState(null, "", "?place=" + encodeURIComponent(p.id)); } catch (e) {}
   }
 

@@ -326,4 +326,13 @@ T = [
 "Want to support in a bigger way? Get in touch",
 # 도시 가이드 링크
 "🌍 Alcohol-free places by city",
+# 길찾기 후 카드
+"Use it ad-free forever",
+"Pay once, done. Every feature stays free.",
+"Go ad-free in the app",
+"No more nights with nothing to drink 🍻",
+"Help keep this map free with an alcohol-free drink.",
+"Buy the developer a drink 🍻",
+"No thanks, I'll keep it free with ads",
+"No thanks, I'll keep using it free",
 ]

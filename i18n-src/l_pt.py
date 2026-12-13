@@ -326,4 +326,13 @@ T = [
 "Quer apoiar em grande? Fale com a gente",
 # 도시 가이드 링크
 "🌍 Lugares sem álcool por cidade",
+# 길찾기 후 카드
+"Use sem anúncios para sempre",
+"Pague uma vez e pronto. Tudo continua grátis.",
+"Remover anúncios no app",
+"Chega de noites sem nada para beber 🍻",
+"Ajude este mapa a continuar grátis com uma bebida sem álcool.",
+"Pague uma bebida ao desenvolvedor 🍻",
+"Não, obrigado, uso grátis com anúncios",
+"Não, obrigado, continuo usando grátis",
 ]

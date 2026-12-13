@@ -64,6 +64,7 @@
       var token = res.details && res.details.purchaseToken;
       if (token) { try { await service.consume(token); } catch (e) {} }
       await res.complete("success");
+      if (token && window.NAMStats) window.NAMStats.hit("tip_paid");
       toast(T("고마워요! 응원 덕분에 계속 만들 수 있어요 🍻"), "success");
     } catch (e) {
       toast(T("결제가 취소됐어요"));
@@ -152,7 +153,90 @@
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
 
-  window.NAMSupport = { open: open, render: render };
+  // ─── 길찾기 직후 카드 ─────────────────────────────
+  // 가게를 찾은 순간(지도 앱으로 길찾기 → 다시 돌아옴)에만, 3번에 1번, 하루 1번까지.
+  // 닫기 버튼을 또렷하게 두고, 결제하지 않아도 모든 기능은 무료로 계속 쓴다.
+  var DIR_KEY = "nam_dir_count", DAY_KEY = "nam_card_day";
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var pendingCard = false;
+  function adsOn() { return /^ca-pub-\d{10,20}$/.test(String(window.ADSENSE_CLIENT || "")); }
+  function adFree() { return window.NAMAds && window.NAMAds.isAdFree && window.NAMAds.isAdFree(); }
+
+  function onDirections() {
+    var n = (parseInt(store(DIR_KEY), 10) || 0) + 1;
+    store(DIR_KEY, String(n));
+    if (window.NAMStats) window.NAMStats.hit("directions");
+    var today = new Date().toISOString().slice(0, 10);
+    if (n % 3 === 0 && store(DAY_KEY) !== today && !adFree()) pendingCard = true;
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="google.com/maps"], a[href*="map.naver.com"], a[href*="map.kakao.com"], a.btn-naver-map');
+    if (a) onDirections();
+  }, true);
+  // 지도 앱에서 돌아왔을 때 띄운다 (누르자마자 화면을 막지 않는다)
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && pendingCard) {
+      pendingCard = false;
+      setTimeout(showCard, 600);
+    }
+  });
+
+  function showCard() {
+    if (document.getElementById("nam-card-overlay")) return;
+    store(DAY_KEY, new Date().toISOString().slice(0, 10));
+    if (window.NAMStats) window.NAMStats.hit("card_shown");
+    var ov = document.createElement("div");
+    ov.id = "nam-card-overlay";
+    ov.style.cssText = "position:fixed;inset:0;z-index:61;background:rgba(15,23,42,.35);display:flex;align-items:flex-end;justify-content:center;padding:12px";
+    var m = document.createElement("div");
+    m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+    m.style.cssText = "background:#fff;border-radius:20px;padding:22px 18px 14px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.2)";
+    var h = document.createElement("p");
+    h.style.cssText = "font-weight:800;font-size:18px;margin:0 0 6px";
+    var sub = document.createElement("p");
+    sub.style.cssText = "font-size:14px;color:#475569;margin:0 0 14px";
+    var main = document.createElement("button");
+    main.type = "button"; main.className = "nam-tip-btn"; main.style.cssText = "display:block;width:100%;margin:0 0 8px;padding:14px";
+    var close = function () { ov.remove(); };
+    if (adsOn()) {
+      h.textContent = T("광고 없이 평생 쓰기");
+      sub.textContent = T("한 번 결제로 끝. 기능은 그대로 무료예요.");
+      main.textContent = isTwa() ? T("광고 없이 평생 쓰기") + " · ₩4,900" : T("앱에서 광고 없이 쓰기");
+      main.addEventListener("click", function () {
+        if (window.NAMStats) window.NAMStats.hit("card_click");
+        close();
+        if (window.NAMAds) window.NAMAds.removeAds();
+      });
+    } else {
+      h.textContent = T("마실 게 없던 술자리, 이제 끝 🍻");
+      sub.textContent = T("이 지도가 계속 무료로 남도록 논알콜 한잔으로 응원해 주세요.");
+      main.textContent = T("개발자에게 논알콜 한잔 사주기");
+      main.addEventListener("click", function () {
+        if (window.NAMStats) window.NAMStats.hit("card_click");
+        close(); open();
+      });
+    }
+    m.appendChild(h); m.appendChild(sub); m.appendChild(main);
+    if (adsOn()) {
+      var tipLink = document.createElement("button");
+      tipLink.type = "button";
+      tipLink.style.cssText = "border:0;background:none;color:#2563eb;font-size:13px;font-weight:600;margin:2px 0 6px;cursor:pointer";
+      tipLink.textContent = T("개발자에게 논알콜 한잔 🍻");
+      tipLink.addEventListener("click", function () { close(); open(); });
+      m.appendChild(tipLink);
+    }
+    var no = document.createElement("button");
+    no.type = "button";
+    no.style.cssText = "display:block;width:100%;border:1px solid #e2e8f0;background:#fff;color:#334155;font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer";
+    no.textContent = adsOn() ? T("괜찮아요, 광고 보며 무료로 쓸게요") : T("괜찮아요, 계속 무료로 쓸게요");
+    no.addEventListener("click", close);
+    m.appendChild(no);
+    ov.appendChild(m);
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    document.body.appendChild(ov);
+  }
+
+  window.NAMSupport = { open: open, render: render, showCard: showCard };
 
   function init() { document.querySelectorAll("[data-support-slot]").forEach(render); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

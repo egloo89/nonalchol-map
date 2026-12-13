@@ -1079,6 +1079,7 @@ function renderMarkers(filtered) {
       closeInfoWindow();
       infoOverlay.setMap(map);
       currentInfoWindow = infoOverlay;
+      if (window.NAMStats) window.NAMStats.setPlace(place.id);
       highlightCard(place.id);
       map.panTo(position);
     };
@@ -1294,6 +1295,7 @@ window.focusPlace = function (id) {
     closeInfoWindow();
     overlay.setMap(map);
     currentInfoWindow = overlay;
+    if (window.NAMStats) window.NAMStats.setPlace(id);
   }
 };
 

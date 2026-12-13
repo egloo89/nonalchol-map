@@ -86,3 +86,54 @@ window.trackCoupangClick = function (productName) {
     }).catch(function () {});
   } catch (e) {}
 })();
+
+// ─── 단계별 숫자 (개인정보 없음) ─────────────────────────
+// 가게 열람 → 길찾기 → 카드 노출 → 카드 누름 → 결제 를 날짜별 '횟수'로만 센다.
+// 길찾기는 가게 ID별로도 센다(가게에 "한 달에 ○명이 길찾기를 했어요"를 보여주기 위해).
+// Firestore funnel_daily/{YYYY-MM-DD(한국 시간)} — 숫자를 1씩만 올릴 수 있게 규칙으로 막아 두었다.
+window.NAMStats = (function () {
+  var PROJECT = "non-alchol-map";
+  var API_KEY = "AIzaSyDG15N1TK5mSKTgYsJz5huZjQWlQDbWDjM";
+  var EVENTS = { place_open: 1, directions: 1, card_shown: 1, card_click: 1, tip_paid: 1, adfree_paid: 1 };
+  var current = "";
+  function off() {
+    try {
+      if (localStorage.getItem("nonmap-is-admin") === "1") return true;
+      if (location.protocol !== "https:") return true;
+      if (/bot|crawl|spider|slurp|headless|lighthouse/i.test(navigator.userAgent)) return true;
+    } catch (e) { return true; }
+    return false;
+  }
+  function hit(ev, placeId) {
+    if (!EVENTS[ev] || off()) return;
+    var day;
+    try { day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+    catch (e) { return; }
+    var base = "projects/" + PROJECT + "/databases/(default)/documents";
+    var doc = base + "/funnel_daily/" + day;
+    var inc = function (f) { return { fieldPath: f, increment: { integerValue: "1" } }; };
+    var id = ev === "directions" ? String(placeId || current || "") : "";
+    var write;
+    if (id && /^[A-Za-z0-9_-]{1,100}$/.test(id)) {
+      write = {
+        update: { name: doc, fields: { last: { stringValue: id } } },
+        updateMask: { fieldPaths: ["last"] },
+        updateTransforms: [inc("directions"), inc("dirs.`" + id + "`")],
+      };
+    } else {
+      write = { transform: { document: doc, fieldTransforms: [inc(ev)] } };
+    }
+    try {
+      fetch("https://firestore.googleapis.com/v1/" + base + ":commit?key=" + API_KEY, {
+        method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+        body: JSON.stringify({ writes: [write] }),
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  // 지금 열려 있는 가게 (길찾기 숫자를 가게별로 세는 데 쓴다)
+  function setPlace(id) {
+    current = String(id || "");
+    hit("place_open");
+  }
+  return { hit: hit, setPlace: setPlace };
+})();

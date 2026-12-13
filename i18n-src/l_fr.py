@@ -326,4 +326,13 @@ T = [
 "Envie de soutenir plus fort ? Écrivez-nous",
 # 도시 가이드 링크
 "🌍 Adresses sans alcool par ville",
+# 길찾기 후 카드
+"Sans pub, pour toujours",
+"Un seul paiement, c'est tout. Tout reste gratuit.",
+"Supprimer les pubs dans l'app",
+"Fini les soirées sans rien à boire 🍻",
+"Aidez cette carte à rester gratuite avec une boisson sans alcool.",
+"Offrez un verre au développeur 🍻",
+"Non merci, je reste gratuit avec pubs",
+"Non merci, je continue gratuitement",
 ]

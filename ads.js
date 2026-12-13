@@ -102,6 +102,7 @@
       await res.complete(token ? "success" : "fail");
       if (!token) return;
       setAdFree(true);
+      if (window.NAMStats) window.NAMStats.hit("adfree_paid");
       toast(T("광고가 사라졌어요. 고마워요! 🍻"), "success");
       acknowledge(token); // 실패해도 다음 실행 때 다시 확인한다
     } catch (e) {
