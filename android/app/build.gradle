@@ -22,7 +22,7 @@ plugins {
 
 def twaManifest = [
     applicationId: 'com.blackbay.nonalcoholmap',
-    hostName: 'nonalchol-map.vercel.app', // The domain being opened in the TWA.
+    hostName: 'nonalcoholmap.com', // The domain being opened in the TWA.
     launchUrl: '/?src=twa', // The start path for the TWA. Must be relative to the domain.
     name: 'NonAlcohol Map', // The application name.
     launcherName: 'NonAlcohol Map', // The name shown on the Android Launcher.
@@ -93,12 +93,12 @@ android {
             // The URL the Web Manifest for the Progressive Web App that the TWA points to. This
             // is used by Chrome OS and Meta Quest to open the Web version of the PWA instead of
             // the TWA, as it will probably give a better user experience for non-mobile devices.
-            resValue "string", "webManifestUrl", 'https://nonalchol-map.vercel.app/manifest.json'
+            resValue "string", "webManifestUrl", 'https://nonalcoholmap.com/manifest.json'
         
 
         
             // This is used by Meta Quest.
-            resValue "string", "fullScopeUrl", 'https://nonalchol-map.vercel.app/'
+            resValue "string", "fullScopeUrl", 'https://nonalcoholmap.com/'
         
 
         

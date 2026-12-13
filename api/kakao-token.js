@@ -8,9 +8,10 @@
 // 브라우저는 JavaScript 키로 Kakao.Auth.authorize() 만 하고, 받은 인가 코드를 여기로 보낸다.
 // 응답으로는 로그인에 필요한 최소한의 프로필과 액세스 토큰만 돌려준다.
 
-const SITE_ORIGIN = "https://nonalchol-map.vercel.app";
+// 새 주소(nonalcoholmap.com)와 옛 주소(옮기는 동안만) 둘 다 받는다
+const SITE_ORIGINS = ["https://nonalcoholmap.com", "https://nonalchol-map.vercel.app"];
 // 카카오 콘솔에 등록된 Redirect URI 와 같아야 한다
-const ALLOWED_REDIRECTS = new Set([SITE_ORIGIN + "/", SITE_ORIGIN + "/index.html"]);
+const ALLOWED_REDIRECTS = new Set(SITE_ORIGINS.flatMap((o) => [o + "/", o + "/index.html"]));
 
 function readBody(req) {
   const body = req.body;
@@ -32,7 +33,7 @@ module.exports = async function handler(req, res) {
 
   // 우리 사이트에서 온 요청만 받는다 (다른 사이트가 이 함수를 대신 부르는 것 방지)
   const origin = req.headers.origin || "";
-  if (origin !== SITE_ORIGIN) {
+  if (!SITE_ORIGINS.includes(origin)) {
     return res.status(403).json({ error: "forbidden_origin" });
   }
 

@@ -314,4 +314,14 @@ T = [
 "Remover anúncios",
 "Anúncios removidos. Obrigado! 🍻",
 "Você pode remover os anúncios no app do Google Play",
+# 후원 통일(구글 플레이)
+"Apoiar",
+"Apoiar no app",
+"Você pode nos apoiar no app do Google Play",
+"Ajude a manter o mapa grátis e crescendo pelo mundo. Pague uma bebida sem álcool para o desenvolvedor!",
+# 후원 5단계
+"Uma bebida",
+"Uma garrafa",
+"Uma caixa inteira",
+"Quer apoiar em grande? Fale com a gente",
 ]

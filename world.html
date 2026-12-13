@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>논알콜맵 월드 - 해외 논알콜 바·바틀숍 지도</title>
   <meta name="description" content="뉴욕, LA, 런던, 시드니, 토론토, 도쿄의 논알콜 바와 논알콜 전문 바틀숍을 지도에서 찾아보세요." />
-  <link rel="canonical" href="https://nonalchol-map.vercel.app/world.html" />
+  <link rel="canonical" href="https://nonalcoholmap.com/world.html" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="논알콜맵 월드 - 해외 논알콜 바·바틀숍 지도" />
   <meta property="og:description" content="뉴욕, LA, 런던, 시드니, 토론토, 도쿄의 논알콜 바와 논알콜 전문 바틀숍을 지도에서 찾아보세요." />
-  <meta property="og:image" content="https://nonalchol-map.vercel.app/icon-512.png" />
+  <meta property="og:image" content="https://nonalcoholmap.com/icon-512.png" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
@@ -102,6 +102,7 @@
   <button type="button" class="w-pill primary" id="w-report-btn">📢 <span class="w-hide-sm">가게 제보</span></button>
   <a class="w-pill w-hide-sm" href="shop.html">🛒 논알콜 구입</a>
   <a class="w-pill" href="/?region=kr" id="w-korea" data-ko-only>🇰🇷 <span class="w-hide-sm">한국 지도</span></a>
+  <button type="button" class="w-pill" data-support-open aria-label="후원">🍻 <span class="w-hide-sm">후원</span></button>
   <button type="button" class="w-pill lang-btn" data-lang-open aria-label="Language">🌐</button>
 </header>
 
@@ -166,6 +167,7 @@
 
 <div id="w-toast" role="status" aria-live="polite"></div>
 
+<script src="tip.js"></script>
 <script src="share-card.js"></script>
 <script src="world.js"></script>
 <script src="ads.js"></script>

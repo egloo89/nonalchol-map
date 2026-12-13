@@ -97,7 +97,7 @@
     ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "700 52px " + FONT;
     ctx.fillText(T("논알콜맵에서 찾았어요"), W / 2, H - 300);
     ctx.font = "500 42px " + FONT; ctx.fillStyle = "rgba(255,255,255,.85)";
-    ctx.fillText("nonalchol-map.vercel.app", W / 2, H - 220);
+    ctx.fillText("nonalcoholmap.com", W / 2, H - 220);
     return c;
   }
 

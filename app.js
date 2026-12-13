@@ -2231,7 +2231,7 @@ if (document.readyState === "loading") {
 }
 
 // ─── 친구에게 공유하기 ─────────────────────────────
-const SHARE_BASE_URL = "https://nonalchol-map.vercel.app/";
+const SHARE_BASE_URL = "https://nonalcoholmap.com/";
 const SHARE_TITLE = "논알콜맵 - 논알콜 맥주·하이볼·칵테일·와인 파는 가게 지도";
 const SHARE_TEXT = "술 줄이고 싶을 때, 운전할 때, 임산부일 때! 논알콜 파는 가게를 지도에서 찾아보세요 🍻";
 
@@ -2572,22 +2572,6 @@ function initMobileTopbar() {
   document.getElementById("mobile-secret-pill")?.addEventListener("click", openSecretModal);
   document.getElementById("btn-secret-pc")?.addEventListener("click", openSecretModal);
 
-  // 후원 계좌번호 복사
-  document.getElementById("secret-copy-acct")?.addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    const text = "하나은행 " + (document.getElementById("secret-acct-num")?.textContent || "").trim();
-    let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {
-      const ta = document.createElement("textarea");
-      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { ok = document.execCommand("copy"); } catch (err2) {}
-      ta.remove();
-    }
-    btn.textContent = ok ? "복사됐어요 ✓" : "길게 눌러 복사해 주세요";
-    btn.classList.toggle("done", ok);
-    setTimeout(() => { btn.textContent = "계좌번호 복사"; btn.classList.remove("done"); }, 2000);
-  });
   secretClose?.addEventListener("click", () => {
     secretOverlay.classList.remove("active");
     document.body.style.overflow = "";

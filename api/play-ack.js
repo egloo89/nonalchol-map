@@ -8,7 +8,7 @@ const crypto = require("crypto");
 
 const PACKAGE = "com.blackbay.nonalcoholmap";
 const ALLOWED_SKUS = new Set(["remove_ads"]);
-const ALLOWED_ORIGINS = new Set(["https://nonalchol-map.vercel.app"]);
+const ALLOWED_ORIGINS = new Set(["https://nonalcoholmap.com", "https://nonalchol-map.vercel.app"]);
 const TOKEN_RE = /^[A-Za-z0-9._-]{20,1000}$/;
 
 let cached = { token: "", exp: 0 };

@@ -9,4 +9,4 @@ Allow: /
 User-agent: Daumoa
 Allow: /
 
-Sitemap: https://nonalchol-map.vercel.app/sitemap.xml
+Sitemap: https://nonalcoholmap.com/sitemap.xml
