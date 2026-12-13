@@ -384,8 +384,8 @@
     if (!db) { toast(T("오류가 발생했습니다. 다시 시도해 주세요.")); return; }
     var btn = $("w-report-submit"); btn.disabled = true;
     db.collection("reports").add({
-      name: picked.name,
-      address: picked.address,
+      name: String(picked.name || "").slice(0, 100),
+      address: String(picked.address || "").slice(0, 200),
       lat: picked.lat,
       lng: picked.lng,
       brands: kinds.slice(0, 20),
