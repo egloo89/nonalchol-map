@@ -1,10 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.blackbay.nonalcoholmap",
-    "sha256_cert_fingerprints": [
-      "85:79:79:4F:72:AE:E3:08:6E:3D:A9:9E:AA:F1:14:9D:86:CC:8D:6C:2B:E5:10:DC:44:FE:23:E3:8D:1F:D6:4E"
-    ]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.blackbay.nonalcoholmap",
+      "sha256_cert_fingerprints": [
+        "94:52:85:09:41:F5:B3:CB:39:AC:CE:66:4E:F3:06:60:19:49:C4:73:47:C7:8F:8C:1A:40:09:BD:85:F9:86:E8",
+        "85:79:79:4F:72:AE:E3:08:6E:3D:A9:9E:AA:F1:14:9D:86:CC:8D:6C:2B:E5:10:DC:44:FE:23:E3:8D:1F:D6:4E"
+      ]
+    }
   }
-}]
+]
