@@ -292,6 +292,11 @@
         </table>
       </div>
       <p class="stats-note">· 방문자는 같은 브라우저를 하루에 한 번만 셉니다. 날짜는 한국 시간 기준입니다.<br>· 관리자 페이지를 열어 본 브라우저의 방문은 세지 않습니다.</p>
+
+      <h3 style="margin:24px 0 8px">결제까지 단계별 숫자 (같은 기간)</h3>
+      <div id="funnel-box" class="stats-table-wrap"><p class="td-empty">불러오는 중...</p></div>
+      <h3 style="margin:24px 0 8px">길찾기 많은 가게 TOP 20 (추천 가게 영업용)</h3>
+      <div id="funnel-places" class="stats-table-wrap"></div>
     </section>
 
     <section id="section-places" style="display:none">
@@ -376,6 +381,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="firebase-config.js"></script>
 <script src="curated-places.js"></script>
+<script src="world-places.js"></script>
 <script>
   // 카카오맵 SDK (지오코딩용)
   (function() {
@@ -542,12 +548,58 @@
         todayData = td.exists ? td.data() : {};
       }
       renderStats(from, to, byDay, todayData || {});
+      loadFunnel(from, to, byDay);
     } catch (err) {
       const denied = /permission/i.test(err.message || "");
       tbody.innerHTML = `<tr><td colspan="5" class="td-empty">${denied
         ? "통계를 읽을 권한이 없습니다. Firebase 콘솔에서 firestore.rules 의 stats_daily 규칙을 게시해야 합니다."
         : "통계를 불러오지 못했습니다: " + h(err.message || "")}</td></tr>`;
       document.getElementById("stats-chart").innerHTML = "";
+    }
+  }
+
+  // ── 결제까지 단계별 숫자: funnel_daily/{YYYY-MM-DD} ──
+  async function loadFunnel(from, to, visitsByDay) {
+    const box = document.getElementById("funnel-box");
+    const top = document.getElementById("funnel-places");
+    try {
+      const id = firebase.firestore.FieldPath.documentId();
+      const snap = await db.collection("funnel_daily").where(id, ">=", from).where(id, "<=", to).get();
+      const sum = { place_open: 0, directions: 0, card_shown: 0, card_click: 0, tip_paid: 0, adfree_paid: 0 };
+      const dirs = {};
+      snap.forEach((doc) => {
+        const d = doc.data();
+        Object.keys(sum).forEach((k) => { sum[k] += Number(d[k] || 0); });
+        Object.entries(d.dirs || {}).forEach(([pid, n]) => { dirs[pid] = (dirs[pid] || 0) + Number(n || 0); });
+      });
+      const visitors = Object.values(visitsByDay || {}).reduce((a, v) => a + Number(v.visitors || 0), 0);
+      const pct = (a, b) => (b ? (a / b * 100).toFixed(1) + "%" : "-");
+      const rows = [
+        ["방문자", visitors, ""],
+        ["가게 열람", sum.place_open, pct(sum.place_open, visitors) + " (방문자 대비)"],
+        ["길찾기", sum.directions, pct(sum.directions, sum.place_open) + " (열람 대비)"],
+        ["카드 노출", sum.card_shown, pct(sum.card_shown, sum.directions) + " (길찾기 대비)"],
+        ["카드 누름", sum.card_click, pct(sum.card_click, sum.card_shown) + " (노출 대비)"],
+        ["후원 결제", sum.tip_paid, ""],
+        ["광고 없애기 결제", sum.adfree_paid, pct(sum.tip_paid + sum.adfree_paid, sum.card_shown) + " (결제 합계 ÷ 카드 노출)"],
+      ];
+      box.innerHTML = "<table><thead><tr><th>단계</th><th>횟수</th><th>전환율</th></tr></thead><tbody>" +
+        rows.map((r) => `<tr><td>${h(r[0])}</td><td>${fmtNum(r[1])}</td><td>${h(r[2])}</td></tr>`).join("") + "</tbody></table>";
+      const list = Object.entries(dirs).sort((a, b) => b[1] - a[1]).slice(0, 20);
+      const names = {};
+      (window.ADMIN_PLACES || []).forEach((p) => { names[p.id] = p.name; });
+      (window.WORLD_PLACES || []).forEach((p) => { names[p.id] = p.name; });
+      (typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES : []).forEach((p) => { names[p.id] = p.name; });
+      top.innerHTML = list.length
+        ? "<table><thead><tr><th>가게</th><th>길찾기</th></tr></thead><tbody>" +
+          list.map(([pid, n]) => `<tr><td>${h(names[pid] || pid)}</td><td>${fmtNum(n)}</td></tr>`).join("") + "</tbody></table>"
+        : '<p class="td-empty">아직 기록이 없어요.</p>';
+    } catch (err) {
+      const denied = /permission/i.test(err.message || "");
+      box.innerHTML = `<p class="td-empty">${denied
+        ? "단계별 숫자를 읽을 권한이 없습니다. Firebase 콘솔에서 firestore.rules 의 funnel_daily 규칙을 게시해야 합니다."
+        : "불러오지 못했습니다: " + h(err.message || "")}</p>`;
+      top.innerHTML = "";
     }
   }
 
@@ -731,6 +783,7 @@
   function loadPlaces() {
     db.collection("places").orderBy("createdAt", "desc").onSnapshot((snap) => {
       const places = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      window.ADMIN_PLACES = places;
       adminPlaces = places;
       document.getElementById("place-count").textContent = `직접 등록 ${places.length}곳`;
       placesLoaded = true;
