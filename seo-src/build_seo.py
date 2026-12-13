@@ -285,6 +285,7 @@ def page(lang, city, title, desc, body, ld_list, alternates):
 <html lang="%(lang)s">
 <head>
 <meta charset="UTF-8" />
+<script async id="adsbygoogle-js" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5537150663547534" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>%(title)s</title>
 <meta name="description" content="%(desc)s" />

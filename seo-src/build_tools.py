@@ -196,7 +196,7 @@ def tool_page(lang, slug, title, desc, body, ld):
     langs = '<p class="langs">' + "".join('<a href="%s" hreflang="%s">%s</a>' % (e(tool_url(x, slug)), L[x]["hreflang"], e(B.NATIVE[x]))
                                          for x in B.LANG_ORDER if x != lang) + "</p>"
     return """<!DOCTYPE html>
-<html lang="%s"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<html lang="%s"><head><meta charset="UTF-8" /><script async id="adsbygoogle-js" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5537150663547534" crossorigin="anonymous"></script><meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>%s</title><meta name="description" content="%s" /><link rel="canonical" href="%s" />
 %s<meta property="og:type" content="website" /><meta property="og:site_name" content="%s" /><meta property="og:title" content="%s" />
 <meta property="og:description" content="%s" /><meta property="og:url" content="%s" /><meta property="og:locale" content="%s" />
