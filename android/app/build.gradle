@@ -24,8 +24,8 @@ def twaManifest = [
     applicationId: 'com.blackbay.nonalcoholmap',
     hostName: 'nonalcoholmap.com', // The domain being opened in the TWA.
     launchUrl: '/?src=twa', // The start path for the TWA. Must be relative to the domain.
-    name: 'NonAlcohol Map', // The application name.
-    launcherName: 'NonAlcohol Map', // The name shown on the Android Launcher.
+    name: 'Non Alcohol Map', // The application name.
+    launcherName: 'Non Alcohol Map', // The name shown on the Android Launcher.
     themeColor: '#FFFFFF', // The color used for the status bar.
     themeColorDark: '#000000', // The color used for the dark status bar.
     navigationColor: '#FFFFFF', // The color used for the navigation bar.

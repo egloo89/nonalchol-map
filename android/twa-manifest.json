@@ -1,8 +1,8 @@
 {
   "packageId": "com.blackbay.nonalcoholmap",
   "host": "nonalcoholmap.com",
-  "name": "NonAlcohol Map",
-  "launcherName": "NonAlcohol Map",
+  "name": "Non Alcohol Map",
+  "launcherName": "Non Alcohol Map",
   "display": "standalone",
   "themeColor": "#FFFFFF",
   "themeColorDark": "#000000",
