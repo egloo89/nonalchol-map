@@ -236,7 +236,39 @@
     document.body.appendChild(ov);
   }
 
-  window.NAMSupport = { open: open, render: render, showCard: showCard };
+  // 제보 직후 감사 카드 (기여한 직후라 응원 의향이 높다) — 후원은 작게, 닫기는 또렷하게
+  function thanks() {
+    if (document.getElementById("nam-card-overlay")) return;
+    var ov = document.createElement("div");
+    ov.id = "nam-card-overlay";
+    ov.style.cssText = "position:fixed;inset:0;z-index:61;background:rgba(15,23,42,.35);display:flex;align-items:flex-end;justify-content:center;padding:12px";
+    var m = document.createElement("div");
+    m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+    m.style.cssText = "background:#fff;border-radius:20px;padding:22px 18px 14px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.2)";
+    var h = document.createElement("p");
+    h.style.cssText = "font-weight:800;font-size:18px;margin:0 0 6px";
+    h.textContent = T("제보 고마워요! 🙌");
+    var sub = document.createElement("p");
+    sub.style.cssText = "font-size:14px;color:#475569;margin:0 0 14px";
+    sub.textContent = T("확인 후 지도에 올라가면, 술 대신 마실 곳을 찾던 누군가가 찾아올 거예요.");
+    var close = function () { ov.remove(); };
+    var tipBtn = document.createElement("button");
+    tipBtn.type = "button"; tipBtn.className = "nam-tip-btn";
+    tipBtn.style.cssText = "display:block;width:100%;margin:0 0 8px;padding:12px";
+    tipBtn.textContent = T("개발자에게 논알콜 한잔 🍻");
+    tipBtn.addEventListener("click", function () { close(); open(); });
+    var ok = document.createElement("button");
+    ok.type = "button";
+    ok.style.cssText = "display:block;width:100%;border:1px solid #e2e8f0;background:#fff;color:#334155;font-size:14px;font-weight:600;padding:12px;border-radius:999px;cursor:pointer";
+    ok.textContent = T("확인");
+    ok.addEventListener("click", close);
+    m.appendChild(h); m.appendChild(sub); m.appendChild(tipBtn); m.appendChild(ok);
+    ov.appendChild(m);
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    document.body.appendChild(ov);
+  }
+
+  window.NAMSupport = { open: open, render: render, showCard: showCard, thanks: thanks };
 
   function init() { document.querySelectorAll("[data-support-slot]").forEach(render); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

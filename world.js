@@ -393,7 +393,11 @@
       reportedBy: "익명",
       status: "pending",
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-    }).then(function () { closeOverlays(); toast(T("제보 완료! 관리자 확인 후 지도에 표시됩니다. 🙏")); })
+    }).then(function () {
+      closeOverlays();
+      if (window.NAMSupport && window.NAMSupport.thanks) window.NAMSupport.thanks();
+      else toast(T("제보 완료! 관리자 확인 후 지도에 표시됩니다. 🙏"));
+    })
       .catch(function () { toast(T("제보 중 오류가 발생했습니다. 다시 시도해 주세요.")); })
       .then(function () { btn.disabled = false; });
   });

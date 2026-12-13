@@ -335,4 +335,8 @@ T = [
 "Pague uma bebida ao desenvolvedor 🍻",
 "Não, obrigado, uso grátis com anúncios",
 "Não, obrigado, continuo usando grátis",
+# 제보 감사
+"Obrigado pela indicação! 🙌",
+"Quando verificarmos e colocarmos no mapa, alguém procurando onde beber sem álcool vai encontrar.",
+"OK",
 ]

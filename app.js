@@ -1918,7 +1918,8 @@ function initReportModal() {
       });
 
       closeReportModal();
-      showToast("제보 완료! 관리자 확인 후 지도에 표시됩니다. 🙏", "success");
+      if (window.NAMSupport && window.NAMSupport.thanks) window.NAMSupport.thanks();
+      else showToast("제보 완료! 관리자 확인 후 지도에 표시됩니다. 🙏", "success");
     } catch (err) {
       console.error(err);
       showToast("제보 중 오류가 발생했습니다. 다시 시도해 주세요.", "error");
