@@ -21,12 +21,11 @@ const FIREBASE_CONFIG = {
 const KAKAO_MAP_KEY = "96651efd5ec0fb0a78ea99976a5eb85f";
 
 // =====================================================
-// 카카오 로그인용 REST API 키 (지도 JS 키와 다름!)
-// kakao developers > 앱 > 앱 키 > REST API 키
-// 카카오 로그인 토큰 발급에 사용됩니다.
+// 카카오 로그인용 REST API 키는 여기 두지 않는다.
+// 토큰 발급은 서버 함수(api/kakao-token.js)가 Vercel 환경변수
+// KAKAO_REST_API_KEY / KAKAO_CLIENT_SECRET 로 처리한다.
+// 브라우저는 위의 JavaScript 키(KAKAO_MAP_KEY)만 쓴다.
 // =====================================================
-
-const KAKAO_REST_KEY = "636b21b25cec53007bc04ac14ae9457f";
 
 // =====================================================
 // 네이버 로그인 Client ID
