@@ -1,7 +1,7 @@
 import json
 L = {
 "ko-KR": {
-"title": "논알콜맵: 논알콜 맥주 파는 곳 지도",
+"title": "논알콜맵 - 논알콜 맥주 파는 술집",
 "short": "논알콜 맥주·칵테일·와인 파는 가게를 지도에서 바로 찾아요. 금주·절주 필수 앱",
 "full": """술을 줄이고 싶을 때, 운전해야 할 때, 임신 중일 때. 논알콜 메뉴가 있는 가게를 미리 알면 저녁 약속이 훨씬 편해져요.
 
@@ -31,11 +31,11 @@ L = {
 
 문의: nonalcholmap@gmail.com"""},
 "en-US": {
-"title": "NonAlcohol Map: 0.0 Bars",
+"title": "Non Alcohol Map: Sober Bars",
 "short": "Find bars, pubs and shops with alcohol-free beer, cocktails and wine near you.",
 "full": """Cutting back, driving, pregnant, or just taking a break? Knowing where you can get a good alcohol-free drink makes nights out easier.
 
-NonAlcohol Map is a free map of places that serve alcohol-free (0.0%) beer, cocktails, highballs and wine.
+Non Alcohol Map is a free map of places that serve alcohol-free (0.0%) beer, cocktails, highballs and wine.
 
 WHAT YOU CAN DO
 • Find alcohol-free places near you on the map
@@ -60,7 +60,7 @@ Note: For some people, alcohol-free drinks can trigger cravings. If you're in re
 
 Contact: nonalcholmap@gmail.com"""},
 "ja-JP": {
-"title": "ノンアルマップ：ノンアルが飲める店",
+"title": "ノンアルマップ - ノンアルビールが飲める店",
 "short": "ノンアルビール・カクテル・ワインが飲めるお店を地図ですぐに探せます。",
 "full": """お酒を減らしたいとき、運転するとき、妊娠中のとき。ノンアルメニューがあるお店がわかれば、夜の約束がもっと気楽になります。
 
@@ -86,7 +86,7 @@ Contact: nonalcholmap@gmail.com"""},
 
 お問い合わせ：nonalcholmap@gmail.com"""},
 "zh-CN": {
-"title": "无醇地图：找无醇啤酒的店",
+"title": "无醇地图 - 能喝无醇啤酒的店",
 "short": "在地图上快速找到卖无醇啤酒、鸡尾酒和葡萄酒的店铺。",
 "full": """想少喝酒、要开车、正在怀孕？提前知道哪里有无醇饮品，聚会会轻松很多。
 
@@ -192,7 +192,7 @@ from opencc import OpenCC
 cc = OpenCC('s2twp')
 zh = L["zh-CN"]
 L["zh-TW"] = {k: cc.convert(v).replace("無醇", "無酒精") for k, v in zh.items()}
-L["en-GB"] = dict(L["en-US"]); L["en-GB"]["title"] = "NonAlcohol Map: Alcohol-Free"
+L["en-GB"] = dict(L["en-US"]); L["en-GB"]["title"] = "Non Alcohol Map: Alcohol-Free"
 L["en-AU"] = dict(L["en-GB"])
 L["en-CA"] = dict(L["en-US"])
 L["es-ES"] = dict(L["es-419"]); L["es-US"] = dict(L["es-419"])
