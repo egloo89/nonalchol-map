@@ -11,15 +11,15 @@
   var T = typeof window.t === "function" ? window.t : function (s) { return s; };
   try { localStorage.setItem("nam_region", "world"); } catch (e) {}
 
-  var CITIES = [
-    { id: "seoul", ko: "서울", lat: 37.5565, lng: 126.978, zoom: 12, tz: ["Asia/Seoul"] },
-    { id: "nyc", ko: "뉴욕", lat: 40.728, lng: -73.985, zoom: 12, tz: ["America/New_York"] },
-    { id: "la", ko: "LA", lat: 34.05, lng: -118.3, zoom: 11, tz: ["America/Los_Angeles"] },
-    { id: "london", ko: "런던", lat: 51.513, lng: -0.12, zoom: 12, tz: ["Europe/London"] },
-    { id: "sydney", ko: "시드니", lat: -33.84, lng: 151.22, zoom: 11, tz: ["Australia/Sydney"] },
-    { id: "toronto", ko: "토론토", lat: 43.656, lng: -79.39, zoom: 12, tz: ["America/Toronto"] },
-    { id: "tokyo", ko: "도쿄", lat: 35.672, lng: 139.72, zoom: 12, tz: ["Asia/Tokyo"] },
-  ];
+  var LANG_IDX = { ko: 0, en: 1, ja: 2, "zh-Hans": 3, "zh-Hant": 4, es: 5, pt: 6, fr: 7 };
+  var CITIES = (window.WORLD_CITIES || []).map(function (c) {
+    return { id: c.id, cc: c.cc, lat: c.lat, lng: c.lng, zoom: c.zoom || 12, tz: c.tz || [], n: c.n || [] };
+  });
+  function cityLabel(c) {
+    var lang = document.documentElement.lang || "ko";
+    var i = LANG_IDX[lang]; if (i == null) i = LANG_IDX[lang.split("-")[0]];
+    return (i != null && c.n[i]) || c.n[1] || c.n[0] || c.id;
+  }
   // 한국 범위(대략) — 이 안의 가게는 한국 지도에서 보여주므로 여기선 뺀다
   function inKorea(lat, lng) { return lat > 32.8 && lat < 38.8 && lng > 124.3 && lng < 131.2; }
 
@@ -77,6 +77,7 @@
       .filter(function (p) { return !seen.has(keyOf(p)); });
     places = world.concat(fromDb, kr).filter(function (p) { return !hiddenIds.has(p.id); });
     if (map) { drawMarkers(); renderList(); }
+    if ($("w-cities")) renderCities();
   }
   function loadHidden() {
     var KEY = "nam_hidden_cache_v1";
@@ -144,7 +145,7 @@
       : ({ shop: "판매점", restaurant: "식당·카페", cafe: "식당·카페" }[p.kind] || "바·펍");
     return T(k);
   }
-  function cityName(id) { var c = CITIES.find(function (x) { return x.id === id; }); return c ? T(c.ko) : ""; }
+  function cityName(id) { var c = CITIES.find(function (x) { return x.id === id; }); return c ? cityLabel(c) : ""; }
 
   function infoHtml(p) {
     var gq = encodeURIComponent(p.name + " " + (p.address || ""));
@@ -188,7 +189,8 @@
 
   function matches(p) {
     if (!query) return true;
-    var hay = (p.name + " " + p.address + " " + cityName(p.city) + " " + (CITIES.find(function (c) { return c.id === p.city; }) || {}).id).toLowerCase();
+    var c = CITIES.find(function (x) { return x.id === p.city; });
+    var hay = (p.name + " " + p.address + " " + (c ? c.id + " " + c.n.join(" ") : "")).toLowerCase();
     return hay.indexOf(query) !== -1;
   }
   function dist(a, b) {
@@ -220,10 +222,21 @@
     }).join("");
   }
 
+  // 도시 버튼: 가게가 있는 도시만, 내 나라 도시 먼저, 그다음 가게 많은 순
+  var navBound = false;
   function renderCities() {
     var nav = $("w-cities");
+    var count = {};
+    places.forEach(function (p) { if (p.city) count[p.city] = (count[p.city] || 0) + 1; });
+    var home = guessCity(), homeCc = (CITIES.find(function (c) { return c.id === home; }) || {}).cc;
+    var list = CITIES.filter(function (c) { return count[c.id]; }).sort(function (a, b) {
+      return ((b.cc === homeCc) - (a.cc === homeCc)) || (count[b.id] - count[a.id]);
+    });
     nav.innerHTML = '<button type="button" class="w-city" data-city="all">' + esc(T("전체")) + '</button>' +
-      CITIES.map(function (c) { return '<button type="button" class="w-city" data-city="' + c.id + '">' + esc(T(c.ko)) + '</button>'; }).join("");
+      list.map(function (c) { return '<button type="button" class="w-city" data-city="' + esc(c.id) + '" data-no-i18n>' + esc(cityLabel(c)) + '</button>'; }).join("");
+    document.querySelectorAll(".w-city").forEach(function (b) { b.classList.toggle("active", b.dataset.city === activeCity); });
+    if (navBound) return;
+    navBound = true;
     nav.addEventListener("click", function (e) {
       var b = e.target.closest("[data-city]"); if (!b) return;
       goCity(b.dataset.city);
@@ -247,6 +260,10 @@
     try {
       var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
       var c = CITIES.find(function (x) { return x.tz.indexOf(tz) !== -1; });
+      if (!c && tz.indexOf("/") > 0) {
+        var tzCity = tz.split("/").pop().replace(/_/g, " ").toLowerCase();
+        c = CITIES.find(function (x) { return x.n[1] && x.n[1].toLowerCase() === tzCity; });
+      }
       return c ? c.id : null;
     } catch (e) { return null; }
   }
