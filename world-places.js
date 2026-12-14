@@ -769,5 +769,17 @@ window.WORLD_PLACES = [
   "note": "Alcohol-free drinks",
   "url": "https://www.liquidandlarder.com.au/venues/alfies/",
   "placeId": "ChIJO9jlcNKvEmsRq_cEp4WQaDs"
+ },
+ {
+  "id": "curated-world-sk-oceans",
+  "city": "jp-osaka",
+  "name": "Mocktail Bar SK OCEANS",
+  "address": "大阪府大阪市北区堂山町7-18 伊勢屋ビル2F",
+  "lat": 34.703724,
+  "lng": 135.502426,
+  "kind": "bar",
+  "allNA": false,
+  "note": "Mocktail bar (Thu/Fri/Sun/holidays 15:00–18:00), bar after 18:00 · モクテルバー",
+  "url": "https://www.hotpepper.jp/strJ003323465/"
  }
 ];
