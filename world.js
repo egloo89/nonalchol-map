@@ -23,7 +23,7 @@
   // 한국 범위(대략) — 이 안의 가게는 한국 지도에서 보여주므로 여기선 뺀다
   function inKorea(lat, lng) { return lat > 32.8 && lat < 38.8 && lng > 124.3 && lng < 131.2; }
 
-  var map = null, info = null, markers = new Map();
+  var map = null, info = null, markers = new Map(), clusterer = null, placeById = new Map();
   var places = [];
   var activeCity = null;
   var query = "";
@@ -76,6 +76,7 @@
     var kr = (typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES : []).map(fromKorea).filter(Boolean)
       .filter(function (p) { return !seen.has(keyOf(p)); });
     places = world.concat(fromDb, kr).filter(function (p) { return !hiddenIds.has(p.id); });
+    placeById = new Map(places.map(function (p) { return [p.id, p]; }));
     if (map) { drawMarkers(); renderList(); }
     if ($("w-cities")) renderCities();
   }
@@ -170,22 +171,45 @@
   function openPlace(p, pan) {
     var m = markers.get(p.id);
     if (!m) return;
-    if (pan) { map.panTo(m.getPosition()); if (map.getZoom() < 14) map.setZoom(14); }
+    if (pan || clusterer) { map.panTo(m.getPosition()); if (pan && map.getZoom() < 14) map.setZoom(14); }
     info.setContent(infoHtml(p));
-    info.open({ map: map, anchor: m });
+    if (clusterer) { info.setPosition(m.getPosition()); info.open({ map: map }); }
+    else info.open({ map: map, anchor: m });
     if (window.NAMStats) window.NAMStats.setPlace(p.id);
     try { history.replaceState(null, "", "?place=" + encodeURIComponent(p.id)); } catch (e) {}
   }
 
+  // 가게가 1,000곳이 넘어서 가까운 핀은 묶어서(클러스터) 보여준다
+  function useCluster() { return !!(window.markerClusterer && window.markerClusterer.MarkerClusterer); }
   function drawMarkers() {
+    if (clusterer) clusterer.clearMarkers();
     markers.forEach(function (m) { m.setMap(null); });
     markers.clear();
     places.forEach(function (p) {
-      var m = new google.maps.Marker({ position: { lat: p.lat, lng: p.lng }, map: map, title: p.name, icon: pinIcon(p.allNA) });
+      var m = new google.maps.Marker({ position: { lat: p.lat, lng: p.lng }, map: useCluster() ? null : map, title: p.name, icon: pinIcon(p.allNA) });
       m.addListener("click", function () { openPlace(p, false); });
       markers.set(p.id, m);
     });
+    if (useCluster()) {
+      if (!clusterer) clusterer = new window.markerClusterer.MarkerClusterer({ map: map, markers: [] });
+      syncCluster();
+    }
   }
+  var lastVisibleKey = "";
+  function syncCluster() {
+    if (!clusterer) return;
+    var vis = [];
+    markers.forEach(function (m, id) {
+      var p = placeById.get(id);
+      if (p && matches(p)) vis.push(m);
+    });
+    var key = query + "|" + vis.length;
+    if (key === lastVisibleKey) return;
+    lastVisibleKey = key;
+    clusterer.clearMarkers();
+    clusterer.addMarkers(vis);
+  }
+
 
   function matches(p) {
     if (!query) return true;
@@ -202,8 +226,9 @@
   function renderList() {
     if (!map) return;
     var list = places.filter(matches);
-    markers.forEach(function (m, id) {
-      var p = places.find(function (x) { return x.id === id; });
+    if (clusterer) syncCluster();
+    else markers.forEach(function (m, id) {
+      var p = placeById.get(id);
       m.setVisible(!!p && matches(p));
     });
     var b = map.getBounds();
