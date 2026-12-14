@@ -6,3 +6,5 @@ firestore.rules
 i18n-src
 android
 seo-src
+functions
+scripts
