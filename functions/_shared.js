@@ -6,7 +6,7 @@ export function json(status, obj, extra = {}) {
   });
 }
 // 우리 사이트에서 온 요청만 받는다 (다른 사이트가 대신 부르는 것 방지)
-export const SITE_ORIGINS = ["https://nonalcoholmap.com", "https://nonalchol-map.vercel.app", "https://nonalchol-map.pages.dev"];
+export const SITE_ORIGINS = ["https://nonalcoholmap.com", "https://www.nonalcoholmap.com", "https://nonalchol-map.pages.dev"];
 export function originOk(request) {
   return SITE_ORIGINS.includes(request.headers.get("Origin") || "");
 }

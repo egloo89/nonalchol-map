@@ -5,7 +5,7 @@
 - 검색로봇·AI 로봇은 자바스크립트를 실행하지 않을 수 있으므로, 번역된 글이 HTML 에 그대로 들어간다.
 - 데이터: world-places.js, curated-places.js (서울)  → node 로 뽑아 /tmp/places.json 을 만든 뒤 실행.
   사용: python3 seo-src/build_seo.py
-- 이 폴더(seo-src)는 .vercelignore 로 사이트에 올라가지 않는다.
+- 이 폴더(seo-src)는 scripts/cf-build.sh 제외 목록이라 사이트에 올라가지 않는다.
 """
 import json, os, html, subprocess, datetime
 
