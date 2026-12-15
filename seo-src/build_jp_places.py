@@ -2,6 +2,7 @@
 근거: 각 체인 공식 메뉴에 논알콜 맥주가 있다.
   - 鳥貴族: 공식 메뉴(ぐるなび 매장 메뉴 동일) 'オールフリー(ノンアルコール)'
   - 串カツ田中: kushi-tanaka.com/menu/items/menu_drink 'オールフリー ... ノンアルコールビールテイスト飲料'
+  - 餃子の王将: 매장 메뉴(ぐるなび 공식 매장 페이지) 'ドライゼロ【ノンアルコール】'. 매장 목록: map.ohsho.co.jp
 """
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -13,6 +14,8 @@ CHAINS = [
      "Non-alc beer: Suntory All-Free · ノンアルビール「オールフリー」(公式メニュー)"),
     ("kt", "nam-jp-kushitanaka.json", "串カツ田中", "https://restaurant.kushi-tanaka.com/detail/{id}/",
      "Non-alc beer: Suntory All-Free · ノンアルビール「オールフリー」(公式メニュー)"),
+    ("oh", "nam-jp-ohsho.json", "餃子の王将", "https://map.ohsho.co.jp/b/ohsho/info/{id}/",
+     "Non-alc beer: Asahi Dry Zero · ノンアルビール「ドライゼロ」(メニュー、一部店舗除く)"),
 ]
 
 def clean_name(n, brand):
@@ -26,7 +29,8 @@ for key, fn, brand, url, note in CHAINS:
     rows = json.load(open(os.path.join(DATA, fn), encoding="utf-8"))
     seen = set()
     for r in rows:
-        pid = PREF_TO_ID.get(r.get("pref"))
+        pref = r.get("pref") or (re.match(r"^(東京都|北海道|京都府|大阪府|.{2,3}県)", r["addr"]) or [None])[0]
+        pid = PREF_TO_ID.get(pref)
         lat, lng = float(r["lat"]), float(r["lng"])
         if not pid or not (24 < lat < 46 and 122 < lng < 146) or r["id"] in seen:
             skipped += 1; continue

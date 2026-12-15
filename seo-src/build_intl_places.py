@@ -8,7 +8,8 @@
 import json, re, math, os, sys, glob
 from collections import Counter
 sys.path.insert(0, os.path.dirname(__file__))
-from intl_cities import INTL_CITIES
+from intl_cities import INTL_CITIES, COUNTRIES
+from jp_prefs import JP_PREFS
 from gb_cities import GB_IE_CITIES
 
 DATA = "/home/claude/nam-data"
@@ -26,8 +27,10 @@ def city_of(r):
         d = km(r["lat"], r["lng"], lat, lng)
         if d <= rad and d < bd: best, bd = cid, d
     if best: return best
-    other = r["cc"].lower() + "-other"
-    if any(c[0] == other for c in CITIES): return other
+    if r["cc"] == "JP":  # 일본은 도도부현 단위 (가장 가까운 현 중심)
+        return min(JP_PREFS, key=lambda p: km(r["lat"], r["lng"], p[6], p[7]))[0]
+    if any(c[0] == r["cc"].lower() + "-other" for c in CITIES): return r["cc"].lower() + "-other"
+    if r["cc"] in COUNTRIES: return r["cc"].lower() + "-other"
     raise SystemExit("도시 없음: %s %s" % (r["cc"], r["name"]))
 
 chains, places = [], []
@@ -62,6 +65,17 @@ for cid, cc, lat, lng, z, rad, n in CITIES:
     for k in ("id", "cc", "lat", "lng", "zoom", "tz", "n"):
         s = s.replace('"%s":' % k, k + ":", 1)
     add.append(" " + s + ",")
+# 나라 단위 묶음 ('<나라>-other'): 그 나라에 도시 버튼이 따로 있으면 '(그 밖의 지역)'을 붙인다
+SUF = [" (그 밖의 지역)", " (other areas)", "(その他)", "(其他地区)", "(其他地區)", " (otras zonas)", " (outras áreas)", " (autres)"]
+city_cc = [c for c in re.findall(r'cc:\s*"([A-Z]+)"', src)] + [c[1] for c in CITIES if c[0] in used and c[6]]
+for cc, (lat, lng, z, nm) in COUNTRIES.items():
+    cid = cc.lower() + "-other"
+    if cid in have or cid not in used: continue
+    n = [x + SUF[i] for i, x in enumerate(nm)] if cc in city_cc and "(" not in nm[0] else nm
+    s2 = json.dumps({"id": cid, "cc": cc, "lat": lat, "lng": lng, "zoom": z, "tz": [], "n": n}, ensure_ascii=False)
+    for k in ("id", "cc", "lat", "lng", "zoom", "tz", "n"):
+        s2 = s2.replace('"%s":' % k, k + ":", 1)
+    add.append(" " + s2 + ",")
 if add:
     i = src.rstrip().rfind("];")
     src = src[:i] + "\n".join(add) + "\n];\n"
