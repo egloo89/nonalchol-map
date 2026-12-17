@@ -213,4 +213,9 @@ window.WORLD_CITIES = [
  {id: "fr-grenoble", cc: "FR", lat: 45.1885, lng: 5.7245, zoom: 12, tz: [], n: ["그르노블", "Grenoble", "グルノーブル", "格勒诺布尔", "格勒諾布爾", "Grenoble", "Grenoble", "Grenoble"]},
  {id: "fr-other", cc: "FR", lat: 46.6, lng: 2.4, zoom: 5, tz: [], n: ["프랑스 (그 밖의 지역)", "France (other areas)", "フランス(その他)", "法国(其他地区)", "法國(其他地區)", "Francia (otras zonas)", "França (outras áreas)", "France (autres)"]},
  {id: "hk-hong-kong", cc: "HK", lat: 22.2988, lng: 114.1722, zoom: 12, tz: [], n: ["홍콩", "Hong Kong", "香港", "香港", "香港", "Hong Kong", "Hong Kong", "Hong Kong"]},
+ {id: "de-frankfurt", cc: "DE", lat: 50.1109, lng: 8.6821, zoom: 12, tz: [], n: ["프랑크푸르트", "Frankfurt", "フランクフルト", "法兰克福", "法蘭克福", "Fráncfort", "Frankfurt", "Francfort"]},
+ {id: "de-duesseldorf", cc: "DE", lat: 51.2277, lng: 6.7735, zoom: 12, tz: [], n: ["뒤셀도르프", "Düsseldorf", "デュッセルドルフ", "杜塞尔多夫", "杜塞道夫", "Düsseldorf", "Düsseldorf", "Düsseldorf"]},
+ {id: "de-stuttgart", cc: "DE", lat: 48.7758, lng: 9.1829, zoom: 12, tz: [], n: ["슈투트가르트", "Stuttgart", "シュトゥットガルト", "斯图加特", "斯圖加特", "Stuttgart", "Stuttgart", "Stuttgart"]},
+ {id: "de-hannover", cc: "DE", lat: 52.3759, lng: 9.732, zoom: 12, tz: [], n: ["하노버", "Hanover", "ハノーファー", "汉诺威", "漢諾威", "Hannover", "Hanôver", "Hanovre"]},
+ {id: "de-other", cc: "DE", lat: 51.2, lng: 10.4, zoom: 6, tz: [], n: ["독일 (그 밖의 지역)", "Germany (other areas)", "ドイツ(その他)", "德国(其他地区)", "德國(其他地區)", "Alemania (otras zonas)", "Alemanha (outras áreas)", "Allemagne (autres)"]},
 ];
