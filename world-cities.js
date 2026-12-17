@@ -212,4 +212,5 @@ window.WORLD_CITIES = [
  {id: "fr-strasbourg", cc: "FR", lat: 48.5734, lng: 7.7521, zoom: 12, tz: [], n: ["스트라스부르", "Strasbourg", "ストラスブール", "斯特拉斯堡", "史特拉斯堡", "Estrasburgo", "Estrasburgo", "Strasbourg"]},
  {id: "fr-grenoble", cc: "FR", lat: 45.1885, lng: 5.7245, zoom: 12, tz: [], n: ["그르노블", "Grenoble", "グルノーブル", "格勒诺布尔", "格勒諾布爾", "Grenoble", "Grenoble", "Grenoble"]},
  {id: "fr-other", cc: "FR", lat: 46.6, lng: 2.4, zoom: 5, tz: [], n: ["프랑스 (그 밖의 지역)", "France (other areas)", "フランス(その他)", "法国(其他地区)", "法國(其他地區)", "Francia (otras zonas)", "França (outras áreas)", "France (autres)"]},
+ {id: "hk-hong-kong", cc: "HK", lat: 22.2988, lng: 114.1722, zoom: 12, tz: [], n: ["홍콩", "Hong Kong", "香港", "香港", "香港", "Hong Kong", "Hong Kong", "Hong Kong"]},
 ];

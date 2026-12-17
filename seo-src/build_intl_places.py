@@ -55,7 +55,7 @@ js = ("// 여러 나라 체인 매장 (자동 생성: seo-src/build_intl_places.
 open("world-places-intl.js", "w", encoding="utf-8").write(js)
 
 # 실제로 가게가 들어간 새 도시만 world-cities.js 에 추가 (빈 도시 버튼은 만들지 않음)
-used = set(p[2] for p in places)
+used = set(p[2] for p in places) | set(re.findall(r'"city":\s*"([^"]+)"', open("world-places.js", encoding="utf-8").read()))
 src = open("world-cities.js", encoding="utf-8").read()
 have = set(re.findall(r'id:\s*"([^"]+)"', src))
 add = []

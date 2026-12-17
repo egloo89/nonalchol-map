@@ -781,5 +781,17 @@ window.WORLD_PLACES = [
   "allNA": false,
   "note": "Mocktail bar (Thu/Fri/Sun/holidays 15:00–18:00), bar after 18:00 · モクテルバー",
   "url": "https://www.hotpepper.jp/strJ003323465/"
+ },
+ {
+  "id": "curated-world-mostly-harmless",
+  "city": "hk-hong-kong",
+  "name": "Mostly Harmless",
+  "address": "2/F, 110 Queen's Road West, Sai Ying Pun, Hong Kong",
+  "lat": 22.286143,
+  "lng": 114.146104,
+  "kind": "bar",
+  "allNA": false,
+  "note": "Asia's 50 Best bar that switched to a non-alcoholic cocktail menu in 2025 · 無酒精雞尾酒",
+  "url": "https://mostlyharmlessbar.com"
  }
 ];

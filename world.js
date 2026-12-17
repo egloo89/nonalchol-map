@@ -15,14 +15,35 @@
   var CITIES = (window.WORLD_CITIES || []).map(function (c) {
     return { id: c.id, cc: c.cc, lat: c.lat, lng: c.lng, zoom: c.zoom || 12, tz: c.tz || [], n: c.n || [] };
   });
-  function cityLabel(c) {
-    var lang = document.documentElement.lang || "ko";
+  function langIdx() {
+    var lang = (window.I18N && I18N.lang) || document.documentElement.lang || "en";
     var i = LANG_IDX[lang]; if (i == null) i = LANG_IDX[lang.split("-")[0]];
-    return (i != null && c.n[i]) || c.n[1] || c.n[0] || c.id;
+    if (i == null && /^pt/i.test(lang)) i = LANG_IDX.pt;
+    return i == null ? 1 : i;
+  }
+  function cityLabel(c) {
+    var i = langIdx();
+    return c.n[i] || c.n[1] || c.n[0] || c.id;
+  }
+  // 가게 설명·체인 이름을 휴대폰 언어로 (가게 이름·주소는 간판과 맞추려고 원래 글자 그대로 둔다)
+  var WI = window.WORLD_I18N || { chains: {}, notes: {} };
+  function localNote(p) {
+    var i = langIdx();
+    var ch = p.chain && WI.chains[p.chain];
+    if (ch && ch.note[i]) return ch.note[i];
+    var n = p.note && WI.notes[String(p.note).trim().toLowerCase()];
+    return (n && n[i]) || p.note || "";
+  }
+  function chainLine(p) {
+    var ch = p.chain && WI.chains[p.chain];
+    if (!ch) return "";
+    var t = ch.n[langIdx()] || "";
+    return t && p.name.indexOf(t) === -1 ? t : "";
   }
   // 한국 범위(대략) — 이 안의 가게는 한국 지도에서 보여주므로 여기선 뺀다
   function inKorea(lat, lng) { return lat > 32.8 && lat < 38.8 && lng > 124.3 && lng < 131.2; }
 
+  var lastVisibleKey = "";
   var map = null, info = null, markers = new Map(), clusterer = null, placeById = new Map();
   var places = [];
   var activeCity = null;
@@ -154,10 +175,11 @@
     var site = safeUrl(p.url);
     return '<div class="w-iw">' +
       '<div class="n" data-no-i18n>' + esc(p.name) + '</div>' +
+      (chainLine(p) ? '<div class="a" data-no-i18n>' + esc(chainLine(p)) + '</div>' : "") +
       '<span class="w-tag' + (p.allNA ? " all" : "") + '">' + esc(p.allNA ? T("전부 논알콜") : T("논알콜 메뉴 있음")) + '</span>' +
       '<span class="w-tag">' + esc(kindLabel(p)) + '</span>' +
       '<div class="a" data-no-i18n>📍 ' + esc(p.address) + '</div>' +
-      (p.note ? '<div class="note" data-no-i18n>' + esc(p.note) + '</div>' : "") +
+      (localNote(p) ? '<div class="note" data-no-i18n>' + esc(localNote(p)) + '</div>' : "") +
       (p.brands && p.brands.length ? '<div class="note">' + p.brands.map(function (b) { return '<span class="w-tag">' + esc(T(b)) + '</span>'; }).join("") + '</div>' : "") +
       '<div class="row">' +
         '<a class="g" href="' + esc(gUrl) + '" target="_blank" rel="noopener">' + esc(T("구글 지도에서 보기")) + '</a>' +
@@ -182,6 +204,7 @@
   // 가게가 1,000곳이 넘어서 가까운 핀은 묶어서(클러스터) 보여준다
   function useCluster() { return !!(window.markerClusterer && window.markerClusterer.MarkerClusterer); }
   function drawMarkers() {
+    lastVisibleKey = ""; // 핀을 새로 만들었으니 묶음도 반드시 다시 채운다 (안 하면 핀이 사라짐)
     if (clusterer) clusterer.clearMarkers();
     markers.forEach(function (m) { m.setMap(null); });
     markers.clear();
@@ -195,7 +218,6 @@
       syncCluster();
     }
   }
-  var lastVisibleKey = "";
   function syncCluster() {
     if (!clusterer) return;
     var vis = [];
@@ -211,11 +233,49 @@
   }
 
 
+  var cityById = {};
+  CITIES.forEach(function (c) { cityById[c.id] = c; });
+  var hayCache = new Map();
+  function hayOf(p) {
+    var h = hayCache.get(p.id);
+    if (h == null) {
+      var c = cityById[p.city];
+      var ch = p.chain && WI.chains[p.chain];
+      h = (p.name + " " + p.address + " " + (c ? c.id + " " + c.n.join(" ") : "") + " " + (ch ? ch.n.join(" ") : "")).toLowerCase();
+      hayCache.set(p.id, h);
+    }
+    return h;
+  }
   function matches(p) {
     if (!query) return true;
-    var c = CITIES.find(function (x) { return x.id === p.city; });
-    var hay = (p.name + " " + p.address + " " + (c ? c.id + " " + c.n.join(" ") : "")).toLowerCase();
-    return hay.indexOf(query) !== -1;
+    return hayOf(p).indexOf(query) !== -1;
+  }
+  // 검색어가 도시 이름이면 그 도시로, 아니면 찾은 가게들이 다 보이게 지도를 옮긴다
+  function findCity(q) {
+    if (!q) return null;
+    var exact = null, prefix = null;
+    CITIES.forEach(function (c) {
+      c.n.concat([c.id]).forEach(function (nm) {
+        var v = String(nm || "").toLowerCase();
+        if (!v) return;
+        if (v === q || v.split(/\s*[·(]/)[0].trim() === q) exact = exact || c;
+        else if (q.length >= 2 && v.indexOf(q) === 0) prefix = prefix || c;
+      });
+    });
+    return exact || prefix;
+  }
+  function searchMove() {
+    if (!map || !query) return;
+    var c = findCity(query);
+    if (c) { goCity(c.id, true); return; }
+    var list = places.filter(matches);
+    if (!list.length) return;
+    var b = map.getBounds();
+    if (b && list.some(function (p) { return b.contains({ lat: p.lat, lng: p.lng }); })) return;
+    var nb = new google.maps.LatLngBounds();
+    list.slice(0, 300).forEach(function (p) { nb.extend({ lat: p.lat, lng: p.lng }); });
+    map.fitBounds(nb, 40);
+    if (list.length === 1) google.maps.event.addListenerOnce(map, "idle", function () { if (map.getZoom() > 15) map.setZoom(15); });
   }
   function dist(a, b) {
     var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
@@ -242,6 +302,7 @@
     box.innerHTML = shown.map(function (p) {
       return '<button type="button" class="w-item" data-id="' + esc(p.id) + '">' +
         '<div class="n" data-no-i18n>' + esc(p.name) + '</div>' +
+        (chainLine(p) ? '<div class="s" data-no-i18n>' + esc(chainLine(p)) + '</div>' : "") +
         '<div class="s"><span class="w-tag' + (p.allNA ? " all" : "") + '">' + esc(p.allNA ? T("전부 논알콜") : T("논알콜 메뉴 있음")) + '</span>' +
         esc(cityName(p.city) || "") + (p.city ? " · " : "") + esc(kindLabel(p)) + '</div></button>';
     }).join("");
@@ -267,8 +328,10 @@
       goCity(b.dataset.city);
     });
   }
-  function goCity(id) {
+  function goCity(id, fromSearch) {
     activeCity = id;
+    // 도시 버튼을 누르면 검색어를 지운다 (검색어가 남아 있으면 다른 가게 핀이 숨겨진 채로 보인다)
+    if (!fromSearch && query) { query = ""; var si = $("w-search"); if (si) si.value = ""; renderList(); }
     document.querySelectorAll(".w-city").forEach(function (b) { b.classList.toggle("active", b.dataset.city === id); });
     if (!map) return;
     var c = CITIES.find(function (x) { return x.id === id; });
@@ -328,8 +391,15 @@
     var s = $("w-sheet"); s.classList.toggle("collapsed");
     this.textContent = s.classList.contains("collapsed") ? T("목록 보기") : T("지도 보기");
   });
-  $("w-search").addEventListener("input", function () { query = this.value.trim().toLowerCase(); renderList(); });
-  $("w-korea").addEventListener("click", function () { try { localStorage.setItem("nam_region", "kr"); } catch (e) {} });
+  var searchT = null;
+  $("w-search").addEventListener("input", function () {
+    query = this.value.trim().toLowerCase(); renderList();
+    clearTimeout(searchT); searchT = setTimeout(searchMove, 700);
+  });
+  $("w-search").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); clearTimeout(searchT); query = this.value.trim().toLowerCase(); renderList(); searchMove(); this.blur(); }
+  });
+  $("w-korea").addEventListener("click", function () { try { localStorage.setItem("nam_region", "kr:" + Date.now()); } catch (e) {} });
 
   function sharePlace(id) {
     var p = places.find(function (x) { return x.id === id; }); if (!p) return;

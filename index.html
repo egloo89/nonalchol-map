@@ -55,8 +55,15 @@
   <script>
     (function () {
       try {
-        if (!window.I18N || I18N.lang === "ko") return;
+        if (!window.I18N) return;
         if (/bot|crawl|spider|slurp|yeti|daum|naver|google|bing|kakaotalk-scrap|facebookexternalhit/i.test(navigator.userAgent)) return;
+        if (I18N.lang === "ko") {
+          // 한국어 사용자가 해외 여행 중이면(휴대폰 시간대가 한국이 아님) 해외 지도(한국어)로 보낸다.
+          // '한국 지도' 버튼을 직접 누른 적이 있으면(12시간 동안) 그대로 둔다.
+          var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+          var region = localStorage.getItem("nam_region");
+          if (!tz || tz === "Asia/Seoul" || (region && region.indexOf("kr") === 0 && Date.now() - (+region.split(":")[1] || 0) < 12 * 3600 * 1000) || location.search.indexOf("place=") !== -1) return;
+        }
         location.replace("/world.html" + location.search + location.hash);
       } catch (e) {}
     })();

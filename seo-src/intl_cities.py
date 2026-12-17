@@ -118,6 +118,8 @@ INTL_CITIES = [
     ("za-johannesburg", "ZA", -26.2041, 28.0473, 11, 35, ["요하네스버그", "Johannesburg", "ヨハネスブルグ", "约翰内斯堡", "約翰尼斯堡", "Johannesburgo", "Joanesburgo", "Johannesbourg"]),
     ("za-cape-town", "ZA", -33.9249, 18.4241, 11, 35, ["케이프타운", "Cape Town", "ケープタウン", "开普敦", "開普敦", "Ciudad del Cabo", "Cidade do Cabo", "Le Cap"]),
     # 아시아
+    ("hk-hong-kong", "HK", 22.2988, 114.1722, 12, 30, ["홍콩", "Hong Kong", "香港", "香港", "香港", "Hong Kong", "Hong Kong", "Hong Kong"]),
+    ("tw-taipei", "TW", 25.033, 121.5654, 12, 30, ["타이베이", "Taipei", "台北", "台北", "臺北", "Taipéi", "Taipé", "Taipei"]),
     ("th-chiang-mai", "TH", 18.7883, 98.9853, 12, 25, ["치앙마이", "Chiang Mai", "チェンマイ", "清迈", "清邁", "Chiang Mai", "Chiang Mai", "Chiang Mai"]),
     ("th-phuket", "TH", 7.8804, 98.3923, 11, 35, ["푸껫", "Phuket", "プーケット", "普吉岛", "普吉島", "Phuket", "Phuket", "Phuket"]),
     ("th-pattaya", "TH", 12.9236, 100.8825, 12, 25, ["파타야", "Pattaya", "パタヤ", "芭堤雅", "芭達雅", "Pattaya", "Pattaya", "Pattaya"]),
