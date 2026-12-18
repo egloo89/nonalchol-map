@@ -163,6 +163,7 @@ COUNTRIES = {
     "DO": (18.7, -70.2, 8, ["도미니카 공화국", "Dominican Republic", "ドミニカ共和国", "多米尼加", "多明尼加", "República Dominicana", "República Dominicana", "République dominicaine"]),
     "PR": (18.0, -66.6, 9, ["푸에르토리코", "Puerto Rico", "プエルトリコ", "波多黎各", "波多黎各", "Puerto Rico", "Porto Rico", "Porto Rico"]),
     "KN": (17.3, -62.73, 11, ["세인트키츠 네비스", "Saint Kitts and Nevis", "セントクリストファー・ネイビス", "圣基茨和尼维斯", "聖克里斯多福及尼維斯", "San Cristóbal y Nieves", "São Cristóvão e Névis", "Saint-Christophe-et-Niévès"]),
+    "AT": (47.6, 13.3, 7, ["오스트리아", "Austria", "オーストリア", "奥地利", "奧地利", "Austria", "Áustria", "Autriche"]),
     "DE": (51.2, 10.4, 6, ["독일", "Germany", "ドイツ", "德国", "德國", "Alemania", "Alemanha", "Allemagne"]),
     "FR": (46.6, 2.4, 5, ["프랑스", "France", "フランス", "法国", "法國", "Francia", "França", "France"]),
     "ES": (40.4, -3.7, 5, ["스페인", "Spain", "スペイン", "西班牙", "西班牙", "España", "Espanha", "Espagne"]),

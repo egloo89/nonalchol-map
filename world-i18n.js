@@ -58,6 +58,10 @@ window.WORLD_I18N = {
       n: ["오 뷔로 · 프랑스 펍 브라스리", "Au Bureau · French pub-brasserie", "オ・ビュロー · フランスのパブ", "Au Bureau · 法式酒馆餐厅", "Au Bureau · 法式酒館餐廳", "Au Bureau · pub-brasserie francés", "Au Bureau · pub-brasserie francês", "Au Bureau · pub brasserie"],
       note: ["전국 공통 음료 메뉴에 논알콜 맥주 '코로나 0.0'·'레페 0.0'", "Alcohol-free beers Corona 0.0 and Leffe 0.0 on the national drinks menu", "全国共通ドリンクメニューにノンアルビール「コロナ0.0」「レフ0.0」", "全国统一饮品菜单有无醇啤酒「科罗娜0.0」「乐飞0.0」", "全國統一飲品菜單有無酒精啤酒「可樂娜0.0」「萊福0.0」", "Cervezas sin alcohol Corona 0.0 y Leffe 0.0 en la carta nacional de bebidas", "Cervejas sem álcool Corona 0.0 e Leffe 0.0 no cardápio nacional de bebidas", "Bières sans alcool Corona 0.0 et Leffe 0.0 à la carte nationale des boissons"]
     },
+    "Hans im Glück": {
+      n: ["한스 임 글뤽 · 독일 버거 레스토랑", "Hans im Glück · German burger grill", "ハンス・イム・グリュック · ドイツのバーガー店", "Hans im Glück · 德国汉堡餐厅", "Hans im Glück · 德國漢堡餐廳", "Hans im Glück · hamburguesería alemana", "Hans im Glück · hamburgueria alemã", "Hans im Glück · burger grill allemand"],
+      note: ["공식 메뉴에 논알콜 밀맥주(바이스비어 알코올프라이)", "Alcohol-free wheat beer (Weißbier alkoholfrei) on the official menu", "公式メニューにノンアルコールの白ビール（ヴァイスビア・アルコールフライ）", "官方菜单有无醇小麦啤酒", "官方菜單有無酒精小麥啤酒", "Cerveza de trigo sin alcohol en la carta oficial", "Cerveja de trigo sem álcool no cardápio oficial", "Bière blanche sans alcool à la carte officielle"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
