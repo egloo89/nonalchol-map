@@ -41,6 +41,8 @@ INTL_CITIES = [
     ("ca-edmonton", "CA", 53.5461, -113.4938, 11, 30, ["에드먼턴", "Edmonton", "エドモントン", "埃德蒙顿", "愛民頓", "Edmonton", "Edmonton", "Edmonton"]),
     ("ca-winnipeg", "CA", 49.8951, -97.1384, 11, 25, ["위니펙", "Winnipeg", "ウィニペグ", "温尼伯", "溫尼伯", "Winnipeg", "Winnipeg", "Winnipeg"]),
     ("ca-halifax", "CA", 44.6488, -63.5752, 11, 25, ["핼리팩스", "Halifax", "ハリファックス", "哈利法克斯", "哈利法克斯", "Halifax", "Halifax", "Halifax"]),
+    ("ca-montreal", "CA", 45.5019, -73.5674, 11, 30, ["몬트리올", "Montreal", "モントリオール", "蒙特利尔", "蒙特婁", "Montreal", "Montreal", "Montréal"]),
+    ("ca-quebec-city", "CA", 46.8139, -71.2080, 11, 25, ["퀘벡시티", "Quebec City", "ケベック・シティー", "魁北克城", "魁北克市", "Quebec", "Cidade de Quebec", "Québec"]),
     ("ca-ottawa", "CA", 45.4215, -75.6972, 11, 30, ["오타와", "Ottawa", "オタワ", "渥太华", "渥太華", "Ottawa", "Ottawa", "Ottawa"]),
     ("mx-mexico-city", "MX", 19.4326, -99.1332, 11, 40, ["멕시코시티", "Mexico City", "メキシコシティ", "墨西哥城", "墨西哥城", "Ciudad de México", "Cidade do México", "Mexico"]),
     ("mx-guadalajara", "MX", 20.6597, -103.3496, 11, 30, ["과달라하라", "Guadalajara", "グアダラハラ", "瓜达拉哈拉", "瓜達拉哈拉", "Guadalajara", "Guadalajara", "Guadalajara"]),

@@ -223,4 +223,6 @@ window.WORLD_CITIES = [
  {id: "ca-edmonton", cc: "CA", lat: 53.5461, lng: -113.4938, zoom: 11, tz: [], n: ["에드먼턴", "Edmonton", "エドモントン", "埃德蒙顿", "愛民頓", "Edmonton", "Edmonton", "Edmonton"]},
  {id: "ca-winnipeg", cc: "CA", lat: 49.8951, lng: -97.1384, zoom: 11, tz: [], n: ["위니펙", "Winnipeg", "ウィニペグ", "温尼伯", "溫尼伯", "Winnipeg", "Winnipeg", "Winnipeg"]},
  {id: "ca-halifax", cc: "CA", lat: 44.6488, lng: -63.5752, zoom: 11, tz: [], n: ["핼리팩스", "Halifax", "ハリファックス", "哈利法克斯", "哈利法克斯", "Halifax", "Halifax", "Halifax"]},
+ {id: "ca-montreal", cc: "CA", lat: 45.5019, lng: -73.5674, zoom: 11, tz: [], n: ["몬트리올", "Montreal", "モントリオール", "蒙特利尔", "蒙特婁", "Montreal", "Montreal", "Montréal"]},
+ {id: "ca-quebec-city", cc: "CA", lat: 46.8139, lng: -71.208, zoom: 11, tz: [], n: ["퀘벡시티", "Quebec City", "ケベック・シティー", "魁北克城", "魁北克市", "Quebec", "Cidade de Quebec", "Québec"]},
 ];
