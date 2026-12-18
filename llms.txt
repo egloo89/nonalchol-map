@@ -20,6 +20,10 @@
 - [Français](https://nonalcoholmap.com/fr/)
 - [한국어](https://nonalcoholmap.com/ko/)
 
+## Free tools
+- [Sober day counter](https://nonalcoholmap.com/en/sober-day-counter/)
+- [Dry January checklist](https://nonalcoholmap.com/en/dry-january/)
+
 ## App
 - Interactive map: https://nonalcoholmap.com/world.html
 - Korea (Kakao map, Korean): https://nonalcoholmap.com/
