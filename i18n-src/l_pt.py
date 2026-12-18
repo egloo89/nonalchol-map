@@ -339,4 +339,11 @@ T = [
 "Obrigado pela indicação! 🙌",
 "Quando verificarmos e colocarmos no mapa, alguém procurando onde beber sem álcool vai encontrar.",
 "OK",
+# 법적 안내·출처 (해외 지도)
+"Pedido do estabelecimento ou da marca: retirar do mapa",
+"As informações se baseiam no cardápio oficial e na lista oficial de lojas de cada rede ou estabelecimento (verificado em dezembro de 2026).",
+"Cardápio e informações podem variar por unidade ou mudar; confirme com o estabelecimento antes de ir.",
+"O Nonalcoholmap não tem vínculo com as marcas e estabelecimentos exibidos; as marcas pertencem aos seus donos.",
+"Viu uma informação errada ou quer tirar um lugar do mapa? Toque no lugar e escolha «Informação errada». Pedidos de remoção de estabelecimentos ou marcas são aplicados assim que confirmados.",
+"Parte dos dados de localização © colaboradores do OpenStreetMap",
 ]

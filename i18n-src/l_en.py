@@ -339,4 +339,11 @@ T = [
 "Thanks for the tip! 🙌",
 "Once we check it and add it to the map, someone looking for a drink without the alcohol will find it.",
 "OK",
+# 법적 안내·출처 (해외 지도)
+"Request from the venue or brand: please remove it",
+"Venue info is based on each chain's or venue's official menu and official store list (checked December 2026).",
+"Menus and opening details can differ by location or change, so please check with the venue before you go.",
+"Nonalcoholmap is not affiliated with the brands or venues shown, and all trademarks belong to their owners.",
+"Spotted wrong info, or want a venue taken off the map? Tap the venue and choose 'Info is wrong'. Removal requests from venues or brands are applied right after we confirm them.",
+"Some location data © OpenStreetMap contributors",
 ]

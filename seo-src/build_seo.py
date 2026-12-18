@@ -229,6 +229,19 @@ SEP = {"ja": "、", "zh-Hans": "、", "zh-Hant": "、", "ko": ", "}
 e = lambda s: html.escape(str(s), quote=True)
 
 
+# 법적 안내 (출처·제휴 없음·정정 요청·OSM 출처)
+DISC = {
+    "ko": "가게 정보는 공식 메뉴·공식 매장 정보와 제보를 바탕으로 정리했으며 바뀔 수 있어요. 방문 전에 가게에 확인해 주세요. 논알콜맵은 나오는 브랜드·가게와 제휴 관계가 없고, 상표는 각 소유자의 것이에요. 정정·삭제 요청은 지도에서 가게를 눌러 '정보가 달라요'로 보내 주세요.",
+    "en": "Venue info is based on official menus, official store lists and user reports, and may change. Please check with the venue before you go. Nonalcoholmap is not affiliated with the brands or venues listed; trademarks belong to their owners. To correct or remove a listing, tap the venue on the map and choose 'Info is wrong'.",
+    "ja": "店舗情報は公式メニュー・公式店舗情報と投稿をもとにまとめており、変わることがあります。来店前にお店へご確認ください。ノンアルマップは掲載ブランド・店舗と提携関係はなく、商標は各権利者に帰属します。修正・削除の依頼は地図でお店を押し「情報が違います」からどうぞ。",
+    "zh-Hans": "店铺信息依据官方菜单、官方门店信息和用户提交整理，可能会变动，前往前请向店家确认。无醇地图与所列品牌和店家没有合作关系，商标归各自所有者所有。如需更正或移除，请在地图上点击店家并选择“信息有误”。",
+    "zh-Hant": "店家資訊依據官方菜單、官方門市資訊與使用者提供整理，可能會變動，前往前請先向店家確認。無酒精地圖與所列品牌和店家沒有合作關係，商標屬於各自的所有者。如需更正或移除，請在地圖上點選店家並選擇「資訊有誤」。",
+    "es": "La información se basa en cartas oficiales, listas oficiales de locales y aportes de usuarios, y puede cambiar. Confírmala con el local antes de ir. Nonalcoholmap no tiene relación con las marcas ni los locales listados; las marcas pertenecen a sus propietarios. Para corregir o retirar un local, tócalo en el mapa y elige «La información es incorrecta».",
+    "pt": "As informações se baseiam em cardápios oficiais, listas oficiais de lojas e envios de usuários, e podem mudar. Confirme com o estabelecimento antes de ir. O Nonalcoholmap não tem vínculo com as marcas e lugares listados; as marcas pertencem aos seus donos. Para corrigir ou remover um lugar, toque nele no mapa e escolha «Informação errada».",
+    "fr": "Les informations reposent sur les cartes officielles, les listes officielles des établissements et les signalements, et peuvent changer. Vérifiez auprès de l'établissement avant d'y aller. Nonalcoholmap n'a aucun lien avec les marques et établissements listés ; les marques appartiennent à leurs propriétaires. Pour corriger ou retirer une fiche, touchez le lieu sur la carte puis « Infos incorrectes ».",
+}
+OSM = '<a href="https://www.openstreetmap.org/copyright" rel="noopener nofollow" target="_blank">© OpenStreetMap contributors</a>'
+
 def fmt(s, **kw):
     for k, v in kw.items():
         s = s.replace("{" + k + "}", str(v))
@@ -346,9 +359,9 @@ def build():
 <h1>%s</h1><p>%s</p><a class="cta" href="%s">%s →</a></div></header>
 <main class="wrap"><h2>%s</h2><ul class="cities">%s</ul>%s
 <p class="muted">%s</p></main>
-<footer class="wrap">%s<p>© BLACK BAY · <a href="/privacy.html">Privacy</a></p></footer>""" % (
+<footer class="wrap">%s<p>%s</p><p>© BLACK BAY · <a href="/privacy.html">Privacy</a> · %s</p></footer>""" % (
             e(url_of(lang)), e(t["site"]), e(t["hub_h1"]), e(t["hub_intro"]), e(map_url(lang)), e(t["open_map"]),
-            e(t["cities_h2"]), cards, faq_html(t, hub_qa), e(fmt(t["updated"], date=t["date"])), lang_links(lang, None))
+            e(t["cities_h2"]), cards, faq_html(t, hub_qa), e(fmt(t["updated"], date=t["date"])), lang_links(lang, None), e(DISC[lang]), OSM)
         ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": t["site"], "url": url_of(lang), "inLanguage": t["hreflang"],
                "publisher": {"@type": "Organization", "name": "BLACK BAY", "url": SITE, "logo": SITE + "/icon-512.png",
                              "email": "nonalcholmap@gmail.com"}},
@@ -382,11 +395,11 @@ def build():
 <h1>%s</h1><p>%s</p><a class="cta" href="%s">%s →</a></div></header>
 <main class="wrap"><h2>%s</h2><ol class="places">%s</ol>%s
 <p class="muted">%s · %s</p><h2>%s</h2><ul class="cities">%s</ul></main>
-<footer class="wrap">%s<p>© BLACK BAY · <a href="/privacy.html">Privacy</a></p></footer>""" % (
+<footer class="wrap">%s<p>%s</p><p>© BLACK BAY · <a href="/privacy.html">Privacy</a> · %s</p></footer>""" % (
                 e(url_of(lang)), e(t["site"]), e(fmt(t["city_h1"], city=city)),
                 e(fmt(t["city_intro"], city=city, n=n, date=t["date"], asent=(fmt(ASENT[lang], a=len(alln)) if alln else ""))), e(map_url(lang, c)), e(t["open_map"]),
                 e(fmt(t["list_h2"], city=city)), "".join(items), faq_html(t, qa), e(t["report"]),
-                e(fmt(t["updated"], date=t["date"])), e(t["other_cities"]), others, lang_links(lang, c))
+                e(fmt(t["updated"], date=t["date"])), e(t["other_cities"]), others, lang_links(lang, c), e(DISC[lang]), OSM)
             itemlist = {"@context": "https://schema.org", "@type": "ItemList", "name": fmt(t["city_h1"], city=city),
                         "numberOfItems": n, "itemListElement": []}
             for i, p in enumerate(ps):

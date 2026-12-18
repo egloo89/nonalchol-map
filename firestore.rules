@@ -56,8 +56,8 @@ service cloud.firestore {
           && d.keys().hasAll(['type', 'placeId', 'name', 'reason', 'status', 'createdAt'])
           && d.type == 'correction'
           && d.placeId is string
-          && d.placeId.matches('^(curated-[^/]{1,150}|[A-Za-z0-9]{20})$')
-          && d.reason in ['폐업했어요', '논알콜 메뉴가 없어졌어요', '주소·위치가 달라요', '다른 정보가 달라요'];
+          && d.placeId.matches('^(curated-[^/]{1,150}|(jp|gb|in)-[A-Za-z0-9_.-]{1,150}|[A-Za-z0-9]{20})$')
+          && d.reason in ['폐업했어요', '논알콜 메뉴가 없어졌어요', '주소·위치가 달라요', '다른 정보가 달라요', '가게·본사 요청: 지도에서 빼 주세요'];
       }
       // 문서 ID는 앱이 add()로 만드는 자동 ID(영문·숫자 20자)만 허용한다.
       // (임의 ID에 따옴표·꺾쇠를 넣어 관리자 화면에 스크립트를 심는 공격을 막는다)

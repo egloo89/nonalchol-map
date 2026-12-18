@@ -382,6 +382,9 @@
 <script src="firebase-config.js"></script>
 <script src="curated-places.js"></script>
 <script src="world-places.js"></script>
+<script src="world-places-jp.js"></script>
+<script src="world-places-gb.js"></script>
+<script src="world-places-intl.js"></script>
 <script>
   // 카카오맵 SDK (지오코딩용)
   (function() {
@@ -1068,6 +1071,7 @@
     if (!placeId) return null;
     return adminPlaces.find((p) => p.id === placeId)
       || (typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES.find((p) => p.id === placeId) : null)
+      || (window.WORLD_PLACES || []).find((p) => p.id === placeId)
       || null;
   }
 

@@ -339,4 +339,11 @@ T = [
 "¡Gracias por el aviso! 🙌",
 "Cuando lo revisemos y lo añadamos al mapa, alguien que busca dónde beber sin alcohol lo encontrará.",
 "Aceptar",
+# 법적 안내·출처 (해외 지도)
+"Solicitud del local o la marca: retirarlo del mapa",
+"La información se basa en la carta oficial y la lista oficial de locales de cada cadena o local (revisado en diciembre de 2026).",
+"La carta y los datos pueden variar según el local o cambiar, así que confírmalos con el local antes de ir.",
+"Nonalcoholmap no tiene relación con las marcas ni los locales que aparecen; las marcas pertenecen a sus propietarios.",
+"¿Ves un dato incorrecto o quieres quitar un local del mapa? Toca el local y elige «La información es incorrecta». Las solicitudes de retirada de locales o marcas se aplican en cuanto las confirmamos.",
+"Algunos datos de ubicación © colaboradores de OpenStreetMap",
 ]
