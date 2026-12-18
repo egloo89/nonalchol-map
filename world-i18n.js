@@ -50,6 +50,10 @@ window.WORLD_I18N = {
       n: ["라 카주 · 퀘벡 스포츠 펍", "La Cage · Quebec sports bar", "ラ・カージュ · ケベックのスポーツバー", "La Cage · 魁北克体育酒吧", "La Cage · 魁北克運動酒吧", "La Cage · bar deportivo de Quebec", "La Cage · bar esportivo de Quebec", "La Cage · brasserie sportive"],
       note: ["공식 메뉴에 논알콜 맥주 '코로나 세로'·'미켈롭 울트라 0.0'", "Non-alcoholic beers Corona Cero and Michelob Ultra 0.0 on the official menu", "公式メニューにノンアルビール「コロナ・セロ」「ミケロブ・ウルトラ0.0」", "官方菜单有无醇啤酒「科罗娜 Cero」「米凯罗 Ultra 0.0」", "官方菜單有無酒精啤酒「可樂娜 Cero」「米凱羅 Ultra 0.0」", "Cervezas sin alcohol Corona Cero y Michelob Ultra 0,0 en la carta oficial", "Cervejas sem álcool Corona Cero e Michelob Ultra 0.0 no cardápio oficial", "Bières sans alcool Corona Cero et Michelob Ultra 0.0 au menu officiel"]
     },
+    "Boston's Pizza": {
+      n: ["보스턴스 피자 · 스포츠 바 겸 레스토랑", "Boston's Pizza · sports bar & restaurant", "ボストンズ・ピザ · スポーツバー", "Boston's Pizza · 体育酒吧餐厅", "Boston's Pizza · 運動酒吧餐廳", "Boston's Pizza · restaurante y sports bar", "Boston's Pizza · restaurante e sports bar", "Boston's Pizza · restaurant et bar sportif"],
+      note: ["공식 메뉴에 논알콜 맥주 '하이네켄 0.0'", "Non-alcoholic beer Heineken 0.0 on the official menu", "公式メニューにノンアルコールビール「ハイネケン0.0」", "官方菜单有无醇啤酒「喜力0.0」", "官方菜單有無酒精啤酒「海尼根0.0」", "Cerveza sin alcohol Heineken 0.0 en el menú oficial", "Cerveja sem álcool Heineken 0.0 no cardápio oficial", "Bière sans alcool Heineken 0.0 à la carte officielle"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]

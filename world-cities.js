@@ -225,4 +225,8 @@ window.WORLD_CITIES = [
  {id: "ca-halifax", cc: "CA", lat: 44.6488, lng: -63.5752, zoom: 11, tz: [], n: ["핼리팩스", "Halifax", "ハリファックス", "哈利法克斯", "哈利法克斯", "Halifax", "Halifax", "Halifax"]},
  {id: "ca-montreal", cc: "CA", lat: 45.5019, lng: -73.5674, zoom: 11, tz: [], n: ["몬트리올", "Montreal", "モントリオール", "蒙特利尔", "蒙特婁", "Montreal", "Montreal", "Montréal"]},
  {id: "ca-quebec-city", cc: "CA", lat: 46.8139, lng: -71.208, zoom: 11, tz: [], n: ["퀘벡시티", "Quebec City", "ケベック・シティー", "魁北克城", "魁北克市", "Quebec", "Cidade de Quebec", "Québec"]},
+ {id: "mx-monterrey", cc: "MX", lat: 25.6866, lng: -100.3161, zoom: 11, tz: [], n: ["몬테레이", "Monterrey", "モンテレイ", "蒙特雷", "蒙特雷", "Monterrey", "Monterrey", "Monterrey"]},
+ {id: "mx-merida", cc: "MX", lat: 20.9674, lng: -89.5926, zoom: 11, tz: [], n: ["메리다", "Mérida", "メリダ", "梅里达", "梅里達", "Mérida", "Mérida", "Mérida"]},
+ {id: "mx-cancun", cc: "MX", lat: 21.1619, lng: -86.8515, zoom: 11, tz: [], n: ["칸쿤", "Cancún", "カンクン", "坎昆", "坎昆", "Cancún", "Cancún", "Cancún"]},
+ {id: "mx-queretaro", cc: "MX", lat: 20.5888, lng: -100.3899, zoom: 11, tz: [], n: ["케레타로", "Querétaro", "ケレタロ", "克雷塔罗", "克雷塔羅", "Querétaro", "Querétaro", "Querétaro"]},
 ];
