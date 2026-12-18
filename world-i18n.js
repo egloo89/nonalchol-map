@@ -42,6 +42,10 @@ window.WORLD_I18N = {
       n: ["블록하우스 · 독일 스테이크하우스", "Block House · German steakhouse", "ブロックハウス · ステーキハウス", "Block House · 德国牛排馆", "Block House · 德國牛排館", "Block House · asador alemán", "Block House · churrascaria alemã", "Block House · steakhouse allemand"],
       note: ["공식 메뉴에 무알콜 맥주·무알콜 밀맥주", "Alcohol-free beer and alcohol-free wheat beer on the official menu", "公式メニューにノンアルコールビール・ノンアル小麦ビール", "官方菜单有无醇啤酒和无醇小麦啤酒", "官方菜單有無酒精啤酒和無酒精小麥啤酒", "Cerveza sin alcohol y de trigo sin alcohol en la carta oficial", "Cerveja sem álcool e de trigo sem álcool no cardápio oficial", "Bière sans alcool et bière blanche sans alcool à la carte"]
     },
+    "Moxies": {
+      n: ["목시스 · 캐나다 캐주얼 다이닝", "Moxies · Canadian casual dining", "モクシーズ · カナダのレストラン", "Moxies · 加拿大休闲餐厅", "Moxies · 加拿大休閒餐廳", "Moxies · restaurante canadiense", "Moxies · restaurante canadense", "Moxies · restaurant canadien"],
+      note: ["공식 메뉴에 논알콜 맥주 '하이네켄 0.0'", "Non-alcoholic beer Heineken 0.0 on the official menu", "公式メニューにノンアルコールビール「ハイネケン0.0」", "官方菜单有无醇啤酒「喜力0.0」", "官方菜單有無酒精啤酒「海尼根0.0」", "Cerveza sin alcohol Heineken 0,0 en la carta oficial", "Cerveja sem álcool Heineken 0.0 no cardápio oficial", "Bière sans alcool Heineken 0.0 à la carte officielle"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]

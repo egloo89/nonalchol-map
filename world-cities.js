@@ -218,4 +218,9 @@ window.WORLD_CITIES = [
  {id: "de-stuttgart", cc: "DE", lat: 48.7758, lng: 9.1829, zoom: 12, tz: [], n: ["슈투트가르트", "Stuttgart", "シュトゥットガルト", "斯图加特", "斯圖加特", "Stuttgart", "Stuttgart", "Stuttgart"]},
  {id: "de-hannover", cc: "DE", lat: 52.3759, lng: 9.732, zoom: 12, tz: [], n: ["하노버", "Hanover", "ハノーファー", "汉诺威", "漢諾威", "Hannover", "Hanôver", "Hanovre"]},
  {id: "de-other", cc: "DE", lat: 51.2, lng: 10.4, zoom: 6, tz: [], n: ["독일 (그 밖의 지역)", "Germany (other areas)", "ドイツ(その他)", "德国(其他地区)", "德國(其他地區)", "Alemania (otras zonas)", "Alemanha (outras áreas)", "Allemagne (autres)"]},
+ {id: "ca-vancouver", cc: "CA", lat: 49.2827, lng: -123.1207, zoom: 11, tz: [], n: ["밴쿠버", "Vancouver", "バンクーバー", "温哥华", "溫哥華", "Vancouver", "Vancouver", "Vancouver"]},
+ {id: "ca-calgary", cc: "CA", lat: 51.0447, lng: -114.0719, zoom: 11, tz: [], n: ["캘거리", "Calgary", "カルガリー", "卡尔加里", "卡加利", "Calgary", "Calgary", "Calgary"]},
+ {id: "ca-edmonton", cc: "CA", lat: 53.5461, lng: -113.4938, zoom: 11, tz: [], n: ["에드먼턴", "Edmonton", "エドモントン", "埃德蒙顿", "愛民頓", "Edmonton", "Edmonton", "Edmonton"]},
+ {id: "ca-winnipeg", cc: "CA", lat: 49.8951, lng: -97.1384, zoom: 11, tz: [], n: ["위니펙", "Winnipeg", "ウィニペグ", "温尼伯", "溫尼伯", "Winnipeg", "Winnipeg", "Winnipeg"]},
+ {id: "ca-halifax", cc: "CA", lat: 44.6488, lng: -63.5752, zoom: 11, tz: [], n: ["핼리팩스", "Halifax", "ハリファックス", "哈利法克斯", "哈利法克斯", "Halifax", "Halifax", "Halifax"]},
 ];

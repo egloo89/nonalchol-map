@@ -36,6 +36,11 @@ INTL_CITIES = [
     ("us-san-antonio", "US", 29.4241, -98.4936, 12, 30, ["샌안토니오", "San Antonio", "サンアントニオ", "圣安东尼奥", "聖安東尼奧", "San Antonio", "San Antonio", "San Antonio"]),
     ("us-honolulu", "US", 21.3069, -157.8583, 12, 30, ["호놀룰루", "Honolulu", "ホノルル", "檀香山", "檀香山", "Honolulu", "Honolulu", "Honolulu"]),
     # 캐나다·중남미
+    ("ca-vancouver", "CA", 49.2827, -123.1207, 11, 30, ["밴쿠버", "Vancouver", "バンクーバー", "温哥华", "溫哥華", "Vancouver", "Vancouver", "Vancouver"]),
+    ("ca-calgary", "CA", 51.0447, -114.0719, 11, 30, ["캘거리", "Calgary", "カルガリー", "卡尔加里", "卡加利", "Calgary", "Calgary", "Calgary"]),
+    ("ca-edmonton", "CA", 53.5461, -113.4938, 11, 30, ["에드먼턴", "Edmonton", "エドモントン", "埃德蒙顿", "愛民頓", "Edmonton", "Edmonton", "Edmonton"]),
+    ("ca-winnipeg", "CA", 49.8951, -97.1384, 11, 25, ["위니펙", "Winnipeg", "ウィニペグ", "温尼伯", "溫尼伯", "Winnipeg", "Winnipeg", "Winnipeg"]),
+    ("ca-halifax", "CA", 44.6488, -63.5752, 11, 25, ["핼리팩스", "Halifax", "ハリファックス", "哈利法克斯", "哈利法克斯", "Halifax", "Halifax", "Halifax"]),
     ("ca-ottawa", "CA", 45.4215, -75.6972, 11, 30, ["오타와", "Ottawa", "オタワ", "渥太华", "渥太華", "Ottawa", "Ottawa", "Ottawa"]),
     ("mx-mexico-city", "MX", 19.4326, -99.1332, 11, 40, ["멕시코시티", "Mexico City", "メキシコシティ", "墨西哥城", "墨西哥城", "Ciudad de México", "Cidade do México", "Mexico"]),
     ("mx-guadalajara", "MX", 20.6597, -103.3496, 11, 30, ["과달라하라", "Guadalajara", "グアダラハラ", "瓜达拉哈拉", "瓜達拉哈拉", "Guadalajara", "Guadalajara", "Guadalajara"]),
