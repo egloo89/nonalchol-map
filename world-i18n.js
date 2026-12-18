@@ -66,6 +66,10 @@ window.WORLD_I18N = {
       n: ["마데로 · 브라질 스테이크하우스", "Madero · Brazilian steakhouse", "マデロ · ブラジルのステーキハウス", "Madero · 巴西牛排馆", "Madero · 巴西牛排館", "Madero · steakhouse brasileño", "Madero · steakhouse brasileira", "Madero · steakhouse brésilien"],
       note: ["공식 메뉴에 논알콜 맥주 '하이네켄 0.0'", "Non-alcoholic beer Heineken 0.0 on the official menu", "公式メニューにノンアルコールビール「ハイネケン0.0」", "官方菜单有无醇啤酒「喜力0.0」", "官方菜單有無酒精啤酒「海尼根0.0」", "Cerveza sin alcohol Heineken 0.0 en la carta oficial", "Cerveja sem álcool Heineken 0.0 no cardápio oficial", "Bière sans alcool Heineken 0.0 à la carte officielle"]
     },
+    "Loetje": {
+      n: ["루쳐 · 네덜란드 스테이크 레스토랑", "Loetje · Dutch steak restaurant", "ルーチェ · オランダのステーキ店", "Loetje · 荷兰牛排餐厅", "Loetje · 荷蘭牛排餐廳", "Loetje · restaurante de carne neerlandés", "Loetje · restaurante de carne holandês", "Loetje · restaurant de steak néerlandais"],
+      note: ["공식 음료 메뉴에 논알콜 0.0 맥주 여러 종(하이네켄 0.0 등)", "Several alcohol-free 0.0 beers (e.g. Heineken 0.0) on the official drinks menu", "公式ドリンクメニューにノンアル0.0ビールが複数（ハイネケン0.0など）", "官方饮品菜单有多款无醇0.0啤酒（如喜力0.0）", "官方飲品菜單有多款無酒精0.0啤酒（如海尼根0.0）", "Varias cervezas sin alcohol 0.0 (como Heineken 0.0) en la carta oficial de bebidas", "Várias cervejas sem álcool 0.0 (como Heineken 0.0) no cardápio oficial de bebidas", "Plusieurs bières sans alcool 0.0 (dont Heineken 0.0) à la carte officielle des boissons"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
