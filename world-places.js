@@ -1168,7 +1168,7 @@ window.WORLD_PLACES = [
  },
  {
   "id": "curated-world-co-alquimico",
-  "city": "co-other",
+  "city": "co-cartagena",
   "name": "Alquímico",
   "address": "Calle del Colegio #34-24, Cartagena",
   "lat": 10.423711,

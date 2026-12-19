@@ -117,7 +117,6 @@ window.WORLD_CITIES = [
  {id: "mx-other", cc: "MX", lat: 23.6, lng: -102.5, zoom: 5, tz: [], n: ["멕시코 (그 밖의 지역)", "Mexico (other areas)", "メキシコ(その他)", "墨西哥(其他地区)", "墨西哥(其他地區)", "México (otras zonas)", "México (outras áreas)", "Mexique (autres)"]},
  {id: "ar-other", cc: "AR", lat: -38.4, lng: -63.6, zoom: 4, tz: [], n: ["아르헨티나 (그 밖의 지역)", "Argentina (other areas)", "アルゼンチン(その他)", "阿根廷(其他地区)", "阿根廷(其他地區)", "Argentina (otras zonas)", "Argentina (outras áreas)", "Argentine (autres)"]},
  {id: "br-other", cc: "BR", lat: -14.2, lng: -51.9, zoom: 4, tz: [], n: ["브라질 (그 밖의 지역)", "Brazil (other areas)", "ブラジル(その他)", "巴西(其他地区)", "巴西(其他地區)", "Brasil (otras zonas)", "Brasil (outras áreas)", "Brésil (autres)"]},
- {id: "co-other", cc: "CO", lat: 10.42, lng: -75.55, zoom: 12, tz: [], n: ["콜롬비아 (카르타헤나)", "Colombia (Cartagena)", "コロンビア(カルタヘナ)", "哥伦比亚(卡塔赫纳)", "哥倫比亞(卡塔赫納)", "Colombia (Cartagena)", "Colômbia (Cartagena)", "Colombie (Carthagène)"]},
  {id: "py-other", cc: "PY", lat: -23.4, lng: -58.4, zoom: 6, tz: [], n: ["파라과이 (그 밖의 지역)", "Paraguay (other areas)", "パラグアイ(その他)", "巴拉圭(其他地区)", "巴拉圭(其他地區)", "Paraguay (otras zonas)", "Paraguai (outras áreas)", "Paraguay (autres)"]},
  {id: "do-other", cc: "DO", lat: 18.7, lng: -70.2, zoom: 8, tz: [], n: ["도미니카 공화국 (그 밖의 지역)", "Dominican Republic (other areas)", "ドミニカ共和国(その他)", "多米尼加(其他地区)", "多明尼加(其他地區)", "República Dominicana (otras zonas)", "República Dominicana (outras áreas)", "République dominicaine (autres)"]},
  {id: "pr-other", cc: "PR", lat: 18.0, lng: -66.6, zoom: 9, tz: [], n: ["푸에르토리코", "Puerto Rico", "プエルトリコ", "波多黎各", "波多黎各", "Puerto Rico", "Porto Rico", "Porto Rico"]},
@@ -274,4 +273,8 @@ window.WORLD_CITIES = [
  {id: "be-brussels", cc: "BE", lat: 50.8503, lng: 4.3517, zoom: 12, tz: [], n: ["브뤼셀", "Brussels", "ブリュッセル", "布鲁塞尔", "布魯塞爾", "Bruselas", "Bruxelas", "Bruxelles"]},
  {id: "be-other", cc: "BE", lat: 50.64, lng: 4.67, zoom: 8, tz: [], n: ["벨기에 (그 밖의 지역)", "Belgium (other areas)", "ベルギー(その他)", "比利时(其他地区)", "比利時(其他地區)", "Bélgica (otras zonas)", "Bélgica (outras áreas)", "Belgique (autres)"]},
  {id: "ch-other", cc: "CH", lat: 46.8, lng: 8.23, zoom: 8, tz: [], n: ["스위스 (그 밖의 지역)", "Switzerland (other areas)", "スイス(その他)", "瑞士(其他地区)", "瑞士(其他地區)", "Suiza (otras zonas)", "Suíça (outras áreas)", "Suisse (autres)"]},
+ {id: "co-bogota", cc: "CO", lat: 4.66, lng: -74.08, zoom: 11, tz: [], n: ["보고타", "Bogotá", "ボゴタ", "波哥大", "波哥大", "Bogotá", "Bogotá", "Bogota"]},
+ {id: "co-medellin", cc: "CO", lat: 6.2442, lng: -75.5812, zoom: 12, tz: [], n: ["메데인", "Medellín", "メデジン", "麦德林", "麥德林", "Medellín", "Medellín", "Medellín"]},
+ {id: "co-cartagena", cc: "CO", lat: 10.41, lng: -75.53, zoom: 12, tz: [], n: ["카르타헤나", "Cartagena", "カルタヘナ", "卡塔赫纳", "卡塔赫納", "Cartagena", "Cartagena", "Carthagène"]},
+ {id: "co-other", cc: "CO", lat: 4.57, lng: -74.3, zoom: 5, tz: [], n: ["콜롬비아 (그 밖의 지역)", "Colombia (other areas)", "コロンビア(その他)", "哥伦比亚(其他地区)", "哥倫比亞(其他地區)", "Colombia (otras zonas)", "Colômbia (outras áreas)", "Colombie (autres)"]},
 ];
