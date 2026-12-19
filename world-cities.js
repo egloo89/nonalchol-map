@@ -268,4 +268,7 @@ window.WORLD_CITIES = [
  {id: "tw-taoyuan", cc: "TW", lat: 24.99, lng: 121.25, zoom: 11, tz: [], n: ["타오위안", "Taoyuan", "桃園", "桃园", "桃園", "Taoyuan", "Taoyuan", "Taoyuan"]},
  {id: "tw-hsinchu", cc: "TW", lat: 24.8138, lng: 120.9675, zoom: 12, tz: [], n: ["신주", "Hsinchu", "新竹", "新竹", "新竹", "Hsinchu", "Hsinchu", "Hsinchu"]},
  {id: "lu-other", cc: "LU", lat: 49.6116, lng: 6.1319, zoom: 11, tz: [], n: ["룩셈부르크", "Luxembourg", "ルクセンブルク", "卢森堡", "盧森堡", "Luxemburgo", "Luxemburgo", "Luxembourg"]},
+ {id: "pe-lima", cc: "PE", lat: -12.08, lng: -77.03, zoom: 12, tz: [], n: ["리마", "Lima", "リマ", "利马", "利馬", "Lima", "Lima", "Lima"]},
+ {id: "ch-zurich", cc: "CH", lat: 47.3769, lng: 8.5417, zoom: 12, tz: [], n: ["취리히", "Zurich", "チューリッヒ", "苏黎世", "蘇黎世", "Zúrich", "Zurique", "Zurich"]},
+ {id: "ch-geneva", cc: "CH", lat: 46.2044, lng: 6.1432, zoom: 12, tz: [], n: ["제네바", "Geneva", "ジュネーブ", "日内瓦", "日內瓦", "Ginebra", "Genebra", "Genève"]},
 ];
