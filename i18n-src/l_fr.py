@@ -346,4 +346,5 @@ T = [
 "Nonalcoholmap n'a aucun lien avec les marques et établissements affichés ; les marques appartiennent à leurs propriétaires.",
 "Une information est fausse ou vous voulez retirer un lieu de la carte ? Touchez le lieu puis « Infos incorrectes ». Les demandes de retrait des établissements ou des marques sont appliquées dès vérification.",
 "Une partie des données de localisation © contributeurs OpenStreetMap",
+"{0} adresses les plus proches de vous",
 ]

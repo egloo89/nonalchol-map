@@ -354,5 +354,6 @@
 "메뉴와 영업 정보는 매장마다 다르거나 바뀔 수 있으니 방문 전에 가게에 확인해 주세요.": "Menus and opening details can differ by location or change, so please check with the venue before you go.",
 "논알콜맵은 지도에 나오는 브랜드·가게와 제휴 관계가 없으며, 상표는 각 소유자의 것이에요.": "Nonalcoholmap is not affiliated with the brands or venues shown, and all trademarks belong to their owners.",
 "틀린 정보나 지도에서 빼고 싶은 가게는 가게를 눌러 '정보가 달라요'로 알려 주세요. 가게·본사의 삭제 요청은 확인 후 바로 반영해요.": "Spotted wrong info, or want a venue taken off the map? Tap the venue and choose 'Info is wrong'. Removal requests from venues or brands are applied right after we confirm them.",
-"위치 정보 일부 © OpenStreetMap 기여자": "Some location data © OpenStreetMap contributors"
+"위치 정보 일부 © OpenStreetMap 기여자": "Some location data © OpenStreetMap contributors",
+"내 위치에서 가까운 순 {0}곳": "{0} places nearest to you"
 }
