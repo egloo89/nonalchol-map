@@ -262,4 +262,10 @@ window.WORLD_CITIES = [
  {id: "au-newcastle", cc: "AU", lat: -32.9283, lng: 151.7817, zoom: 11, tz: [], n: ["뉴캐슬", "Newcastle", "ニューカッスル", "纽卡斯尔", "紐卡索", "Newcastle", "Newcastle", "Newcastle"]},
  {id: "au-hobart", cc: "AU", lat: -42.8821, lng: 147.3272, zoom: 11, tz: [], n: ["호바트", "Hobart", "ホバート", "霍巴特", "荷伯特", "Hobart", "Hobart", "Hobart"]},
  {id: "au-geelong", cc: "AU", lat: -38.1499, lng: 144.3617, zoom: 11, tz: [], n: ["질롱", "Geelong", "ジーロング", "吉朗", "吉朗", "Geelong", "Geelong", "Geelong"]},
+ {id: "tw-taipei", cc: "TW", lat: 25.033, lng: 121.5654, zoom: 12, tz: [], n: ["타이베이", "Taipei", "台北", "台北", "臺北", "Taipéi", "Taipé", "Taipei"]},
+ {id: "tw-taichung", cc: "TW", lat: 24.1477, lng: 120.6736, zoom: 12, tz: [], n: ["타이중", "Taichung", "台中", "台中", "臺中", "Taichung", "Taichung", "Taichung"]},
+ {id: "tw-kaohsiung", cc: "TW", lat: 22.6273, lng: 120.3014, zoom: 12, tz: [], n: ["가오슝", "Kaohsiung", "高雄", "高雄", "高雄", "Kaohsiung", "Kaohsiung", "Kaohsiung"]},
+ {id: "tw-tainan", cc: "TW", lat: 22.9999, lng: 120.227, zoom: 12, tz: [], n: ["타이난", "Tainan", "台南", "台南", "臺南", "Tainan", "Tainan", "Tainan"]},
+ {id: "tw-taoyuan", cc: "TW", lat: 24.99, lng: 121.25, zoom: 11, tz: [], n: ["타오위안", "Taoyuan", "桃園", "桃园", "桃園", "Taoyuan", "Taoyuan", "Taoyuan"]},
+ {id: "tw-hsinchu", cc: "TW", lat: 24.8138, lng: 120.9675, zoom: 12, tz: [], n: ["신주", "Hsinchu", "新竹", "新竹", "新竹", "Hsinchu", "Hsinchu", "Hsinchu"]},
 ];

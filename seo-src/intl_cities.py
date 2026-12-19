@@ -165,6 +165,11 @@ INTL_CITIES = [
     # 아시아
     ("hk-hong-kong", "HK", 22.2988, 114.1722, 12, 30, ["홍콩", "Hong Kong", "香港", "香港", "香港", "Hong Kong", "Hong Kong", "Hong Kong"]),
     ("tw-taipei", "TW", 25.033, 121.5654, 12, 30, ["타이베이", "Taipei", "台北", "台北", "臺北", "Taipéi", "Taipé", "Taipei"]),
+    ("tw-taichung", "TW", 24.1477, 120.6736, 12, 25, ["타이중", "Taichung", "台中", "台中", "臺中", "Taichung", "Taichung", "Taichung"]),
+    ("tw-kaohsiung", "TW", 22.6273, 120.3014, 12, 25, ["가오슝", "Kaohsiung", "高雄", "高雄", "高雄", "Kaohsiung", "Kaohsiung", "Kaohsiung"]),
+    ("tw-tainan", "TW", 22.9999, 120.227, 12, 20, ["타이난", "Tainan", "台南", "台南", "臺南", "Tainan", "Tainan", "Tainan"]),
+    ("tw-taoyuan", "TW", 24.99, 121.25, 11, 20, ["타오위안", "Taoyuan", "桃園", "桃园", "桃園", "Taoyuan", "Taoyuan", "Taoyuan"]),
+    ("tw-hsinchu", "TW", 24.8138, 120.9675, 12, 15, ["신주", "Hsinchu", "新竹", "新竹", "新竹", "Hsinchu", "Hsinchu", "Hsinchu"]),
     ("th-chiang-mai", "TH", 18.7883, 98.9853, 12, 25, ["치앙마이", "Chiang Mai", "チェンマイ", "清迈", "清邁", "Chiang Mai", "Chiang Mai", "Chiang Mai"]),
     ("th-phuket", "TH", 7.8804, 98.3923, 11, 35, ["푸껫", "Phuket", "プーケット", "普吉岛", "普吉島", "Phuket", "Phuket", "Phuket"]),
     ("th-pattaya", "TH", 12.9236, 100.8825, 12, 25, ["파타야", "Pattaya", "パタヤ", "芭堤雅", "芭達雅", "Pattaya", "Pattaya", "Pattaya"]),

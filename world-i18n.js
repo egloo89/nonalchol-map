@@ -110,6 +110,10 @@ window.WORLD_I18N = {
       n: ["토탈 와인 앤 모어 · 미국 주류 매장", "Total Wine & More · wine & spirits store", "トータルワイン · 酒類専門店", "Total Wine & More · 酒类商店", "Total Wine & More · 酒類商店", "Total Wine & More · licorería", "Total Wine & More · loja de bebidas", "Total Wine & More · caviste"],
       note: ["무알코올 맥주·와인·증류주 코너가 따로 있는 주류 매장 (매장마다 재고 다를 수 있음)", "Store with a dedicated non-alcoholic section: beer, wine and spirits (stock varies by store)", "ノンアルのビール・ワイン・スピリッツ売り場がある酒屋（在庫は店舗により異なる）", "设有无酒精啤酒、葡萄酒、烈酒专区的酒类商店（各店库存不同）", "設有無酒精啤酒、葡萄酒、烈酒專區的酒類商店（各店庫存不同）", "Licorería con sección sin alcohol: cerveza, vino y destilados (el stock varía)", "Loja com seção sem álcool: cerveja, vinho e destilados (estoque varia por loja)", "Caviste avec un rayon sans alcool : bières, vins, spiritueux (stock variable)"]
     },
+    "TGI FRIDAYS 台灣": {
+      n: ["TGI 프라이데이스 · 대만 미국식 레스토랑", "TGI Fridays Taiwan · American restaurant", "TGIフライデーズ（台湾）· アメリカンレストラン", "TGI FRIDAYS 星期五美式餐厅", "TGI FRIDAYS 星期五美式餐廳", "TGI Fridays Taiwán · restaurante americano", "TGI Fridays Taiwan · restaurante americano", "TGI Fridays Taïwan · restaurant américain"],
+      note: ["공식 음료 메뉴에 '무알코올 특제 음료(無酒精特調)' 코너", "Alcohol-free signature drinks (mocktails) on the official drinks menu", "公式ドリンクメニューにノンアル特製ドリンク（無酒精特調）", "官方饮品菜单有「无酒精特调」", "官方飲品菜單有「無酒精特調」", "Bebidas sin alcohol de la casa en la carta oficial", "Drinks sem álcool da casa no cardápio oficial", "Boissons signature sans alcool à la carte officielle"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
