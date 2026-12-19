@@ -51,11 +51,14 @@
     #w-map { position: fixed !important; top: 0; left: 0; width: 100%; height: 100%; background: #e5e7eb; }
     #w-msg { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--muted); z-index: 1; pointer-events: none; }
     #w-sheet { position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; max-height: 42vh; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.12); display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); transition: max-height .2s; }
-    #w-sheet.collapsed { max-height: 64px; }
+    #w-sheet.collapsed { max-height: 64px; overflow: hidden; }
+    /* 목록·안내문을 시트 전체에서 함께 스크롤 (안내문이 목록 자리를 차지하지 않도록) */
+    #w-sheet { overflow-y: auto; overscroll-behavior: contain; }
+    #w-sheet .w-sheet-head { position: sticky; top: 0; background: #fff; z-index: 1; }
     .w-sheet-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
     .w-sheet-head b { flex: 1; font-size: 14px; }
     .w-sheet-toggle { border: 0; background: #f1f5f9; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
-    #w-list { overflow-y: auto; padding: 4px 0 8px; }
+    #w-list { flex: none; padding: 4px 0 8px; }
     .w-item { display: block; width: 100%; text-align: start; border: 0; background: none; padding: 10px 14px; border-bottom: 1px solid #f1f5f9; }
     .w-item:hover { background: #f8fafc; }
     .w-item .n { font-weight: 700; font-size: 15px; }
