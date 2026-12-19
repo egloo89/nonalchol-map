@@ -118,6 +118,10 @@ window.WORLD_I18N = {
       n: ["마마 셸터 · 호텔 레스토랑·바", "Mama Shelter · hotel restaurant & bar", "ママシェルター · ホテルのレストラン＆バー", "Mama Shelter · 酒店餐厅酒吧", "Mama Shelter · 飯店餐廳酒吧", "Mama Shelter · restaurante y bar de hotel", "Mama Shelter · restaurante e bar de hotel", "Mama Shelter · restaurant & bar d'hôtel"],
       note: ["공식 레스토랑·바 메뉴에 논알콜 맥주·무알코올 칵테일", "Alcohol-free beer and alcohol-free cocktails on the official restaurant & bar menu", "公式メニューにノンアルビール・ノンアルカクテル", "官方餐厅酒吧菜单有无醇啤酒和无酒精鸡尾酒", "官方餐廳酒吧菜單有無酒精啤酒和無酒精雞尾酒", "Cerveza y cócteles sin alcohol en la carta oficial", "Cerveja e coquetéis sem álcool no cardápio oficial", "Bière et cocktails sans alcool à la carte officielle"]
     },
+    "Ellis Gourmet Burger": {
+      n: ["엘리스 고메 버거 · 벨기에 버거집", "Ellis Gourmet Burger · burger restaurant", "エリス・グルメバーガー · バーガー店", "Ellis Gourmet Burger · 汉堡餐厅", "Ellis Gourmet Burger · 漢堡餐廳", "Ellis Gourmet Burger · hamburguesería", "Ellis Gourmet Burger · hamburgueria", "Ellis Gourmet Burger · restaurant de burgers"],
+      note: ["공식 음료 메뉴에 논알콜 맥주 '베뎃 엑스트라 눌 0.0%'", "Alcohol-free beer Vedett Extra Null 0.0% on the official drinks menu", "公式ドリンクメニューにノンアルビール「ヴェデット・エクストラ・ヌル0.0%」", "官方饮品菜单有无醇啤酒 Vedett Extra Null 0.0%", "官方飲品菜單有無酒精啤酒 Vedett Extra Null 0.0%", "Cerveza sin alcohol Vedett Extra Null 0,0 % en la carta oficial", "Cerveja sem álcool Vedett Extra Null 0,0% no cardápio oficial", "Bière sans alcool Vedett Extra Null 0,0 % à la carte officielle"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
