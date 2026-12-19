@@ -197,6 +197,9 @@ L["en-AU"] = dict(L["en-GB"])
 L["en-CA"] = dict(L["en-US"])
 L["es-ES"] = dict(L["es-419"]); L["es-US"] = dict(L["es-419"])
 L["fr-FR"] = dict(L["fr-CA"])
+# 스토어 설명만 번역하는 언어 (앱 화면은 영어)
+from listing_extra import EXTRA
+L.update(EXTRA)
 ok = True
 for loc, d in L.items():
     for k, lim in (("title", 30), ("short", 80), ("full", 4000)):

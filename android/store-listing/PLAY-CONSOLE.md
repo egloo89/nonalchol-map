@@ -19,9 +19,11 @@
 
 ### 휴대폰 언어별 스토어 페이지
 플레이 스토어는 **휴대폰 언어에 맞는 번역이 있으면 그 언어로, 없으면 기본 언어(영어)로** 스토어 페이지를 보여준다.
-'기본 스토어 등록정보 → 번역 관리 → 직접 번역 추가'에서 아래 14개를 모두 넣는다 (store-listing.json 의 키 그대로).
+'기본 스토어 등록정보 → 번역 관리 → 직접 번역 추가'에서 아래 24개를 모두 넣는다 (store-listing.json 의 키 그대로).
 
-ko-KR, en-US(기본), en-GB, en-AU, en-CA, ja-JP, zh-CN, zh-TW, es-419, es-ES, es-US, pt-BR, fr-FR, fr-CA
+- 앱도 지원하는 언어(14): ko-KR, en-US(기본), en-GB, en-AU, en-CA, ja-JP, zh-CN, zh-TW, es-419, es-ES, es-US, pt-BR, fr-FR, fr-CA
+- 스토어 설명만 번역(10, 앱 화면은 영어 — 설명에 명시): de-DE, it-IT, nl-NL, th, id, vi, ms-MY, pl-PL, sv-SE, no-NO (listing_extra.py)
+- 출시 후 국가별 설치 수를 보고 많은 언어부터 앱·사이트 자체 번역을 추가한다.
 
 앱 안의 화면 언어도 휴대폰 언어를 따른다(지원하지 않는 언어는 영어). 한국어일 때만 카카오맵, 그 밖의 언어는 구글 지도가 열린다.
 
