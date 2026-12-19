@@ -1381,5 +1381,29 @@ window.WORLD_PLACES = [
   "allNA": false,
   "note": "Mocktails on the menu",
   "url": ""
+ },
+ {
+  "id": "curated-world-tw-draft-land",
+  "city": "tw-taipei",
+  "name": "Draft Land",
+  "address": "1F, No. 2, Lane 248, Sec. 4, Zhongxiao E. Rd., Da'an, Taipei",
+  "lat": 25.0411,
+  "lng": 121.554041,
+  "kind": "bar",
+  "allNA": false,
+  "note": "Low & no-alcohol cocktails",
+  "url": ""
+ },
+ {
+  "id": "curated-world-id-woobar",
+  "city": "id-bali",
+  "name": "Woobar (W Bali – Seminyak)",
+  "address": "Jl. Petitenget, Seminyak, Bali",
+  "lat": -8.677168,
+  "lng": 115.149735,
+  "kind": "bar",
+  "allNA": false,
+  "note": "Alcohol-free cocktails",
+  "url": ""
  }
 ];
