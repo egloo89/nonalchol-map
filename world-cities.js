@@ -133,7 +133,6 @@ window.WORLD_CITIES = [
  {id: "th-other", cc: "TH", lat: 15.87, lng: 100.99, zoom: 5, tz: [], n: ["태국 (그 밖의 지역)", "Thailand (other areas)", "タイ(その他)", "泰国(其他地区)", "泰國(其他地區)", "Tailandia (otras zonas)", "Tailândia (outras áreas)", "Thaïlande (autres)"]},
  {id: "my-other", cc: "MY", lat: 4.2, lng: 102.0, zoom: 6, tz: [], n: ["말레이시아 (그 밖의 지역)", "Malaysia (other areas)", "マレーシア(その他)", "马来西亚(其他地区)", "馬來西亞(其他地區)", "Malasia (otras zonas)", "Malásia (outras áreas)", "Malaisie (autres)"]},
  {id: "ph-other", cc: "PH", lat: 12.9, lng: 121.8, zoom: 5, tz: [], n: ["필리핀 (그 밖의 지역)", "Philippines (other areas)", "フィリピン(その他)", "菲律宾(其他地区)", "菲律賓(其他地區)", "Filipinas (otras zonas)", "Filipinas (outras áreas)", "Philippines (autres)"]},
- {id: "cn-other", cc: "CN", lat: 35.9, lng: 104.2, zoom: 4, tz: [], n: ["중국", "China", "中国", "中国", "中國", "China", "China", "Chine"]},
  {id: "mv-other", cc: "MV", lat: 4.12, lng: 73.47, zoom: 9, tz: [], n: ["몰디브", "Maldives", "モルディブ", "马尔代夫", "馬爾地夫", "Maldivas", "Maldivas", "Maldives"]},
  {id: "jp-hokkaido", cc: "JP", lat: 43.0621, lng: 141.3544, zoom: 11, tz: [], n: ["삿포로·홋카이도", "Sapporo · Hokkaido", "札幌・北海道", "札幌·北海道", "札幌·北海道", "Sapporo · Hokkaido", "Sapporo · Hokkaido", "Sapporo · Hokkaido"]},
  {id: "jp-aomori", cc: "JP", lat: 40.8244, lng: 140.74, zoom: 11, tz: [], n: ["아오모리", "Aomori", "青森県", "青森", "青森", "Aomori", "Aomori", "Aomori"]},
