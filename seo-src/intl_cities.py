@@ -200,6 +200,7 @@ COUNTRIES = {
     "KN": (17.3, -62.73, 11, ["세인트키츠 네비스", "Saint Kitts and Nevis", "セントクリストファー・ネイビス", "圣基茨和尼维斯", "聖克里斯多福及尼維斯", "San Cristóbal y Nieves", "São Cristóvão e Névis", "Saint-Christophe-et-Niévès"]),
     "AT": (47.6, 13.3, 7, ["오스트리아", "Austria", "オーストリア", "奥地利", "奧地利", "Austria", "Áustria", "Autriche"]),
     "DE": (51.2, 10.4, 6, ["독일", "Germany", "ドイツ", "德国", "德國", "Alemania", "Alemanha", "Allemagne"]),
+    "LU": (49.6116, 6.1319, 11, ["룩셈부르크", "Luxembourg", "ルクセンブルク", "卢森堡", "盧森堡", "Luxemburgo", "Luxemburgo", "Luxembourg"]),
     "FR": (46.6, 2.4, 5, ["프랑스", "France", "フランス", "法国", "法國", "Francia", "França", "France"]),
     "ES": (40.4, -3.7, 5, ["스페인", "Spain", "スペイン", "西班牙", "西班牙", "España", "Espanha", "Espagne"]),
     "NO": (64.5, 12.0, 4, ["노르웨이", "Norway", "ノルウェー", "挪威", "挪威", "Noruega", "Noruega", "Norvège"]),

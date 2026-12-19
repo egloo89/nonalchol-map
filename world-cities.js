@@ -268,4 +268,5 @@ window.WORLD_CITIES = [
  {id: "tw-tainan", cc: "TW", lat: 22.9999, lng: 120.227, zoom: 12, tz: [], n: ["타이난", "Tainan", "台南", "台南", "臺南", "Tainan", "Tainan", "Tainan"]},
  {id: "tw-taoyuan", cc: "TW", lat: 24.99, lng: 121.25, zoom: 11, tz: [], n: ["타오위안", "Taoyuan", "桃園", "桃园", "桃園", "Taoyuan", "Taoyuan", "Taoyuan"]},
  {id: "tw-hsinchu", cc: "TW", lat: 24.8138, lng: 120.9675, zoom: 12, tz: [], n: ["신주", "Hsinchu", "新竹", "新竹", "新竹", "Hsinchu", "Hsinchu", "Hsinchu"]},
+ {id: "lu-other", cc: "LU", lat: 49.6116, lng: 6.1319, zoom: 11, tz: [], n: ["룩셈부르크", "Luxembourg", "ルクセンブルク", "卢森堡", "盧森堡", "Luxemburgo", "Luxemburgo", "Luxembourg"]},
 ];

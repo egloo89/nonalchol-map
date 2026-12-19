@@ -114,6 +114,10 @@ window.WORLD_I18N = {
       n: ["TGI 프라이데이스 · 대만 미국식 레스토랑", "TGI Fridays Taiwan · American restaurant", "TGIフライデーズ（台湾）· アメリカンレストラン", "TGI FRIDAYS 星期五美式餐厅", "TGI FRIDAYS 星期五美式餐廳", "TGI Fridays Taiwán · restaurante americano", "TGI Fridays Taiwan · restaurante americano", "TGI Fridays Taïwan · restaurant américain"],
       note: ["공식 음료 메뉴에 '무알코올 특제 음료(無酒精特調)' 코너", "Alcohol-free signature drinks (mocktails) on the official drinks menu", "公式ドリンクメニューにノンアル特製ドリンク（無酒精特調）", "官方饮品菜单有「无酒精特调」", "官方飲品菜單有「無酒精特調」", "Bebidas sin alcohol de la casa en la carta oficial", "Drinks sem álcool da casa no cardápio oficial", "Boissons signature sans alcool à la carte officielle"]
     },
+    "Mama Shelter": {
+      n: ["마마 셸터 · 호텔 레스토랑·바", "Mama Shelter · hotel restaurant & bar", "ママシェルター · ホテルのレストラン＆バー", "Mama Shelter · 酒店餐厅酒吧", "Mama Shelter · 飯店餐廳酒吧", "Mama Shelter · restaurante y bar de hotel", "Mama Shelter · restaurante e bar de hotel", "Mama Shelter · restaurant & bar d'hôtel"],
+      note: ["공식 레스토랑·바 메뉴에 논알콜 맥주·무알코올 칵테일", "Alcohol-free beer and alcohol-free cocktails on the official restaurant & bar menu", "公式メニューにノンアルビール・ノンアルカクテル", "官方餐厅酒吧菜单有无醇啤酒和无酒精鸡尾酒", "官方餐廳酒吧菜單有無酒精啤酒和無酒精雞尾酒", "Cerveza y cócteles sin alcohol en la carta oficial", "Cerveja e coquetéis sem álcool no cardápio oficial", "Bière et cocktails sans alcool à la carte officielle"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
