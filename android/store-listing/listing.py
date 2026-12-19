@@ -32,7 +32,7 @@ L = {
 문의: nonalcholmap@gmail.com"""},
 "en-US": {
 "title": "Non Alcohol Map: Sober Bars",
-"short": "Find bars, pubs and shops with alcohol-free beer, cocktails and wine near you.",
+"short": "Find bars, pubs and shops serving non-alcoholic beer, cocktails and wine.",
 "full": """Cutting back, driving, pregnant, or just taking a break? Knowing where you can get a good alcohol-free drink makes nights out easier.
 
 Non Alcohol Map is a free map of places that serve alcohol-free (0.0%) beer, cocktails, highballs and wine.
@@ -192,11 +192,12 @@ from opencc import OpenCC
 cc = OpenCC('s2twp')
 zh = L["zh-CN"]
 L["zh-TW"] = {k: cc.convert(v).replace("無醇", "無酒精") for k, v in zh.items()}
-L["en-GB"] = dict(L["en-US"]); L["en-GB"]["title"] = "Non Alcohol Map: Alcohol-Free"
+L["en-GB"] = dict(L["en-US"]); L["en-GB"]["title"] = "Non Alcohol Map: Sober Bars"
 L["en-AU"] = dict(L["en-GB"])
 L["en-CA"] = dict(L["en-US"])
 L["es-ES"] = dict(L["es-419"]); L["es-US"] = dict(L["es-419"])
 L["fr-FR"] = dict(L["fr-CA"])
+L["pt-PT"] = dict(L["pt-BR"]); L["zh-HK"] = dict(L["zh-TW"])
 # 스토어 설명만 번역하는 언어 (앱 화면은 영어)
 from listing_extra import EXTRA
 L.update(EXTRA)
