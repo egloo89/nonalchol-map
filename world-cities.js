@@ -231,4 +231,5 @@ window.WORLD_CITIES = [
  {id: "mx-queretaro", cc: "MX", lat: 20.5888, lng: -100.3899, zoom: 11, tz: [], n: ["케레타로", "Querétaro", "ケレタロ", "克雷塔罗", "克雷塔羅", "Querétaro", "Querétaro", "Querétaro"]},
  {id: "at-other", cc: "AT", lat: 47.6, lng: 13.3, zoom: 7, tz: [], n: ["오스트리아 (그 밖의 지역)", "Austria (other areas)", "オーストリア(その他)", "奥地利(其他地区)", "奧地利(其他地區)", "Austria (otras zonas)", "Áustria (outras áreas)", "Autriche (autres)"]},
  {id: "nl-other", cc: "NL", lat: 52.2, lng: 5.3, zoom: 7, tz: [], n: ["네덜란드 (그 밖의 지역)", "Netherlands (other areas)", "オランダ(その他)", "荷兰(其他地区)", "荷蘭(其他地區)", "Países Bajos (otras zonas)", "Países Baixos (outras áreas)", "Pays-Bas (autres)"]},
+ {id: "au-other", cc: "AU", lat: -25.3, lng: 134.0, zoom: 4, tz: [], n: ["호주 (그 밖의 지역)", "Australia (other areas)", "オーストラリア(その他)", "澳大利亚(其他地区)", "澳洲(其他地區)", "Australia (otras zonas)", "Austrália (outras áreas)", "Australie (autres)"]},
 ];
