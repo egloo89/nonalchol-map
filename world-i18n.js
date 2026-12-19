@@ -122,6 +122,10 @@ window.WORLD_I18N = {
       n: ["엘리스 고메 버거 · 벨기에 버거집", "Ellis Gourmet Burger · burger restaurant", "エリス・グルメバーガー · バーガー店", "Ellis Gourmet Burger · 汉堡餐厅", "Ellis Gourmet Burger · 漢堡餐廳", "Ellis Gourmet Burger · hamburguesería", "Ellis Gourmet Burger · hamburgueria", "Ellis Gourmet Burger · restaurant de burgers"],
       note: ["공식 음료 메뉴에 논알콜 맥주 '베뎃 엑스트라 눌 0.0%'", "Alcohol-free beer Vedett Extra Null 0.0% on the official drinks menu", "公式ドリンクメニューにノンアルビール「ヴェデット・エクストラ・ヌル0.0%」", "官方饮品菜单有无醇啤酒 Vedett Extra Null 0.0%", "官方飲品菜單有無酒精啤酒 Vedett Extra Null 0.0%", "Cerveza sin alcohol Vedett Extra Null 0,0 % en la carta oficial", "Cerveja sem álcool Vedett Extra Null 0,0% no cardápio oficial", "Bière sans alcool Vedett Extra Null 0,0 % à la carte officielle"]
     },
+    "Holy Cow!": {
+      n: ["홀리 카우 · 스위스 버거집", "Holy Cow! · Swiss burger restaurant", "ホーリー・カウ · スイスのバーガー店", "Holy Cow! · 瑞士汉堡店", "Holy Cow! · 瑞士漢堡店", "Holy Cow! · hamburguesería suiza", "Holy Cow! · hamburgueria suíça", "Holy Cow! · burger suisse"],
+      note: ["공식 메뉴에 스위스 논알콜 맥주 '발레산 상 알콜'", "Alcohol-free Swiss beer Valaisanne Sans Alcool on the official menu", "公式メニューにスイスのノンアルビール「ヴァレザンヌ・サン・アルコール」", "官方菜单有瑞士无醇啤酒 Valaisanne Sans Alcool", "官方菜單有瑞士無酒精啤酒 Valaisanne Sans Alcool", "Cerveza suiza sin alcohol Valaisanne Sans Alcool en la carta oficial", "Cerveja suíça sem álcool Valaisanne Sans Alcool no cardápio oficial", "Bière suisse sans alcool Valaisanne Sans Alcool à la carte officielle"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]

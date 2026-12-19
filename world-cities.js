@@ -273,4 +273,5 @@ window.WORLD_CITIES = [
  {id: "ch-geneva", cc: "CH", lat: 46.2044, lng: 6.1432, zoom: 12, tz: [], n: ["제네바", "Geneva", "ジュネーブ", "日内瓦", "日內瓦", "Ginebra", "Genebra", "Genève"]},
  {id: "be-brussels", cc: "BE", lat: 50.8503, lng: 4.3517, zoom: 12, tz: [], n: ["브뤼셀", "Brussels", "ブリュッセル", "布鲁塞尔", "布魯塞爾", "Bruselas", "Bruxelas", "Bruxelles"]},
  {id: "be-other", cc: "BE", lat: 50.64, lng: 4.67, zoom: 8, tz: [], n: ["벨기에 (그 밖의 지역)", "Belgium (other areas)", "ベルギー(その他)", "比利时(其他地区)", "比利時(其他地區)", "Bélgica (otras zonas)", "Bélgica (outras áreas)", "Belgique (autres)"]},
+ {id: "ch-other", cc: "CH", lat: 46.8, lng: 8.23, zoom: 8, tz: [], n: ["스위스 (그 밖의 지역)", "Switzerland (other areas)", "スイス(その他)", "瑞士(其他地区)", "瑞士(其他地區)", "Suiza (otras zonas)", "Suíça (outras áreas)", "Suisse (autres)"]},
 ];
