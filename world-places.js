@@ -1321,5 +1321,65 @@ window.WORLD_PLACES = [
   "allNA": false,
   "note": "Hotel bar with NA cocktails",
   "url": ""
+ },
+ {
+  "id": "curated-world-sg-neon-pigeon",
+  "city": "sg-singapore",
+  "name": "Neon Pigeon",
+  "address": "36 Carpenter Street, Singapore 059915",
+  "lat": 1.288001,
+  "lng": 103.847698,
+  "kind": "restaurant",
+  "allNA": false,
+  "note": "Non-alcoholic cocktails",
+  "url": ""
+ },
+ {
+  "id": "curated-world-sg-sol-luna",
+  "city": "sg-singapore",
+  "name": "Sol & Luna",
+  "address": "#17-01 CapitaSpring, 88 Market Street, Singapore 048948",
+  "lat": 1.28422,
+  "lng": 103.850131,
+  "kind": "bar",
+  "allNA": false,
+  "note": "Rooftop bar with zero-ABV cocktails",
+  "url": ""
+ },
+ {
+  "id": "curated-world-sg-gibson",
+  "city": "sg-singapore",
+  "name": "Gibson",
+  "address": "Level 2, 20 Bukit Pasoh Road, Singapore 089834",
+  "lat": 1.279597,
+  "lng": 103.840524,
+  "kind": "bar",
+  "allNA": false,
+  "note": "Cocktail bar with NA menu",
+  "url": ""
+ },
+ {
+  "id": "curated-world-sg-botanico",
+  "city": "sg-singapore",
+  "name": "Botanico at The Garage",
+  "address": "50 Cluny Park Road, Singapore Botanic Gardens",
+  "lat": 1.318963,
+  "lng": 103.815581,
+  "kind": "restaurant",
+  "allNA": false,
+  "note": "Mocktails on the menu",
+  "url": ""
+ },
+ {
+  "id": "curated-world-sg-empress",
+  "city": "sg-singapore",
+  "name": "Empress",
+  "address": "#01-03 Asian Civilisations Museum, 1 Empress Place, Singapore 179555",
+  "lat": 1.287446,
+  "lng": 103.851486,
+  "kind": "restaurant",
+  "allNA": false,
+  "note": "Mocktails on the menu",
+  "url": ""
  }
 ];
