@@ -86,6 +86,10 @@ window.WORLD_I18N = {
       n: ["얼스 키친 + 바 · 캐나다 레스토랑", "Earls Kitchen + Bar · Canadian restaurant", "アールズ · カナダのレストラン", "Earls · 加拿大餐厅", "Earls · 加拿大餐廳", "Earls · restaurante canadiense", "Earls · restaurante canadense", "Earls · restaurant canadien"],
       note: ["공식 매장 메뉴에 논알콜 맥주와 제로 프루프 음료", "Alcohol-free beers and zero-proof drinks on the official location menu", "公式店舗メニューにノンアルビールとノンアルドリンク", "官方门店菜单有无醇啤酒和无酒精饮品", "官方門市菜單有無酒精啤酒和無酒精飲品", "Cervezas sin alcohol y bebidas sin alcohol en la carta oficial del local", "Cervejas sem álcool e drinks sem álcool no cardápio oficial da unidade", "Bières sans alcool et boissons sans alcool au menu officiel du restaurant"]
     },
+    "World of Beer": {
+      n: ["월드 오브 비어 · 맥주 펍", "World of Beer · craft beer tavern", "ワールド・オブ・ビア · ビアパブ", "World of Beer · 精酿啤酒馆", "World of Beer · 精釀啤酒館", "World of Beer · cervecería", "World of Beer · cervejaria", "World of Beer · bar à bières"],
+      note: ["공식 매장 맥주 리스트에 논알콜 맥주(애슬레틱 브루잉 등)", "Non-alcoholic beers (e.g. Athletic Brewing) on the official location beer list", "公式店舗ビールリストにノンアルビール（アスレチック・ブルーイングなど）", "官方门店啤酒单有无醇啤酒（如 Athletic Brewing）", "官方門市啤酒單有無酒精啤酒（如 Athletic Brewing）", "Cervezas sin alcohol (p. ej. Athletic Brewing) en la lista oficial del local", "Cervejas sem álcool (ex.: Athletic Brewing) na lista oficial da unidade", "Bières sans alcool (ex. Athletic Brewing) sur la carte officielle du bar"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
