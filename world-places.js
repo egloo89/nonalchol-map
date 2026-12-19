@@ -985,5 +985,29 @@ window.WORLD_PLACES = [
   "allNA": false,
   "note": "NA beer and mocktails",
   "url": "https://www.hongkong.grand.hyattrestaurants.com/"
+ },
+ {
+  "id": "curated-world-pt-ritz-bar-lisbon",
+  "city": "pt-lisbon",
+  "name": "Ritz Bar (Four Seasons Hotel Ritz Lisbon)",
+  "address": "Rua Rodrigo da Fonseca 88, 1099-039 Lisboa, Portugal",
+  "lat": 38.725893,
+  "lng": -9.155095,
+  "kind": "bar",
+  "allNA": false,
+  "note": "Hotel bar with NA cocktails",
+  "url": "https://www.fourseasons.com/lisbon/dining/menus/ritz-bar-beverages/"
+ },
+ {
+  "id": "curated-world-au-brunswick-aces",
+  "city": "au-melbourne",
+  "name": "Brunswick Aces Bar",
+  "address": "124 Weston Street, Brunswick East VIC 3057, Australia",
+  "lat": -37.776203,
+  "lng": 144.97192,
+  "kind": "bar",
+  "allNA": false,
+  "note": "Non-alcoholic cocktail bar & bottle shop",
+  "url": "https://www.brunswickaces.com/"
  }
 ];
