@@ -82,6 +82,10 @@ window.WORLD_I18N = {
       n: ["더 케그 · 캐나다 스테이크하우스", "The Keg · Canadian steakhouse & bar", "ザ・ケグ · カナダのステーキハウス", "The Keg · 加拿大牛排馆", "The Keg · 加拿大牛排館", "The Keg · asador canadiense", "The Keg · steakhouse canadense", "The Keg · steakhouse canadien"],
       note: ["공식 매장 메뉴에 논알콜 맥주 '코로나 세로'·'기네스 0'", "Alcohol-free Corona Cero and Guinness 0 on the official location menu", "公式店舗メニューにノンアルビール「コロナ・セロ」「ギネス0」", "官方门店菜单有无醇啤酒「科罗娜 Cero」「健力士0」", "官方門市菜單有無酒精啤酒「可樂娜 Cero」「健力士0」", "Cervezas sin alcohol Corona Cero y Guinness 0 en la carta oficial del local", "Cervejas sem álcool Corona Cero e Guinness 0 no cardápio oficial da unidade", "Bières sans alcool Corona Cero et Guinness 0 au menu officiel du restaurant"]
     },
+    "Earls Kitchen + Bar": {
+      n: ["얼스 키친 + 바 · 캐나다 레스토랑", "Earls Kitchen + Bar · Canadian restaurant", "アールズ · カナダのレストラン", "Earls · 加拿大餐厅", "Earls · 加拿大餐廳", "Earls · restaurante canadiense", "Earls · restaurante canadense", "Earls · restaurant canadien"],
+      note: ["공식 매장 메뉴에 논알콜 맥주와 제로 프루프 음료", "Alcohol-free beers and zero-proof drinks on the official location menu", "公式店舗メニューにノンアルビールとノンアルドリンク", "官方门店菜单有无醇啤酒和无酒精饮品", "官方門市菜單有無酒精啤酒和無酒精飲品", "Cervezas sin alcohol y bebidas sin alcohol en la carta oficial del local", "Cervejas sem álcool e drinks sem álcool no cardápio oficial da unidade", "Bières sans alcool et boissons sans alcool au menu officiel du restaurant"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
