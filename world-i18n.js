@@ -102,6 +102,10 @@ window.WORLD_I18N = {
       n: ["오노라투 · 포르투갈 버거 레스토랑", "Honorato · Portuguese burger restaurant", "オノラト · ポルトガルのバーガー店", "Honorato · 葡萄牙汉堡餐厅", "Honorato · 葡萄牙漢堡餐廳", "Honorato · hamburguesería portuguesa", "Honorato · hamburgueria", "Honorato · burger portugais"],
       note: ["공식 바 메뉴에 무알콜 칵테일과 '비피터 0.0'", "Alcohol-free cocktails and Beefeater 0.0 on the official bar menu", "公式バーメニューにノンアルカクテルと「ビーフィーター0.0」", "官方酒吧菜单有无酒精鸡尾酒和 Beefeater 0.0", "官方酒吧菜單有無酒精雞尾酒和 Beefeater 0.0", "Cócteles sin alcohol y Beefeater 0.0 en la carta oficial del bar", "Cocktails sem álcool e Beefeater 0.0 no menu oficial do bar", "Cocktails sans alcool et Beefeater 0.0 à la carte officielle du bar"]
     },
+    "Dan Murphy's": {
+      n: ["댄 머피스 · 호주 주류 매장", "Dan Murphy's · bottle shop", "ダン・マーフィーズ · 酒屋", "Dan Murphy's · 酒类商店", "Dan Murphy's · 酒類商店", "Dan Murphy's · licorería", "Dan Murphy's · loja de bebidas", "Dan Murphy's · caviste"],
+      note: ["무알코올(Zero%) 맥주·와인·증류주 코너가 있는 주류 매장 (매장마다 재고 다를 수 있음)", "Bottle shop with a Zero% range of non-alcoholic beer, wine and spirits (stock varies by store)", "ノンアル（Zero%）ビール・ワイン・スピリッツのコーナーがある酒屋（在庫は店舗により異なる）", "设有无酒精（Zero%）啤酒、葡萄酒、烈酒专区的酒类商店（各店库存不同）", "設有無酒精（Zero%）啤酒、葡萄酒、烈酒專區的酒類商店（各店庫存不同）", "Licorería con sección Zero% de cerveza, vino y destilados sin alcohol (el stock varía)", "Loja com seção Zero% de cerveja, vinho e destilados sem álcool (estoque varia por loja)", "Caviste avec un rayon Zero% de bières, vins et spiritueux sans alcool (stock variable)"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
