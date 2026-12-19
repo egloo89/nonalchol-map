@@ -94,6 +94,10 @@ window.WORLD_I18N = {
       n: ["홉도디 버거 바 · 미국 버거집", "Hopdoddy Burger Bar · burger bar", "ホップドディ · バーガーバー", "Hopdoddy · 汉堡酒吧", "Hopdoddy · 漢堡酒吧", "Hopdoddy · hamburguesería", "Hopdoddy · hamburgueria", "Hopdoddy · bar à burgers"],
       note: ["공식 메뉴에 애슬레틱 브루잉 논알콜 맥주와 제로 프루프 음료", "Athletic Brewing non-alcoholic beer and zero-proof drinks on the official menu", "公式メニューにアスレチック・ブルーイングのノンアルビールとノンアルドリンク", "官方菜单有 Athletic Brewing 无醇啤酒和无酒精饮品", "官方菜單有 Athletic Brewing 無酒精啤酒和無酒精飲品", "Cerveza sin alcohol Athletic Brewing y bebidas sin alcohol en la carta oficial", "Cerveja sem álcool Athletic Brewing e drinks sem álcool no cardápio oficial", "Bière sans alcool Athletic Brewing et boissons sans alcool à la carte officielle"]
     },
+    "Bar Louie": {
+      n: ["바 루이 · 미국 바", "Bar Louie · bar & grill", "バー・ルーイ · バー＆グリル", "Bar Louie · 酒吧餐厅", "Bar Louie · 酒吧餐廳", "Bar Louie · bar y parrilla", "Bar Louie · bar e grill", "Bar Louie · bar-grill"],
+      note: ["공식 음료 메뉴에 제로 프루프(논알콜) 칵테일", "Zero-proof cocktails on the official drinks menu", "公式ドリンクメニューにノンアルカクテル", "官方饮品菜单有无酒精鸡尾酒", "官方飲品菜單有無酒精雞尾酒", "Cócteles sin alcohol en la carta oficial de bebidas", "Coquetéis sem álcool no cardápio oficial de bebidas", "Cocktails sans alcool à la carte officielle des boissons"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
