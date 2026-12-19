@@ -17,6 +17,11 @@
     ca: "",
     au: "",
     br: "",
+    de: "",
+    fr: "",
+    es: "",
+    it: "",
+    mx: "",
   };
   var STORES = {
     us: { host: "www.amazon.com", label: "Amazon.com" },
@@ -25,6 +30,11 @@
     ca: { host: "www.amazon.ca", label: "Amazon.ca" },
     au: { host: "www.amazon.com.au", label: "Amazon.com.au" },
     br: { host: "www.amazon.com.br", label: "Amazon.com.br" },
+    de: { host: "www.amazon.de", label: "Amazon.de" },
+    fr: { host: "www.amazon.fr", label: "Amazon.fr" },
+    es: { host: "www.amazon.es", label: "Amazon.es" },
+    it: { host: "www.amazon.it", label: "Amazon.it" },
+    mx: { host: "www.amazon.com.mx", label: "Amazon.com.mx" },
   };
   // 나라별 검색어 (그 나라에서 실제로 쓰는 말)
   var SEARCHES = {
@@ -34,6 +44,11 @@
     ca: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"]],
     au: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"]],
     br: [["🍺", "논알콜 맥주", "cerveja sem álcool"], ["🍷", "논알콜 와인", "vinho sem álcool"], ["🍹", "논알콜 칵테일", "drink sem álcool"]],
+    de: [["🍺", "논알콜 맥주", "alkoholfreies bier"], ["🍷", "논알콜 와인", "alkoholfreier wein"], ["🥃", "논알콜 증류주", "alkoholfreier gin"], ["🍾", "논알콜 스파클링", "alkoholfreier sekt"]],
+    fr: [["🍺", "논알콜 맥주", "bière sans alcool"], ["🍷", "논알콜 와인", "vin sans alcool"], ["🥃", "논알콜 증류주", "spiritueux sans alcool"], ["🍾", "논알콜 스파클링", "champagne sans alcool"]],
+    es: [["🍺", "논알콜 맥주", "cerveza sin alcohol"], ["🍷", "논알콜 와인", "vino sin alcohol"], ["🥃", "논알콜 증류주", "ginebra sin alcohol"], ["🍹", "논알콜 칵테일", "cócteles sin alcohol"]],
+    it: [["🍺", "논알콜 맥주", "birra analcolica"], ["🍷", "논알콜 와인", "vino analcolico"], ["🥃", "논알콜 증류주", "gin analcolico"], ["🍾", "논알콜 스파클링", "spumante analcolico"]],
+    mx: [["🍺", "논알콜 맥주", "cerveza sin alcohol"], ["🍷", "논알콜 와인", "vino sin alcohol"], ["🍹", "논알콜 칵테일", "cócteles sin alcohol"]],
   };
 
   function region() {
@@ -44,6 +59,11 @@
     if (tz === "Europe/London" || /-gb$/.test(lang)) return "uk";
     if (tz === "Asia/Tokyo" || lang.indexOf("ja") === 0) return "jp";
     if (/^Australia\//.test(tz)) return "au";
+    if (/^Europe\/(Berlin|Vienna|Zurich|Busingen)$/.test(tz) || lang.indexOf("de") === 0) return "de";
+    if (/^Europe\/(Paris|Brussels|Luxembourg|Monaco)$/.test(tz) || lang === "fr" || lang === "fr-fr" || lang === "fr-be") return "fr";
+    if (/^(Europe\/Madrid|Atlantic\/Canary|Africa\/Ceuta)$/.test(tz) || lang === "es-es") return "es";
+    if (/^Europe\/(Rome|Vatican|San_Marino)$/.test(tz) || lang.indexOf("it") === 0) return "it";
+    if (/^America\/(Mexico_City|Cancun|Merida|Monterrey|Matamoros|Chihuahua|Ciudad_Juarez|Ojinaga|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)$/.test(tz) || lang === "es-mx") return "mx";
     if (/^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Maceio|Santarem|Noronha)/.test(tz) || lang === "pt-br") return "br";
     if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Whitehorse|Yellowknife|Iqaluit)/.test(tz) || /-ca$/.test(lang)) return "ca";
     return "us";
@@ -92,6 +112,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     var r = region();
+    try { var qs = new URLSearchParams(location.search).get("store"); if (qs && (qs === "kr" || STORES[qs])) r = qs; } catch (e) {}
     show(r);
     var sw = document.getElementById("store-switch");
     if (sw) sw.addEventListener("click", function () { show(sw.dataset.target); });
