@@ -18,7 +18,7 @@ DAS KANNST DU TUN
 • Orte mit Freunden teilen
 
 WELTWEIT
-Tausende Orte in über 50 Ländern, darunter Deutschland, Österreich, die Schweiz, die Niederlande, Großbritannien, Japan und Südkorea.
+Südkorea, Japan, Großbritannien, USA, Frankreich, Spanien, Deutschland, Australien und mehr: Tausende alkoholfreie Orte in über 50 Ländern sind auf der Weltkarte, so findest du auch auf Reisen sofort einen!
 
 SPRACHE
 Die App wird auf Deutsch noch nicht angezeigt, sondern auf Englisch. Sie ist außerdem auf Koreanisch, Japanisch, Chinesisch, Spanisch, Portugiesisch und Französisch verfügbar.
@@ -43,7 +43,7 @@ COSA PUOI FARE
 • Condividere un locale con gli amici
 
 IN TUTTO IL MONDO
-Migliaia di locali in oltre 50 paesi, tra cui Regno Unito, Francia, Spagna, Germania, Giappone e Corea del Sud.
+Corea del Sud, Giappone, Regno Unito, Stati Uniti, Francia, Spagna, Germania, Australia e altri: migliaia di locali analcolici in oltre 50 paesi sono sulla mappa del mondo, così in viaggio ne trovi subito uno!
 
 LINGUA
 L'app non è ancora in italiano: viene mostrata in inglese. È disponibile anche in coreano, giapponese, cinese, spagnolo, portoghese e francese.
@@ -68,7 +68,7 @@ DIT KUN JE DOEN
 • Plekken delen met vrienden
 
 WERELDWIJD
-Duizenden plekken in meer dan 50 landen, waaronder Nederland, België, Duitsland, het Verenigd Koninkrijk, Japan en Zuid-Korea.
+Zuid-Korea, Japan, het VK, de VS, Frankrijk, Spanje, Duitsland, Australië en meer: duizenden alcoholvrije plekken in meer dan 50 landen staan op de wereldkaart, zodat je er op reis meteen een vindt!
 
 TAAL
 De app is nog niet in het Nederlands: hij wordt in het Engels getoond. Hij is ook beschikbaar in het Koreaans, Japans, Chinees, Spaans, Portugees en Frans.
@@ -93,7 +93,7 @@ Non Alcohol Map คือแผนที่ฟรีที่รวบรวม�
 • แชร์ร้านให้เพื่อน
 
 ทั่วโลก
-หลายพันร้านในกว่า 50 ประเทศ รวมถึงไทย (กรุงเทพฯ ภูเก็ต เชียงใหม่ พัทยา) สิงคโปร์ ญี่ปุ่น และเกาหลีใต้
+เกาหลีใต้ ญี่ปุ่น สหราชอาณาจักร สหรัฐอเมริกา ฝรั่งเศส สเปน เยอรมนี ออสเตรเลีย และอื่นๆ ร้านไร้แอลกอฮอล์หลายพันร้านในกว่า 50 ประเทศอยู่บนแผนที่โลก ไปเที่ยวต่างประเทศก็หาเจอได้ทันที!
 
 ภาษา
 แอปยังไม่มีภาษาไทย หน้าจอในแอปจะแสดงเป็นภาษาอังกฤษ และยังรองรับภาษาเกาหลี ญี่ปุ่น จีน สเปน โปรตุเกส และฝรั่งเศส
@@ -118,7 +118,7 @@ YANG BISA KAMU LAKUKAN
 • Bagikan tempat ke teman
 
 DI SELURUH DUNIA
-Ribuan tempat di lebih dari 50 negara, termasuk Indonesia (Bali), Singapura, Malaysia, Thailand, Jepang, dan Korea Selatan.
+Korea Selatan, Jepang, Inggris, Amerika Serikat, Prancis, Spanyol, Jerman, Australia, dan lainnya: ribuan tempat tanpa alkohol di lebih dari 50 negara ada di peta dunia, jadi saat traveling kamu bisa langsung menemukannya!
 
 BAHASA
 Aplikasi belum tersedia dalam bahasa Indonesia: tampilannya dalam bahasa Inggris. Aplikasi juga tersedia dalam bahasa Korea, Jepang, Mandarin, Spanyol, Portugis, dan Prancis.
@@ -143,7 +143,7 @@ BẠN CÓ THỂ
 • Chia sẻ quán với bạn bè
 
 KHẮP THẾ GIỚI
-Hàng nghìn địa điểm tại hơn 50 quốc gia, gồm Nhật Bản, Hàn Quốc, Thái Lan, Singapore, Anh, Mỹ và nhiều nơi khác.
+Hàn Quốc, Nhật Bản, Anh, Mỹ, Pháp, Tây Ban Nha, Đức, Úc và nhiều nơi khác: hàng nghìn địa điểm không cồn tại hơn 50 quốc gia đều có trên bản đồ thế giới, nên khi đi du lịch bạn cũng tìm được ngay!
 
 NGÔN NGỮ
 Ứng dụng chưa có tiếng Việt: màn hình trong ứng dụng hiển thị bằng tiếng Anh. Ứng dụng cũng có tiếng Hàn, Nhật, Trung, Tây Ban Nha, Bồ Đào Nha và Pháp.
@@ -168,7 +168,7 @@ APA YANG ANDA BOLEH BUAT
 • Kongsi tempat dengan rakan
 
 DI SELURUH DUNIA
-Beribu-ribu tempat di lebih 50 negara, termasuk Malaysia (Kuala Lumpur), Singapura, Thailand, Jepun dan Korea Selatan.
+Korea Selatan, Jepun, UK, Amerika Syarikat, Perancis, Sepanyol, Jerman, Australia dan banyak lagi: beribu-ribu tempat tanpa alkohol di lebih 50 negara ada di peta dunia, jadi semasa melancong anda boleh terus menemuinya!
 
 BAHASA
 Aplikasi belum tersedia dalam bahasa Melayu: paparannya dalam bahasa Inggeris. Aplikasi juga tersedia dalam bahasa Korea, Jepun, Cina, Sepanyol, Portugis dan Perancis.
@@ -193,7 +193,7 @@ CO MOŻESZ ZROBIĆ
 • Udostępniać miejsca znajomym
 
 NA CAŁYM ŚWIECIE
-Tysiące miejsc w ponad 50 krajach, m.in. w Wielkiej Brytanii, Niemczech, Francji, Hiszpanii, Japonii i Korei Południowej.
+Korea Południowa, Japonia, Wielka Brytania, USA, Francja, Hiszpania, Niemcy, Australia i inne: tysiące bezalkoholowych miejsc w ponad 50 krajach są na mapie świata, więc w podróży od razu jakieś znajdziesz!
 
 JĘZYK
 Aplikacja nie jest jeszcze dostępna po polsku: wyświetla się po angielsku. Jest też dostępna po koreańsku, japońsku, chińsku, hiszpańsku, portugalsku i francusku.
@@ -218,7 +218,7 @@ DET HÄR KAN DU GÖRA
 • Dela ställen med vänner
 
 ÖVER HELA VÄRLDEN
-Tusentals ställen i över 50 länder, bland annat Storbritannien, Tyskland, Nederländerna, Japan och Sydkorea.
+Sydkorea, Japan, Storbritannien, USA, Frankrike, Spanien, Tyskland, Australien med flera: tusentals alkoholfria ställen i över 50 länder finns på världskartan, så du hittar ett direkt när du reser!
 
 SPRÅK
 Appen finns ännu inte på svenska: den visas på engelska. Den finns även på koreanska, japanska, kinesiska, spanska, portugisiska och franska.
@@ -243,7 +243,7 @@ DETTE KAN DU GJØRE
 • Dele steder med venner
 
 OVER HELE VERDEN
-Tusenvis av steder i over 50 land, blant annet Storbritannia, Tyskland, Nederland, Japan og Sør-Korea.
+Sør-Korea, Japan, Storbritannia, USA, Frankrike, Spania, Tyskland, Australia og flere: tusenvis av alkoholfrie steder i over 50 land er på verdenskartet, så du finner et med en gang når du reiser!
 
 SPRÅK
 Appen finnes ennå ikke på norsk: den vises på engelsk. Den finnes også på koreansk, japansk, kinesisk, spansk, portugisisk og fransk.

@@ -48,7 +48,7 @@ WHAT YOU CAN DO
 • Browse alcohol-free drinks to enjoy at home
 
 AROUND THE WORLD
-The World map shows thousands of places in 50+ countries, including the UK, US, Japan, France, Spain, Germany, Australia and Canada, plus places across South Korea.
+South Korea, Japan, the UK, the US, France, Spain, Germany, Australia and more: thousands of alcohol-free places in 50+ countries are on the World map, so you can find one right away when you travel!
 
 8 LANGUAGES
 English, 한국어, 日本語, 简体中文, 繁體中文, Español, Português and Français. The app follows your phone's language, and you can switch any time with the globe button.
@@ -76,7 +76,7 @@ Contact: nonalcholmap@gmail.com"""},
 ・友だちにお店を共有
 
 ■ 海外でも
-日本、韓国、イギリス、アメリカ、フランス、スペイン、ドイツなど50か国以上、数千か所のノンアルのお店を海外マップで見られます。旅行中のノンアル探しにも便利です。
+韓国、日本、イギリス、アメリカ、フランス、スペイン、ドイツ、オーストラリアなど、50か国以上・数千か所のノンアルのお店が海外マップに載っているので、海外旅行先でもすぐに見つかります！
 
 ■ 8か国語に対応
 日本語、English、한국어、简体中文、繁體中文、Español、Português、Françaisに対応。スマホの言語に合わせて自動で切り替わり、地球儀ボタンで変更できます。
@@ -102,7 +102,7 @@ Contact: nonalcholmap@gmail.com"""},
 • 把店铺分享给朋友
 
 ■ 海外也能用
-海外地图收录了50多个国家的数千家无醇店铺，包括日本、英国、美国、法国、西班牙、德国、澳大利亚等。来韩国或出国旅游时都很方便。
+韩国、日本、英国、美国、法国、西班牙、德国、澳大利亚等50多个国家的数千家无醇店铺都在海外地图上，出国旅游时也能马上找到！
 
 ■ 支持8种语言
 简体中文、繁體中文、English、한국어、日本語、Español、Português、Français。自动跟随手机语言，也可用地球按钮切换。
@@ -128,7 +128,7 @@ QUÉ PUEDES HACER
 • Compartir lugares con amigos
 
 EN TODO EL MUNDO
-El mapa mundial muestra miles de lugares en más de 50 países, como España, México, Argentina, Reino Unido, Estados Unidos, Japón y Corea del Sur.
+Corea del Sur, Japón, Reino Unido, Estados Unidos, Francia, España, Alemania, Australia y más: miles de lugares sin alcohol en más de 50 países están en el mapa mundial, ¡así que los encuentras al momento cuando viajas!
 
 8 IDIOMAS
 Español, English, 한국어, 日本語, 简体中文, 繁體中文, Português y Français. La app usa el idioma de tu teléfono y puedes cambiarlo con el botón del globo.
@@ -153,7 +153,7 @@ O QUE VOCÊ PODE FAZER
 • Compartilhar lugares com amigos
 
 PELO MUNDO
-O mapa mundial mostra milhares de lugares em mais de 50 países, como Brasil, Portugal, Espanha, Reino Unido, Estados Unidos, Japão e Coreia do Sul.
+Coreia do Sul, Japão, Reino Unido, Estados Unidos, França, Espanha, Alemanha, Austrália e mais: milhares de lugares sem álcool em mais de 50 países estão no mapa mundial, então você encontra um na hora quando viaja!
 
 8 IDIOMAS
 Português, English, 한국어, 日本語, 简体中文, 繁體中文, Español e Français. O app segue o idioma do celular, e você pode trocar no botão do globo.
@@ -178,7 +178,7 @@ CE QUE VOUS POUVEZ FAIRE
 • Partager une adresse avec vos amis
 
 PARTOUT DANS LE MONDE
-La carte du monde recense des milliers d'adresses dans plus de 50 pays, dont la France, le Canada, la Belgique, la Suisse, le Royaume-Uni, le Japon et la Corée du Sud.
+Corée du Sud, Japon, Royaume-Uni, États-Unis, France, Espagne, Allemagne, Australie et plus : des milliers d'adresses sans alcool dans plus de 50 pays figurent sur la carte du monde, pour en trouver une tout de suite en voyage !
 
 8 LANGUES
 Français, English, 한국어, 日本語, 简体中文, 繁體中文, Español et Português. L'appli suit la langue de votre téléphone et vous pouvez la changer avec le bouton globe.
