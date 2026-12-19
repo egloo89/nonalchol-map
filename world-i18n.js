@@ -98,6 +98,10 @@ window.WORLD_I18N = {
       n: ["바 루이 · 미국 바", "Bar Louie · bar & grill", "バー・ルーイ · バー＆グリル", "Bar Louie · 酒吧餐厅", "Bar Louie · 酒吧餐廳", "Bar Louie · bar y parrilla", "Bar Louie · bar e grill", "Bar Louie · bar-grill"],
       note: ["공식 음료 메뉴에 제로 프루프(논알콜) 칵테일", "Zero-proof cocktails on the official drinks menu", "公式ドリンクメニューにノンアルカクテル", "官方饮品菜单有无酒精鸡尾酒", "官方飲品菜單有無酒精雞尾酒", "Cócteles sin alcohol en la carta oficial de bebidas", "Coquetéis sem álcool no cardápio oficial de bebidas", "Cocktails sans alcool à la carte officielle des boissons"]
     },
+    "Honorato": {
+      n: ["오노라투 · 포르투갈 버거 레스토랑", "Honorato · Portuguese burger restaurant", "オノラト · ポルトガルのバーガー店", "Honorato · 葡萄牙汉堡餐厅", "Honorato · 葡萄牙漢堡餐廳", "Honorato · hamburguesería portuguesa", "Honorato · hamburgueria", "Honorato · burger portugais"],
+      note: ["공식 바 메뉴에 무알콜 칵테일과 '비피터 0.0'", "Alcohol-free cocktails and Beefeater 0.0 on the official bar menu", "公式バーメニューにノンアルカクテルと「ビーフィーター0.0」", "官方酒吧菜单有无酒精鸡尾酒和 Beefeater 0.0", "官方酒吧菜單有無酒精雞尾酒和 Beefeater 0.0", "Cócteles sin alcohol y Beefeater 0.0 en la carta oficial del bar", "Cocktails sem álcool e Beefeater 0.0 no menu oficial do bar", "Cocktails sans alcool et Beefeater 0.0 à la carte officielle du bar"]
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
