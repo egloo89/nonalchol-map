@@ -18,7 +18,7 @@ L = {
 • 집에서 마실 논알콜 음료 둘러보기
 
 ■ 해외에서도
-뉴욕, LA, 런던, 시드니, 토론토, 도쿄의 논알콜 바와 논알콜 전문 바틀숍도 해외 지도에서 볼 수 있어요.
+일본, 영국, 미국, 프랑스, 스페인, 독일, 호주 등 50개가 넘는 나라의 논알콜 가게 수천 곳도 해외 지도에서 볼 수 있어요. 해외여행 가서도 바로 찾을 수 있어요.
 
 ■ 8개 언어
 한국어, English, 日本語, 简体中文, 繁體中文, Español, Português, Français를 지원해요. 휴대폰 언어에 맞춰 자동으로 바뀌고, 지구본 버튼으로 바꿀 수 있어요.
@@ -48,7 +48,7 @@ WHAT YOU CAN DO
 • Browse alcohol-free drinks to enjoy at home
 
 AROUND THE WORLD
-The World map covers alcohol-free bars and non-alcoholic bottle shops in New York, Los Angeles, London, Sydney, Toronto and Tokyo, plus 200+ places across South Korea. The overseas places we added were checked as open on Google Maps.
+The World map shows thousands of places in 50+ countries, including the UK, US, Japan, France, Spain, Germany, Australia and Canada, plus places across South Korea.
 
 8 LANGUAGES
 English, 한국어, 日本語, 简体中文, 繁體中文, Español, Português and Français. The app follows your phone's language, and you can switch any time with the globe button.
@@ -76,7 +76,7 @@ Contact: nonalcholmap@gmail.com"""},
 ・友だちにお店を共有
 
 ■ 海外でも
-東京、ニューヨーク、LA、ロンドン、シドニー、トロントのノンアルバーやノンアル専門ボトルショップを海外マップで見られます。韓国旅行中のノンアル探しにも便利です。
+日本、韓国、イギリス、アメリカ、フランス、スペイン、ドイツなど50か国以上、数千か所のノンアルのお店を海外マップで見られます。旅行中のノンアル探しにも便利です。
 
 ■ 8か国語に対応
 日本語、English、한국어、简体中文、繁體中文、Español、Português、Françaisに対応。スマホの言語に合わせて自動で切り替わり、地球儀ボタンで変更できます。
@@ -102,7 +102,7 @@ Contact: nonalcholmap@gmail.com"""},
 • 把店铺分享给朋友
 
 ■ 海外也能用
-可在海外地图查看纽约、洛杉矶、伦敦、悉尼、多伦多、东京的无醇酒吧和无醇专卖店。来韩国旅游时也很方便。
+海外地图收录了50多个国家的数千家无醇店铺，包括日本、英国、美国、法国、西班牙、德国、澳大利亚等。来韩国或出国旅游时都很方便。
 
 ■ 支持8种语言
 简体中文、繁體中文、English、한국어、日本語、Español、Português、Français。自动跟随手机语言，也可用地球按钮切换。
@@ -128,7 +128,7 @@ QUÉ PUEDES HACER
 • Compartir lugares con amigos
 
 EN TODO EL MUNDO
-El mapa mundial incluye bares sin alcohol y tiendas de bebidas sin alcohol en Nueva York, Los Ángeles, Londres, Sídney, Toronto y Tokio, además de más de 200 lugares en Corea del Sur.
+El mapa mundial muestra miles de lugares en más de 50 países, como España, México, Argentina, Reino Unido, Estados Unidos, Japón y Corea del Sur.
 
 8 IDIOMAS
 Español, English, 한국어, 日本語, 简体中文, 繁體中文, Português y Français. La app usa el idioma de tu teléfono y puedes cambiarlo con el botón del globo.
@@ -153,7 +153,7 @@ O QUE VOCÊ PODE FAZER
 • Compartilhar lugares com amigos
 
 PELO MUNDO
-O mapa mundial mostra bares e lojas sem álcool em Nova York, Los Angeles, Londres, Sydney, Toronto e Tóquio, além de mais de 200 lugares na Coreia do Sul.
+O mapa mundial mostra milhares de lugares em mais de 50 países, como Brasil, Portugal, Espanha, Reino Unido, Estados Unidos, Japão e Coreia do Sul.
 
 8 IDIOMAS
 Português, English, 한국어, 日本語, 简体中文, 繁體中文, Español e Français. O app segue o idioma do celular, e você pode trocar no botão do globo.
@@ -178,7 +178,7 @@ CE QUE VOUS POUVEZ FAIRE
 • Partager une adresse avec vos amis
 
 PARTOUT DANS LE MONDE
-La carte du monde recense des bars et boutiques sans alcool à Toronto, New York, Los Angeles, Londres, Sydney et Tokyo, ainsi que plus de 200 adresses en Corée du Sud.
+La carte du monde recense des milliers d'adresses dans plus de 50 pays, dont la France, le Canada, la Belgique, la Suisse, le Royaume-Uni, le Japon et la Corée du Sud.
 
 8 LANGUES
 Français, English, 한국어, 日本語, 简体中文, 繁體中文, Español et Português. L'appli suit la langue de votre téléphone et vous pouvez la changer avec le bouton globe.
