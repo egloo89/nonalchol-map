@@ -130,6 +130,10 @@ window.WORLD_I18N = {
       n: ["디스리코레스 · 콜롬비아 주류 매장", "Dislicores · liquor store", "ディスリコレス · 酒屋", "Dislicores · 酒类商店", "Dislicores · 酒類商店", "Dislicores · licorera", "Dislicores · loja de bebidas", "Dislicores · caviste"],
       note: ["논알콜 맥주 코너와 무알코올 칵테일 'MIL976 0.0'을 파는 주류 매장 (매장마다 재고 다를 수 있음)", "Liquor store with a 'Cero alcohol' beer section and MIL976 0.0 alcohol-free cocktails (stock varies)", "ノンアルビール売り場とノンアルカクテル「MIL976 0.0」がある酒屋（在庫は店舗により異なる）", "有无醇啤酒专区和 MIL976 0.0 无酒精鸡尾酒的酒类商店（各店库存不同）", "有無酒精啤酒專區和 MIL976 0.0 無酒精雞尾酒的酒類商店（各店庫存不同）", "Licorera con sección de cerveza 'Cero alcohol' y cócteles MIL976 0.0 (el stock varía)", "Loja com seção de cerveja sem álcool e coquetéis MIL976 0.0 (estoque varia)", "Caviste avec rayon bières sans alcool et cocktails MIL976 0.0 (stock variable)"]
     },
+    "Wine Connection": {
+      n: ["와인 커넥션 · 와인숍 & 비스트로", "Wine Connection · wine shop & bistro", "ワインコネクション · ワインショップ&ビストロ", "Wine Connection · 葡萄酒商店与餐馆", "Wine Connection · 葡萄酒專賣店與餐館", "Wine Connection · vinoteca y bistró", "Wine Connection · loja de vinhos e bistrô", "Wine Connection · cave à vin et bistrot"],
+      note: ["무알코올 와인을 파는 와인숍·비스트로 (매장마다 재고 다를 수 있음)", "Wine shop & bistro selling non-alcoholic wines (stock varies)", "ノンアルコールワインを扱うワインショップ&ビストロ(在庫は店舗により異なります)", "出售无醇葡萄酒的葡萄酒商店与餐馆(各店库存不同)", "販售無酒精葡萄酒的葡萄酒專賣店與餐館(各店庫存不同)", "Vinoteca y bistró con vinos sin alcohol (el stock varía)", "Loja de vinhos e bistrô com vinhos sem álcool (o estoque varia)", "Cave à vin et bistrot proposant des vins sans alcool (stock variable)"],
+    },
     "Hippopotamus": {
       n: ["히포포타무스 · 프랑스 스테이크하우스", "Hippopotamus · French steakhouse", "イポポタミュス · ステーキハウス", "Hippopotamus · 法式牛排馆", "Hippopotamus · 法式牛排館", "Hippopotamus · asador francés", "Hippopotamus · churrascaria francesa", "Hippopotamus"],
       note: ["공식 메뉴에 논알콜 맥주 '1664 0.0'", "Non-alcoholic beer 1664 0.0 on the official menu", "公式メニューにノンアルコールビール「1664 0.0」", "官方菜单有无醇啤酒「1664 0.0」", "官方菜單有無酒精啤酒「1664 0.0」", "Cerveza sin alcohol 1664 0,0 en la carta oficial", "Cerveja sem álcool 1664 0.0 no cardápio oficial", "Bière sans alcool 1664 0,0° à la carte officielle"]
