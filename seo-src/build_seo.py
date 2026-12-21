@@ -259,7 +259,7 @@ def map_url(lang, city=None, place=None):
     if lang == "ko" and city == "seoul":
         return SITE + "/" + (("?place=" + place) if place else "")
     q = "lang=" + lang + ("&city=" + city if city else "") + ("&place=" + place if place else "")
-    return SITE + "/world.html?" + q
+    return SITE + "/world?" + q
 
 
 def jsonld(obj):
@@ -359,7 +359,7 @@ def build():
 <h1>%s</h1><p>%s</p><a class="cta" href="%s">%s →</a></div></header>
 <main class="wrap"><h2>%s</h2><ul class="cities">%s</ul>%s
 <p class="muted">%s</p></main>
-<footer class="wrap">%s<p>%s</p><p>© BLACK BAY · <a href="/privacy.html">Privacy</a> · %s</p></footer>""" % (
+<footer class="wrap">%s<p>%s</p><p>© BLACK BAY · <a href="/privacy">Privacy</a> · %s</p></footer>""" % (
             e(url_of(lang)), e(t["site"]), e(t["hub_h1"]), e(t["hub_intro"]), e(map_url(lang)), e(t["open_map"]),
             e(t["cities_h2"]), cards, faq_html(t, hub_qa), e(fmt(t["updated"], date=t["date"])), lang_links(lang, None), e(DISC[lang]), OSM)
         ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": t["site"], "url": url_of(lang), "inLanguage": t["hreflang"],
@@ -395,7 +395,7 @@ def build():
 <h1>%s</h1><p>%s</p><a class="cta" href="%s">%s →</a></div></header>
 <main class="wrap"><h2>%s</h2><ol class="places">%s</ol>%s
 <p class="muted">%s · %s</p><h2>%s</h2><ul class="cities">%s</ul></main>
-<footer class="wrap">%s<p>%s</p><p>© BLACK BAY · <a href="/privacy.html">Privacy</a> · %s</p></footer>""" % (
+<footer class="wrap">%s<p>%s</p><p>© BLACK BAY · <a href="/privacy">Privacy</a> · %s</p></footer>""" % (
                 e(url_of(lang)), e(t["site"]), e(fmt(t["city_h1"], city=city)),
                 e(fmt(t["city_intro"], city=city, n=n, date=t["date"], asent=(fmt(ASENT[lang], a=len(alln)) if alln else ""))), e(map_url(lang, c)), e(t["open_map"]),
                 e(fmt(t["list_h2"], city=city)), "".join(items), faq_html(t, qa), e(t["report"]),
@@ -425,7 +425,7 @@ def build():
     today = datetime.date.today().isoformat()
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
-    for loc, pr in ((SITE + "/", "1.0"), (SITE + "/shop.html", "0.6"), (SITE + "/privacy.html", "0.3")):
+    for loc, pr in ((SITE + "/", "1.0"), (SITE + "/shop", "0.6"), (SITE + "/privacy", "0.3")):
         out.append("  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>" % (loc, today, pr))
     for city, lang in sitemap_urls:
         alts = "".join('\n    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (L[x]["hreflang"], url_of(x, city)) for x in LANG_ORDER)
@@ -448,7 +448,7 @@ def build():
     for x in LANG_ORDER:
         if x != "en":
             lines.append("- [%s](%s)" % (NATIVE[x], url_of(x)))
-    lines += ["", "## App", "- Interactive map: %s/world.html" % SITE, "- Korea (Kakao map, Korean): %s/" % SITE, ""]
+    lines += ["", "## App", "- Interactive map: %s/world" % SITE, "- Korea (Kakao map, Korean): %s/" % SITE, ""]
     write("llms.txt", "\n".join(lines))
     print("pages:", len(sitemap_urls), "places:", TOTAL)
 

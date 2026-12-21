@@ -316,7 +316,7 @@
     u.searchParams.delete("lang");
     // 지도 화면이면: 한국어 → 카카오맵(/), 그 밖의 언어 → 구글 지도(/world.html)
     var onMap = /^\/(index\.html)?$/.test(u.pathname) || /^\/world(\.html)?$/.test(u.pathname);
-    if (onMap) u.pathname = code === "ko" ? "/" : "/world.html";
+    if (onMap) u.pathname = code === "ko" ? "/" : "/world";
     location.replace(u.toString());
   }
 

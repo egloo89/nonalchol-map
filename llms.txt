@@ -25,5 +25,5 @@
 - [Dry January checklist](https://nonalcoholmap.com/en/dry-january/)
 
 ## App
-- Interactive map: https://nonalcoholmap.com/world.html
+- Interactive map: https://nonalcoholmap.com/world
 - Korea (Kakao map, Korean): https://nonalcoholmap.com/

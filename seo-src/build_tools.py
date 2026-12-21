@@ -204,7 +204,7 @@ def tool_page(lang, slug, title, desc, body, ld):
 <style>%s%s</style>
 %s
 </head><body>%s
-<footer class="wrap">%s<p>© BLACK BAY · <a href="/privacy.html">Privacy</a></p></footer></body></html>
+<footer class="wrap">%s<p>© BLACK BAY · <a href="/privacy">Privacy</a></p></footer></body></html>
 """ % (e(t["hreflang"]), e(title), e(desc), e(tool_url(lang, slug)), alt, e(t["site"]), e(title), e(desc), e(tool_url(lang, slug)),
        t["og"], SITE, B.CSS, TOOL_CSS, "\n".join(B.jsonld(x) for x in ld), body, langs)
 

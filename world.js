@@ -428,7 +428,7 @@
 
   function sharePlace(id) {
     var p = places.find(function (x) { return x.id === id; }); if (!p) return;
-    var url = location.origin + "/world.html?place=" + encodeURIComponent(id);
+    var url = location.origin + "/world?place=" + encodeURIComponent(id);
     var title = T("{0} · 논알콜맵", p.name);
     if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast(T("링크 복사됨 ✓ 붙여넣어 보내세요")); }, function () { toast(url); });
@@ -438,7 +438,7 @@
     var p = places.find(function (x) { return x.id === id; }); if (!p || !window.NAMShareCard) return;
     var tags = [p.allNA ? T("전부 논알콜") : T("논알콜 메뉴 있음"), kindLabel(p)].concat((p.brands || []).map(function (b) { return T(b); }));
     window.NAMShareCard.share({ name: p.name, address: p.address, tags: tags,
-      url: location.origin + "/world.html?place=" + encodeURIComponent(id) });
+      url: location.origin + "/world?place=" + encodeURIComponent(id) });
   }
 
   (function () {

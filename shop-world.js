@@ -119,6 +119,6 @@
     // 해외 사용자는 '지도로 돌아가기'를 해외 지도로
     var back = document.querySelector(".back-link");
     var world = !!(window.I18N && I18N.lang !== "ko");
-    if (back && world) back.setAttribute("href", "world.html");
+    if (back && world) back.setAttribute("href", "/world");
   });
 })();

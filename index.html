@@ -64,7 +64,7 @@
           var region = localStorage.getItem("nam_region");
           if (!tz || tz === "Asia/Seoul" || (region && region.indexOf("kr") === 0 && Date.now() - (+region.split(":")[1] || 0) < 12 * 3600 * 1000) || location.search.indexOf("place=") !== -1) return;
         }
-        location.replace("/world.html" + location.search + location.hash);
+        location.replace("/world" + location.search + location.hash);
       } catch (e) {}
     })();
   </script>
@@ -143,8 +143,8 @@
     </div>
   </div>
   <a href="admin.html" class="btn-admin-link" id="btn-admin-link" style="display:none">관리자</a>
-  <a href="world.html" id="btn-world-link">🌍 해외 지도</a>
-  <a href="shop.html" class="btn-shop-link" id="btn-shop-link">🛒 논알콜 구입</a>
+  <a href="/world" id="btn-world-link">🌍 해외 지도</a>
+  <a href="/shop" class="btn-shop-link" id="btn-shop-link">🛒 논알콜 구입</a>
   <button id="btn-report-place">📢 가게 제보</button>
   <button id="btn-share-pc" type="button">🔗 공유</button>
   <button id="btn-secret-pc" type="button">🤫 시크릿</button>
@@ -177,7 +177,7 @@
   <!-- 사이드바: 가게 목록 -->
   <aside id="sidebar">
     <div id="sidebar-header">
-      <a href="shop.html" class="btn-shop-mobile">🛒 논알콜 음료 구입</a>
+      <a href="/shop" class="btn-shop-mobile">🛒 논알콜 음료 구입</a>
       <button id="btn-report-place-mobile" class="btn-report-mobile">📢 가게 제보하기</button>
       <button id="btn-toggle-search" class="btn-search-toggle">🔍 논알콜 판매 가게 검색</button>
     </div>
@@ -223,8 +223,8 @@
 
     <!-- 모바일 전용: 지도 위 pill 버튼 -->
     <div id="mobile-map-pills">
-      <a href="shop.html" class="map-pill">🛒 논알콜 구입</a>
-      <a href="world.html" class="map-pill">🌍 해외</a>
+      <a href="/shop" class="map-pill">🛒 논알콜 구입</a>
+      <a href="/world" class="map-pill">🌍 해외</a>
       <button id="mobile-report-pill" type="button" class="map-pill">📢 가게제보</button>
       <button id="mobile-secret-pill" type="button" class="map-pill">🤫 시크릿</button>
     </div>
@@ -394,7 +394,7 @@
         <span class="wb-icon">🔍</span>
         <span class="wb-text"><b>논알콜 가게 찾기</b><small>지도에서 바로 찾아보기</small></span>
       </button>
-      <a href="shop.html" class="welcome-btn welcome-shop" id="welcome-shop">
+      <a href="/shop" class="welcome-btn welcome-shop" id="welcome-shop">
         <span class="wb-icon">🛒</span>
         <span class="wb-text"><b>논알콜 구입</b><small>인기 논알콜 음료 둘러보기</small></span>
       </a>
@@ -517,7 +517,7 @@
         <p class="secret-call">※ 전국의 <b>절주 하고 싶은 여러분의 힘</b>이 필요합니다.<br>주변에 논알콜 맥주/칵테일/와인<br>파는 가게들을<br><b>'가게 제보'</b> 버튼을 통해 제보해주세요</p>
         <p class="secret-feedback">※ 불편한점이나 추가되었으면 하는 기능은<br><a href="mailto:nonalcholmap@gmail.com">nonalcholmap@gmail.com</a><br>으로 말씀해주시면<br>최대한 겸허하게 수용하겠습니다.</p>
         <p class="secret-feedback" style="font-size:11px">메뉴와 영업 정보는 매장마다 다르거나 바뀔 수 있으니 방문 전에 가게에 확인해 주세요.<br>논알콜맵은 지도에 나오는 브랜드·가게와 제휴 관계가 없으며, 상표는 각 소유자의 것이에요.</p>
-        <p class="secret-feedback"><a href="privacy.html">개인정보처리방침</a></p>
+        <p class="secret-feedback"><a href="/privacy">개인정보처리방침</a></p>
       </div>
     </div>
   </div>
