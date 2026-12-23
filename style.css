@@ -2285,3 +2285,27 @@ input:focus-visible,
   font-weight: 700;
   vertical-align: 1px;
 }
+
+/* ─── 사이트 안내 푸터(정적) ─── */
+#site-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  padding: 8px 12px 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--card-bg);
+}
+#site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 4px; }
+#site-footer a { color: #2563eb; text-decoration: none; }
+#site-footer a:hover { text-decoration: underline; }
+#site-footer p { margin: 0; }
+@media (max-width: 640px) {
+  #site-footer { border-top: 1px solid var(--border); }
+}
+
+/* ─── noscript 안내 ─── */
+#noscript-info { max-width: 760px; margin: 24px auto 40px; padding: 0 16px; font-size: 15px; line-height: 1.7; color: #1e293b; }
+#noscript-info h1 { font-size: 22px; margin-bottom: 12px; }
+#noscript-info h2 { font-size: 17px; margin: 20px 0 8px; }
+#noscript-info a { color: #2563eb; }

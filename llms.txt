@@ -1,9 +1,9 @@
 # NonAlcohol Map (논알콜맵)
 
-> Free map of bars, cafés and bottle shops that serve alcohol-free (non-alcoholic) beer, wine and cocktails. 132 verified places in Seoul, New York, Los Angeles, London, Sydney, Toronto and Tokyo. No sign-up. Each place was featured by the press or an official source as serving alcohol-free drinks (last checked December 2026). Operated by BLACK BAY, Seoul. Contact: nonalcholmap@gmail.com
+> Free map of bars, cafés and bottle shops that serve alcohol-free (non-alcoholic) beer, wine and cocktails. 129 verified places in Seoul, New York, Los Angeles, London, Sydney, Toronto and Tokyo. No sign-up. Each place was featured by the press or an official source as serving alcohol-free drinks (last checked December 2026). Operated by BLACK BAY, Seoul. Contact: nonalcholmap@gmail.com
 
 ## Cities (English)
-- [Alcohol-free bars & bottle shops in Seoul](https://nonalcoholmap.com/en/seoul/): 71 places
+- [Alcohol-free bars & bottle shops in Seoul](https://nonalcoholmap.com/en/seoul/): 70 places
 - [Alcohol-free bars & bottle shops in New York](https://nonalcoholmap.com/en/nyc/): 10 places
 - [Alcohol-free bars & bottle shops in Los Angeles](https://nonalcoholmap.com/en/la/): 14 places
 - [Alcohol-free bars & bottle shops in London](https://nonalcoholmap.com/en/london/): 7 places
@@ -19,10 +19,6 @@
 - [Português](https://nonalcoholmap.com/pt/)
 - [Français](https://nonalcoholmap.com/fr/)
 - [한국어](https://nonalcoholmap.com/ko/)
-
-## Free tools
-- [Sober day counter](https://nonalcoholmap.com/en/sober-day-counter/)
-- [Dry January checklist](https://nonalcoholmap.com/en/dry-january/)
 
 ## App
 - Interactive map: https://nonalcoholmap.com/world

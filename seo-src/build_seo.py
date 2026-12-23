@@ -20,7 +20,16 @@ vm.runInContext(fs.readFileSync("world-places.js","utf8"),c);
 vm.runInContext(fs.readFileSync("curated-places.js","utf8")+";this.CP=CURATED_PLACES;",c);
 process.stdout.write(JSON.stringify({world:c.window.WORLD_PLACES,kr:c.CP}));
 '''
-data = json.loads(subprocess.check_output(["node", "-e", JS], cwd=ROOT))
+try:
+    data = json.loads(subprocess.check_output(["node", "-e", JS], cwd=ROOT))
+except Exception:
+    # node 가 없는 환경: quickjs 로 같은 데이터를 읽는다
+    import quickjs
+    _ctx = quickjs.Context()
+    _ctx.eval("var window = {};")
+    _ctx.eval(open(os.path.join(ROOT, "world-places.js"), encoding="utf-8").read())
+    _ctx.eval(open(os.path.join(ROOT, "curated-places.js"), encoding="utf-8").read() + "\n;globalThis.CP = CURATED_PLACES;")
+    data = json.loads(_ctx.eval("JSON.stringify({world: window.WORLD_PLACES, kr: CP})"))
 PLACES = {}
 for p in data["world"]:
     PLACES.setdefault(p["city"], []).append({
@@ -28,7 +37,7 @@ for p in data["world"]:
         "kind": p["kind"], "allNA": bool(p.get("allNA")), "note": p.get("note", ""), "url": p.get("url", ""),
         "placeId": p.get("placeId", "")})
 for p in data["kr"]:
-    if "서울" not in p["address"]:
+    if not p["address"].startswith("서울"):  # '서울대학로'(경기 시흥) 같은 주소가 섞이지 않게
         continue
     PLACES.setdefault("seoul", []).append({
         "id": p["id"], "name": p["name"], "address": p["address"], "lat": p["lat"], "lng": p["lng"],
@@ -267,7 +276,10 @@ def jsonld(obj):
 
 
 SCHEMA_KIND = {"bar": "BarOrPub", "shop": "Store", "cafe": "CafeOrCoffeeShop", "restaurant": "Restaurant"}
-TOTAL = sum(len(v) for v in PLACES.values())
+# 꼬리말의 소개·이용약관 링크 문구(언어별)
+ABOUT_LBL = {"ko": "소개", "en": "About", "ja": "概要", "zh-Hans": "关于", "zh-Hant": "關於", "es": "Acerca de", "pt": "Sobre", "fr": "À propos"}
+TERMS_LBL = {"ko": "이용약관", "en": "Terms", "ja": "利用規約", "zh-Hans": "使用条款", "zh-Hant": "使用條款", "es": "Términos", "pt": "Termos", "fr": "Conditions"}
+TOTAL = sum(len(PLACES.get(c, [])) for c in CITY_IDS)  # 허브 문구의 "7개 도시, 확인된 가게 N곳" 합계
 
 CSS = """
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;color:#0f172a;background:#f8fafc;line-height:1.6}
@@ -359,9 +371,10 @@ def build():
 <h1>%s</h1><p>%s</p><a class="cta" href="%s">%s →</a></div></header>
 <main class="wrap"><h2>%s</h2><ul class="cities">%s</ul>%s
 <p class="muted">%s</p></main>
-<footer class="wrap">%s<p>%s</p><p>© BLACK BAY · <a href="/privacy">Privacy</a> · %s</p></footer>""" % (
+<footer class="wrap">%s<p>%s</p><p>© BLACK BAY · <a href="/about">%s</a> · <a href="/terms">%s</a> · <a href="/privacy">Privacy</a> · %s</p></footer>""" % (
             e(url_of(lang)), e(t["site"]), e(t["hub_h1"]), e(t["hub_intro"]), e(map_url(lang)), e(t["open_map"]),
-            e(t["cities_h2"]), cards, faq_html(t, hub_qa), e(fmt(t["updated"], date=t["date"])), lang_links(lang, None), e(DISC[lang]), OSM)
+            e(t["cities_h2"]), cards, faq_html(t, hub_qa), e(fmt(t["updated"], date=t["date"])), lang_links(lang, None), e(DISC[lang]),
+            e(ABOUT_LBL[lang]), e(TERMS_LBL[lang]), OSM)
         ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": t["site"], "url": url_of(lang), "inLanguage": t["hreflang"],
                "publisher": {"@type": "Organization", "name": "BLACK BAY", "url": SITE, "logo": SITE + "/icon-512.png",
                              "email": "nonalcholmap@gmail.com"}},
@@ -395,11 +408,12 @@ def build():
 <h1>%s</h1><p>%s</p><a class="cta" href="%s">%s →</a></div></header>
 <main class="wrap"><h2>%s</h2><ol class="places">%s</ol>%s
 <p class="muted">%s · %s</p><h2>%s</h2><ul class="cities">%s</ul></main>
-<footer class="wrap">%s<p>%s</p><p>© BLACK BAY · <a href="/privacy">Privacy</a> · %s</p></footer>""" % (
+<footer class="wrap">%s<p>%s</p><p>© BLACK BAY · <a href="/about">%s</a> · <a href="/terms">%s</a> · <a href="/privacy">Privacy</a> · %s</p></footer>""" % (
                 e(url_of(lang)), e(t["site"]), e(fmt(t["city_h1"], city=city)),
                 e(fmt(t["city_intro"], city=city, n=n, date=t["date"], asent=(fmt(ASENT[lang], a=len(alln)) if alln else ""))), e(map_url(lang, c)), e(t["open_map"]),
                 e(fmt(t["list_h2"], city=city)), "".join(items), faq_html(t, qa), e(t["report"]),
-                e(fmt(t["updated"], date=t["date"])), e(t["other_cities"]), others, lang_links(lang, c), e(DISC[lang]), OSM)
+                e(fmt(t["updated"], date=t["date"])), e(t["other_cities"]), others, lang_links(lang, c), e(DISC[lang]),
+                e(ABOUT_LBL[lang]), e(TERMS_LBL[lang]), OSM)
             itemlist = {"@context": "https://schema.org", "@type": "ItemList", "name": fmt(t["city_h1"], city=city),
                         "numberOfItems": n, "itemListElement": []}
             for i, p in enumerate(ps):
@@ -425,13 +439,21 @@ def build():
     today = datetime.date.today().isoformat()
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
-    for loc, pr in ((SITE + "/", "1.0"), (SITE + "/shop", "0.6"), (SITE + "/privacy", "0.3")):
+    for loc, pr in ((SITE + "/", "1.0"), (SITE + "/shop", "0.6"), (SITE + "/privacy", "0.3"), (SITE + "/about", "0.4"), (SITE + "/terms", "0.3")):
         out.append("  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>" % (loc, today, pr))
     for city, lang in sitemap_urls:
         alts = "".join('\n    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (L[x]["hreflang"], url_of(x, city)) for x in LANG_ORDER)
         alts += '\n    <xhtml:link rel="alternate" hreflang="x-default" href="%s"/>' % url_of("en", city)
         out.append("  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority>%s\n  </url>" % (
             url_of(lang, city), today, "0.9" if city is None else "0.8", alts))
+    # 도구 페이지(금주 일수 계산기·드라이 재뉴어리 체크리스트, 8개 언어)
+    for lang in LANG_ORDER:
+        for slug in ("sober-day-counter", "dry-january"):
+            alts = "".join('\n    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (
+                L[x]["hreflang"], SITE + "/" + L[x]["path"] + "/" + slug + "/") for x in LANG_ORDER)
+            alts += '\n    <xhtml:link rel="alternate" hreflang="x-default" href="%s"/>' % (SITE + "/en/" + slug + "/")
+            out.append("  <url><loc>%s</loc><lastmod>%s</lastmod><priority>0.7</priority>%s\n  </url>" % (
+                SITE + "/" + L[lang]["path"] + "/" + slug + "/", today, alts))
     out.append("</urlset>")
     write("sitemap.xml", "\n".join(out) + "\n")
 
