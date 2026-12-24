@@ -341,7 +341,8 @@
   // 지도를 손으로 옮기면 그 위치의 나라·도시가 자동으로 켜지고, 등록된 도시가 없는 곳이면 도시 선택이 꺼진다.
   var activeCountry = null, goCenter = null, goZoom = null, cityCount = {}, syncLock = false;
   function flagOf(cc) {
-    if (!/^[A-Z]{2}$/.test(cc || "")) return "";
+    // 윈도우는 국기 이모지 대신 "GB" 같은 글자가 나와서 국기를 뺀다
+    if (!/^[A-Z]{2}$/.test(cc || "") || /Windows/.test(navigator.userAgent)) return "";
     return String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1));
   }
   var regionNames = null;
@@ -419,7 +420,7 @@
     var home = guessCity(), homeCc = (CITIES.find(function (c) { return c.id === home; }) || {}).cc;
     var ccs = Object.keys(ccCount).sort(function (a, b) { return ((b === homeCc) - (a === homeCc)) || (ccCount[b] - ccCount[a]); });
     nav.innerHTML = '<div class="w-row" id="w-countries"><button type="button" class="w-city" data-cc="all">' + esc(T("전체")) + '</button>' +
-      ccs.map(function (cc) { return '<button type="button" class="w-city" data-cc="' + esc(cc) + '" data-no-i18n>' + flagOf(cc) + " " + esc(countryName(cc)) + '</button>'; }).join("") +
+      ccs.map(function (cc) { return '<button type="button" class="w-city" data-cc="' + esc(cc) + '" data-no-i18n>' + (flagOf(cc) ? flagOf(cc) + " " : "") + esc(countryName(cc)) + '</button>'; }).join("") +
       '</div><div class="w-row" id="w-citylist" hidden></div>';
     paintNav(false);
     if (navBound) return;
