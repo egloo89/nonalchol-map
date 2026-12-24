@@ -301,8 +301,7 @@
       if (!userMarker) userMarker = new google.maps.Marker({ map: map, clickable: false, zIndex: 9999,
         icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#2563eb", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 3 } });
       userMarker.setPosition(userLL);
-      activeCity = "all"; nearMode = true;
-      document.querySelectorAll(".w-city").forEach(function (b) { b.classList.toggle("active", b.dataset.city === "all"); });
+      nearMode = true; activeCountry = null; activeCity = null; paintNav(false);
       map.setCenter(userLL); map.setZoom(13);
       var s = $("w-sheet"); s.classList.remove("collapsed"); $("w-sheet-toggle").textContent = T("지도 보기");
     }, function () { btn.classList.remove("busy"); toast(T("위치 정보를 가져올 수 없습니다.")); },
@@ -337,63 +336,128 @@
   }
 
   // 도시 버튼: 가게가 있는 도시만, 내 나라 도시 먼저, 그다음 가게 많은 순
-  // 지도를 손으로 옮겨 다른 도시로 가면 그 도시 버튼을 켜고, 등록된 도시가 없는 곳이면 모두 끈다
-  var goCenter = null, goZoom = null;
-  function setActiveChip(id) {
-    if (id === activeCity) return;
-    activeCity = id;
-    var on = null;
-    document.querySelectorAll(".w-city").forEach(function (b) {
-      var a = b.dataset.city === id; b.classList.toggle("active", a); if (a) on = b;
+  // ─── 나라 → 도시 2단 선택 ─────────────────────────
+  // 1줄: 전체 + 나라(국기·이름), 나라를 고르면 2줄에 그 나라 도시들이 나온다.
+  // 지도를 손으로 옮기면 그 위치의 나라·도시가 자동으로 켜지고, 등록된 도시가 없는 곳이면 도시 선택이 꺼진다.
+  var activeCountry = null, goCenter = null, goZoom = null, cityCount = {}, syncLock = false;
+  function flagOf(cc) {
+    if (!/^[A-Z]{2}$/.test(cc || "")) return "";
+    return String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1));
+  }
+  var regionNames = null;
+  function countryName(cc) {
+    try {
+      if (!regionNames) regionNames = new Intl.DisplayNames([(window.I18N && I18N.lang) || "en"], { type: "region" });
+      return regionNames.of(cc) || cc;
+    } catch (e) { return cc; }
+  }
+  function cityShort(c) {
+    var l = cityLabel(c);
+    if (/-other$/.test(c.id)) { var m = l.match(/[(（]([^)）]+)[)）]/); return m ? m[1] : T("그 밖의 지역"); }
+    return l;
+  }
+  function citiesOf(cc) {
+    return CITIES.filter(function (c) { return c.cc === cc && cityCount[c.id]; }).sort(function (a, b) {
+      return (/-other$/.test(a.id) - /-other$/.test(b.id)) || (cityCount[b.id] - cityCount[a.id]);
     });
-    if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {} }
+  }
+  function paintNav(scroll) {
+    var row1 = $("w-countries"), row2 = $("w-citylist");
+    if (!row1) return;
+    var on1 = null, on2 = null;
+    row1.querySelectorAll(".w-city").forEach(function (b) {
+      var a = activeCountry ? b.dataset.cc === activeCountry : b.dataset.cc === "all";
+      b.classList.toggle("active", a); if (a) on1 = b;
+    });
+    if (activeCountry) {
+      var list = citiesOf(activeCountry);
+      var html = list.map(function (c) { return '<button type="button" class="w-city w-city2" data-city="' + esc(c.id) + '" data-no-i18n>' + esc(cityShort(c)) + '</button>'; }).join("");
+      if (row2.getAttribute("data-cc") !== activeCountry) { row2.innerHTML = html; row2.setAttribute("data-cc", activeCountry); row2.scrollLeft = 0; }
+      row2.hidden = !list.length;
+      row2.querySelectorAll(".w-city").forEach(function (b) { var a = b.dataset.city === activeCity; b.classList.toggle("active", a); if (a) on2 = b; });
+    } else { row2.hidden = true; row2.removeAttribute("data-cc"); row2.innerHTML = ""; }
+    document.body.classList.toggle("w-two-rows", !row2.hidden);
+    if (scroll) [on1, on2].forEach(function (b) { if (b && b.scrollIntoView) { try { b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {} } });
+  }
+  function setActive(cc, cityId, scroll) {
+    if (cc === activeCountry && cityId === activeCity) return;
+    activeCountry = cc; activeCity = cityId;
+    paintNav(scroll !== false);
+  }
+  function rememberView() {
+    // 버튼으로 지도를 옮기는 동안에는 자동 선택이 끼어들지 않게 잠근다
+    syncLock = true;
+    google.maps.event.addListenerOnce(map, "idle", function () { var cc = map.getCenter(); goCenter = cc ? { lat: cc.lat(), lng: cc.lng() } : null; goZoom = map.getZoom(); syncLock = false; });
   }
   function syncCityChip() {
-    if (!map || nearMode) return;
+    if (!map || nearMode || syncLock) return;
     var z = map.getZoom(), c = map.getCenter();
     if (z == null || !c) return;
-    // 방금 버튼으로 고른 곳에 그대로 있으면 그 선택을 유지 (전체·그 밖의 지역 포함)
-    if (goCenter && dist(goCenter, { lat: c.lat(), lng: c.lng() }) < 2 && z === goZoom) return;
-    if (z < 7) { setActiveChip("all"); return; }
-    var here = { lat: c.lat(), lng: c.lng() }, best = null, bestD = 1e9;
-    var shown = {};
-    document.querySelectorAll(".w-city").forEach(function (b) { shown[b.dataset.city] = 1; });
+    var here = { lat: c.lat(), lng: c.lng() };
+    // 방금 버튼으로 고른 화면에 그대로 있으면 그 선택을 유지
+    if (goCenter && dist(goCenter, here) < 2 && z === goZoom) return;
+    if (z < 4) { setActive(null, null); return; }
+    var best = null, bestD = 1e9;
     CITIES.forEach(function (ct) {
-      if (!shown[ct.id] || /-other$/.test(ct.id)) return;
-      var d = dist(here, ct);
-      if (d < bestD) { bestD = d; best = ct; }
+      if (!cityCount[ct.id] || /-other$/.test(ct.id)) return;
+      var d = dist(here, ct); if (d < bestD) { bestD = d; best = ct; }
     });
-    setActiveChip(best && bestD <= 35 ? best.id : null);
+    if (best && bestD <= 35 && z >= 8) { setActive(best.cc, best.id); return; }
+    // 도시가 아니면 가장 가까운 가게로 나라만 정한다
+    var np = null, nd = 1e9;
+    places.forEach(function (p) { var d = dist(here, p); if (d < nd) { nd = d; np = p; } });
+    var pc = np && cityById[np.city];
+    setActive(pc && nd < (z >= 7 ? 250 : 900) ? pc.cc : null, null);
   }
   var navBound = false;
   function renderCities() {
     var nav = $("w-cities");
-    var count = {};
-    places.forEach(function (p) { if (p.city) count[p.city] = (count[p.city] || 0) + 1; });
+    cityCount = {};
+    places.forEach(function (p) { if (p.city) cityCount[p.city] = (cityCount[p.city] || 0) + 1; });
+    var ccCount = {};
+    CITIES.forEach(function (c) { if (cityCount[c.id]) ccCount[c.cc] = (ccCount[c.cc] || 0) + cityCount[c.id]; });
     var home = guessCity(), homeCc = (CITIES.find(function (c) { return c.id === home; }) || {}).cc;
-    var list = CITIES.filter(function (c) { return count[c.id]; }).sort(function (a, b) {
-      var ao = /-other$/.test(a.id), bo = /-other$/.test(b.id);
-      return ((b.cc === homeCc) - (a.cc === homeCc)) || (ao - bo) || (count[b.id] - count[a.id]);
-    });
-    nav.innerHTML = '<button type="button" class="w-city" data-city="all">' + esc(T("전체")) + '</button>' +
-      list.map(function (c) { return '<button type="button" class="w-city" data-city="' + esc(c.id) + '" data-no-i18n>' + esc(cityLabel(c)) + '</button>'; }).join("");
-    document.querySelectorAll(".w-city").forEach(function (b) { b.classList.toggle("active", b.dataset.city === activeCity); });
+    var ccs = Object.keys(ccCount).sort(function (a, b) { return ((b === homeCc) - (a === homeCc)) || (ccCount[b] - ccCount[a]); });
+    nav.innerHTML = '<div class="w-row" id="w-countries"><button type="button" class="w-city" data-cc="all">' + esc(T("전체")) + '</button>' +
+      ccs.map(function (cc) { return '<button type="button" class="w-city" data-cc="' + esc(cc) + '" data-no-i18n>' + flagOf(cc) + " " + esc(countryName(cc)) + '</button>'; }).join("") +
+      '</div><div class="w-row" id="w-citylist" hidden></div>';
+    paintNav(false);
     if (navBound) return;
     navBound = true;
     nav.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-city]"); if (!b) return;
-      goCity(b.dataset.city);
+      var b = e.target.closest("[data-city],[data-cc]"); if (!b) return;
+      if (b.dataset.city) { goCity(b.dataset.city); return; }
+      goCountry(b.dataset.cc);
+    });
+  }
+  function clearSearch() { if (query) { query = ""; cityQ = null; var si = $("w-search"); if (si) si.value = ""; renderList(); } }
+  function goCountry(cc) {
+    nearMode = false; clearSearch();
+    if (cc === "all") { setActive(null, null, false); if (map) { syncLock = true; fitAll(); rememberView(); } return; }
+    setActive(cc, null, false);
+    var r2 = $("w-citylist"); if (r2) r2.scrollLeft = 0;
+    var r1b = document.querySelector('#w-countries [data-cc="' + cc + '"]'); if (r1b && r1b.scrollIntoView) { try { r1b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {} }
+    if (!map) return;
+    var b = new google.maps.LatLngBounds(), n = 0;
+    places.forEach(function (p) { var c = cityById[p.city]; if (c && c.cc === cc) { b.extend({ lat: p.lat, lng: p.lng }); n++; } });
+    if (!n) return;
+    syncLock = true;
+    map.fitBounds(b, 40);
+    google.maps.event.addListenerOnce(map, "idle", function () {
+      if (map.getZoom() > 12) { map.setZoom(12); rememberView(); return; }
+      var cc = map.getCenter(); goCenter = cc ? { lat: cc.lat(), lng: cc.lng() } : null; goZoom = map.getZoom(); syncLock = false;
     });
   }
   function goCity(id, fromSearch) {
-    activeCity = id; nearMode = false;
+    nearMode = false;
     // 도시 버튼을 누르면 검색어를 지운다 (검색어가 남아 있으면 다른 가게 핀이 숨겨진 채로 보인다)
-    if (!fromSearch && query) { query = ""; cityQ = null; var si = $("w-search"); if (si) si.value = ""; renderList(); }
-    document.querySelectorAll(".w-city").forEach(function (b) { b.classList.toggle("active", b.dataset.city === id); });
-    if (!map) return;
+    if (!fromSearch) clearSearch();
     var c = CITIES.find(function (x) { return x.id === id; });
-    if (c) { map.setCenter({ lat: c.lat, lng: c.lng }); map.setZoom(c.zoom); goCenter = { lat: c.lat, lng: c.lng }; goZoom = c.zoom; }
-    else { fitAll(); google.maps.event.addListenerOnce(map, "idle", function () { var cc = map.getCenter(); goCenter = cc ? { lat: cc.lat(), lng: cc.lng() } : null; goZoom = map.getZoom(); }); }
+    if (!c) { goCountry("all"); return; }
+    setActive(c.cc, c.id, true);
+    if (!map) return;
+    map.setCenter({ lat: c.lat, lng: c.lng }); map.setZoom(c.zoom);
+    goCenter = { lat: c.lat, lng: c.lng }; goZoom = c.zoom;
   }
   function fitAll() {
     if (!places.length) { map.setCenter({ lat: 30, lng: 0 }); map.setZoom(2); return; }
