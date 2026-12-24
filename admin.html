@@ -343,6 +343,16 @@
     </section>
 
     <section id="section-owners" style="display:none">
+      <div style="background:#fff;border:1px solid #bfdbfe;border-radius:12px;padding:16px;margin-bottom:12px">
+        <h2 style="font-size:16px;font-weight:700;margin:0 0 6px">📥 프리미엄 신청서 <span id="rq-badge" style="color:#2563eb"></span></h2>
+        <p style="font-size:12.5px;color:#64748b;margin:0 0 10px">사장님 안내 페이지(/for-owners)에서 들어온 신청이에요. 답장은 신청자 이메일로 보내 주세요.</p>
+        <div id="rq-list" style="font-size:13px;color:#64748b">불러오는 중...</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:12px">
+        <h2 style="font-size:16px;font-weight:700;margin:0 0 6px">🌍 영업 후보 (이번 달 조회수)</h2>
+        <p style="font-size:12.5px;color:#64748b;margin:0 0 10px">지도에서 가게를 연 사람 수 기준이에요. <b>해외 체인 매장 합계 300 이상</b>이거나 <b>해외 단일 가게 30 이상</b>이면 영업할 때예요.</p>
+        <div id="lead-list" style="font-size:13px;color:#64748b">불러오는 중...</div>
+      </div>
       <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:12px">
         <h2 style="font-size:16px;font-weight:700;margin:0 0 6px">사장님 리포트 링크 만들기</h2>
         <p style="font-size:12.5px;color:#64748b;margin:0 0 12px">프리미엄(월 ₩49,000) 가게·프랜차이즈 본사에 줄 링크예요. 링크를 받은 사람은 그 매장들의 '지도에서 본 사람·길찾기·전화·공유' 숫자를 매달 볼 수 있어요.</p>
@@ -892,7 +902,65 @@
       if (c) { try { await navigator.clipboard.writeText(c); e.target.textContent = "복사됨"; } catch (x) { prompt("링크", c); } }
       if (d && confirm("이 링크를 지울까요? 사장님이 더 이상 리포트를 볼 수 없어요.")) { await db.collection("owner_links").doc(d).delete(); ownLoadList(); }
     });
-    ownSearch(); ownLoadList(); initPremium();
+    ownSearch(); ownLoadList(); initPremium(); loadRequests(); loadLeads();
+  }
+
+  // ── 프리미엄 신청서 (owner_requests) ──
+  const PLAN_KO = { premium: "프리미엄", chain: "프랜차이즈", listing: "등록·수정" };
+  async function loadRequests() {
+    const el = document.getElementById("rq-list");
+    try {
+      const snap = await db.collection("owner_requests").orderBy("createdAt", "desc").limit(100).get();
+      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const fresh = rows.filter((r) => r.status === "new").length;
+      document.getElementById("rq-badge").textContent = fresh ? `새 신청 ${fresh}건` : "";
+      if (!rows.length) { el.textContent = "아직 신청이 없어요"; return; }
+      el.innerHTML = rows.map((r) => {
+        const when = r.createdAt && r.createdAt.toDate ? r.createdAt.toDate().toLocaleString("ko-KR") : "";
+        const mail = "mailto:" + encodeURIComponent(r.email || "") + "?subject=" + encodeURIComponent("Non Alcohol Map Premium — " + (r.venue || ""));
+        return `<div style="padding:10px 0;border-bottom:1px solid #f1f5f9;${r.status === "new" ? "" : "opacity:.55"}">
+          <b style="color:#0f172a">${ownEsc(r.venue)}</b> · ${ownEsc(PLAN_KO[r.plan] || r.plan)} · ${ownEsc(String(r.locations || 1))}곳 · ${ownEsc(r.city || "")} · <span style="color:#94a3b8">${ownEsc(r.lang || "")} · ${ownEsc(when)}</span><br>
+          ${ownEsc(r.name || "")} <a href="${ownEsc(mail)}">${ownEsc(r.email || "")}</a> ${ownEsc(r.phone || "")} ${r.placeId ? "· ID " + ownEsc(r.placeId) : ""}
+          ${r.message ? `<div style="margin-top:4px;color:#334155;white-space:pre-wrap">${ownEsc(r.message)}</div>` : ""}
+          ${r.status === "new" ? `<button type="button" data-rqdone="${ownEsc(r.id)}" style="margin-top:6px;font-size:12px">처리 완료로 표시</button>` : `<span style="font-size:12px">✔ 처리 완료</span>`}
+        </div>`;
+      }).join("");
+    } catch (e) { el.textContent = "불러오기 실패: " + e.message; }
+  }
+  document.addEventListener("click", async (e) => {
+    const id = e.target && e.target.getAttribute && e.target.getAttribute("data-rqdone");
+    if (!id) return;
+    await db.collection("owner_requests").doc(id).update({ status: "done" });
+    loadRequests();
+  });
+
+  // ── 영업 후보: 이번 달 place_stats 를 모아 가게·체인별 조회수 순위 ──
+  async function loadLeads() {
+    const el = document.getElementById("lead-list");
+    try {
+      const m = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit" }).format(new Date());
+      const id = firebase.firestore.FieldPath.documentId();
+      const snap = await db.collection("place_stats").where(id, ">=", "").get();
+      const world = new Map((window.WORLD_PLACES || []).map((p) => [String(p.id), p]));
+      const names = new Map(ownAllPlaces().map((p) => [p.id, p.name]));
+      const venues = [], chains = new Map();
+      snap.docs.forEach((d) => {
+        const parts = d.id.split("__"); if (parts[1] !== m) return;
+        const x = d.data(), pid = parts[0], wp = world.get(pid);
+        const v = { id: pid, name: names.get(pid) || pid, views: x.views || 0, dirs: x.dirs || 0, abroad: !!wp, chain: wp && wp.chain };
+        venues.push(v);
+        if (v.chain) { const c = chains.get(v.chain) || { name: v.chain, views: 0, dirs: 0, n: 0 }; c.views += v.views; c.dirs += v.dirs; c.n++; chains.set(v.chain, c); }
+      });
+      const topC = [...chains.values()].sort((a, b) => b.views - a.views).slice(0, 15);
+      const topV = venues.filter((v) => v.abroad).sort((a, b) => b.views - a.views).slice(0, 20);
+      const topK = venues.filter((v) => !v.abroad).sort((a, b) => b.views - a.views).slice(0, 10);
+      const row = (a, b, c, hot) => `<tr style="${hot ? "background:#fef3c7;font-weight:700" : ""}"><td style="padding:5px 6px">${a}</td><td style="text-align:right;padding:5px 6px">${b}</td><td style="text-align:right;padding:5px 6px">${c}</td></tr>`;
+      const tbl = (title, rows) => `<h3 style="font-size:14px;margin:10px 0 4px">${title}</h3><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#64748b"><th style="text-align:left;padding:5px 6px">이름</th><th style="text-align:right;padding:5px 6px">본 사람</th><th style="text-align:right;padding:5px 6px">길찾기</th></tr>${rows || '<tr><td colspan="3" style="padding:6px;color:#94a3b8">아직 없어요</td></tr>'}</table>`;
+      el.innerHTML =
+        tbl("해외 체인 (매장 합계)", topC.map((c) => row(ownEsc(c.name) + ` <span style="color:#94a3b8">${c.n}곳</span>`, c.views, c.dirs, c.views >= 300)).join("")) +
+        tbl("해외 가게", topV.map((v) => row(ownEsc(v.name) + (v.chain ? ` <span style="color:#94a3b8">${ownEsc(v.chain)}</span>` : ""), v.views, v.dirs, v.views >= 30)).join("")) +
+        tbl("한국 가게", topK.map((v) => row(ownEsc(v.name), v.views, v.dirs, v.views >= 30)).join(""));
+    } catch (e) { el.textContent = "불러오기 실패: " + e.message; }
   }
 
   // ── 프리미엄 켜기 (premium/{가게ID}) ──

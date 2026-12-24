@@ -186,6 +186,26 @@ service cloud.firestore {
       allow delete: if isOperator();
     }
 
+    // 사장님 프리미엄 신청서: owner_requests/{자동ID} — 누구나 '새 신청'만 보낼 수 있다. 읽기·처리·삭제는 운영자만.
+    match /owner_requests/{rid} {
+      function rStr(f, min, max) {
+        return request.resource.data.get(f, '') is string
+          && request.resource.data.get(f, '').size() >= min
+          && request.resource.data.get(f, '').size() <= max;
+      }
+      allow create: if rid.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['venue', 'placeId', 'city', 'name', 'email', 'phone', 'locations', 'plan', 'message', 'lang', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['venue', 'email', 'plan', 'status', 'createdAt'])
+        && rStr('venue', 1, 120) && rStr('placeId', 0, 100) && rStr('city', 0, 120) && rStr('name', 0, 80)
+        && rStr('email', 5, 120) && request.resource.data.email.matches('^[^@\\s<>]+@[^@\\s<>]+\\.[^@\\s<>]+$')
+        && rStr('phone', 0, 40) && rStr('message', 0, 1000) && rStr('lang', 0, 10)
+        && request.resource.data.get('locations', 1) is int && request.resource.data.get('locations', 1) >= 1 && request.resource.data.get('locations', 1) <= 10000
+        && request.resource.data.plan in ['premium', 'chain', 'listing']
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isOperator();
+    }
+
     // 사장님 리포트 링크: owner_links/{긴 무작위 토큰} — 링크를 아는 사람만 그 문서 하나를 읽는다. 만들기·고치기는 운영자만.
     match /owner_links/{token} {
       allow get: if token.size() >= 24;
