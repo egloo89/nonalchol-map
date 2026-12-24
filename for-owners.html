@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>사장님 홍보 안내 · 논알콜맵</title>
+  <meta name="description" content="술을 줄인 손님이 '논알콜 되는 가게'를 찾을 때, 지도에서 우리 가게가 먼저 보이게. 논알콜맵 가게 프리미엄 안내." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://nonalcoholmap.com/for-owners" />
+  <style>
+    :root { --text:#0f172a; --muted:#64748b; --line:#e5e7eb; --blue:#2563eb; --green:#10b981; --bg:#f8fafc; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--text); background:#fff; font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; line-height:1.6; word-break:keep-all; overflow-wrap:anywhere; }
+    a { color:inherit; }
+    .wrap { max-width:880px; margin:0 auto; padding:0 18px; }
+    header { border-bottom:1px solid var(--line); }
+    header .wrap { display:flex; align-items:center; gap:10px; height:60px; }
+    .logo { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,#2563eb,#10b981); color:#fff; font-weight:900; font-size:11px; display:flex; align-items:center; justify-content:center; text-decoration:none; }
+    header b { font-size:15px; } header .sp { flex:1; }
+    header .lang { font-size:13px; color:var(--muted); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:5px 10px; }
+    .hero { padding-top:52px; padding-bottom:36px; }
+    .eyebrow { display:inline-block; font-size:12.5px; font-weight:800; color:var(--blue); background:#eff6ff; border-radius:999px; padding:5px 11px; }
+    h1 { font-size:clamp(26px,5.4vw,40px); line-height:1.25; letter-spacing:-.03em; margin:14px 0 14px; }
+    .lead { font-size:clamp(15.5px,2.3vw,18px); color:#334155; margin:0 0 24px; }
+    .cta { display:inline-flex; align-items:center; gap:8px; background:var(--blue); color:#fff; font-weight:800; font-size:16px; padding:14px 22px; border-radius:12px; text-decoration:none; }
+    .cta.ghost { background:#fff; color:var(--text); border:1px solid var(--line); }
+    .ctas { display:flex; flex-wrap:wrap; gap:10px; }
+    .note { font-size:13px; color:var(--muted); margin-top:10px; }
+    section { padding:34px 0; border-top:1px solid #f1f5f9; }
+    h2 { font-size:clamp(21px,3.6vw,27px); letter-spacing:-.02em; margin:0 0 16px; line-height:1.3; }
+    .pains { display:grid; gap:10px; }
+    .pain { background:var(--bg); border-radius:14px; padding:14px 16px; font-size:15.5px; }
+    .pain b { display:block; font-size:16px; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; }
+    .stat { border:1px solid var(--line); border-radius:14px; padding:14px; text-align:center; }
+    .stat .v { font-size:26px; font-weight:900; letter-spacing:-.02em; color:var(--blue); }
+    .stat .l { font-size:12.5px; color:var(--muted); }
+    .feats { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+    .feat { border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .feat .ic { font-size:22px; } .feat b { display:block; font-size:16px; margin:6px 0 4px; } .feat p { margin:0; font-size:14px; color:#475569; }
+    .report { border:1px solid #bfdbfe; background:#eff6ff; border-radius:16px; padding:16px; }
+    .report .kp { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .report .k { background:#fff; border-radius:12px; padding:10px; }
+    .report .k .l { font-size:11.5px; color:var(--muted); font-weight:700; } .report .k .v { font-size:22px; font-weight:900; } .report .k .d { font-size:11.5px; color:var(--green); font-weight:800; }
+    .report small { display:block; margin-top:10px; color:var(--muted); font-size:12px; }
+    .price { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; }
+    .plan { border:1px solid var(--line); border-radius:16px; padding:18px; }
+    .plan.pro { border:2px solid var(--blue); position:relative; }
+    .plan .badge { position:absolute; top:-11px; left:16px; background:var(--blue); color:#fff; font-size:12px; font-weight:800; border-radius:999px; padding:3px 10px; }
+    .plan h3 { margin:0; font-size:17px; } .plan .amt { font-size:30px; font-weight:900; letter-spacing:-.02em; margin:6px 0 2px; } .plan .amt small { font-size:14px; color:var(--muted); font-weight:600; }
+    .plan ul { padding-left:18px; margin:10px 0 0; font-size:14.5px; } .plan li { margin:4px 0; }
+    .faq details { border-bottom:1px solid var(--line); padding:12px 0; } .faq summary { font-weight:700; cursor:pointer; } .faq p { margin:8px 0 0; color:#475569; font-size:14.5px; }
+    .final { text-align:center; padding-top:44px; padding-bottom:56px; }
+    footer { color:var(--muted); font-size:12.5px; text-align:center; padding:20px 0 30px; border-top:1px solid var(--line); }
+    @media (max-width:520px) { .report .kp { grid-template-columns:repeat(2,1fr); } .stats { grid-template-columns:1fr 1fr 1fr; } .stat .v { font-size:21px; } }
+  </style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/">NON</a><b data-t="brand">논알콜맵 사장님 안내</b><span class="sp"></span><a class="lang" href="#" id="lang-btn">English</a></div></header>
+<main>
+  <div class="wrap hero">
+    <span class="eyebrow" data-t="eyebrow">논알콜 메뉴가 있는 가게 사장님께</span>
+    <h1 data-t="h1">논알콜 맥주 들여놨는데,<br>손님이 모르고 지나치고 있진 않나요?</h1>
+    <p class="lead" data-t="lead">요즘 술을 줄이는 손님은 약속 장소를 정하기 전에 <b>"논알콜 되는 곳"</b>부터 찾아요. 논알콜맵은 바로 그 손님들이 쓰는 지도예요. 우리 가게가 그 지도에서 먼저 보이게 해 드려요.</p>
+    <div class="ctas"><a class="cta" data-mail href="#" data-t="cta1">첫 달 무료로 시작하기 →</a><a class="cta ghost" href="/" data-t="cta2">지도 먼저 보기</a></div>
+    <p class="note" data-t="ctaNote">문의를 남기시면 영업일 1일 안에 연락드려요. 약정·위약금 없어요.</p>
+    <div class="stats">
+      <div class="stat"><div class="v" data-t="s1v">5,000+</div><div class="l" data-t="s1l">등록된 논알콜 가게</div></div>
+      <div class="stat"><div class="v" data-t="s2v">50+</div><div class="l" data-t="s2l">나라·지역</div></div>
+      <div class="stat"><div class="v" data-t="s3v">8개</div><div class="l" data-t="s3l">지원 언어</div></div>
+    </div>
+  </div>
+
+  <section><div class="wrap">
+    <h2 data-t="painH">이런 일, 겪고 계시죠?</h2>
+    <div class="pains">
+      <div class="pain" data-t="p1"><b>"여기 논알콜 있어요?" 전화로만 물어보고 끝</b>메뉴판에 있어도 손님은 가게에 오기 전엔 몰라요.</div>
+      <div class="pain" data-t="p2"><b>단체 손님 중 한 명이 술을 못 마셔서 다른 가게로</b>운전·임신·금주 중인 한 사람 때문에 모임 전체를 놓쳐요.</div>
+      <div class="pain" data-t="p3"><b>광고비는 나가는데, 효과는 모르겠고</b>몇 명이 보고 몇 명이 찾아왔는지 숫자가 없어요.</div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2 data-t="solH">논알콜맵 프리미엄이면 이렇게 바뀌어요</h2>
+    <div class="feats">
+      <div class="feat"><div class="ic">📍</div><b data-t="f1">지도에서 먼저 보이는 강조 핀</b><p data-t="f1d">주변 가게보다 크고 눈에 띄는 핀, 그 지역 목록 맨 위 노출.</p></div>
+      <div class="feat"><div class="ic">✅</div><b data-t="f2">'논알콜맵 인증 가게' 배지</b><p data-t="f2d">논알콜 메뉴를 확인한 가게라는 믿음을 줘요.</p></div>
+      <div class="feat"><div class="ic">📸</div><b data-t="f3">메뉴판·가게 사진, 이벤트 문구</b><p data-t="f3d">"논알콜 하이볼 1+1" 같은 이벤트를 지도에서 바로 알려요.</p></div>
+      <div class="feat"><div class="ic">📊</div><b data-t="f4">매달 받는 효과 리포트</b><p data-t="f4d">몇 명이 보고, 길찾기·전화를 눌렀는지 숫자로 확인해요.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2 data-t="repH">광고 효과, 이렇게 숫자로 보여 드려요</h2>
+    <div class="report">
+      <div class="kp">
+        <div class="k"><div class="l" data-t="r1">지도에서 본 사람</div><div class="v">1,284</div><div class="d" data-t="rd1">지난달보다 ▲ 32%</div></div>
+        <div class="k"><div class="l" data-t="r2">길찾기</div><div class="v">213</div><div class="d" data-t="rd2">지난달보다 ▲ 41%</div></div>
+        <div class="k"><div class="l" data-t="r3">전화</div><div class="v">37</div><div class="d" data-t="rd3">지난달보다 ▲ 12%</div></div>
+        <div class="k"><div class="l" data-t="r4">공유</div><div class="v">58</div><div class="d" data-t="rd4">지난달보다 ▲ 20%</div></div>
+      </div>
+      <small data-t="repNote">* 예시 화면이에요. 실제 리포트는 사장님 전용 링크로 언제든 확인할 수 있어요. 길찾기 1번은 우리 가게로 오려는 손님 1명에 가까운 숫자예요.</small>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2 data-t="priceH">가격</h2>
+    <div class="price">
+      <div class="plan"><h3 data-t="free">기본 등록</h3><div class="amt" data-t="freeAmt">무료</div><ul><li data-t="fr1">지도에 가게 표시</li><li data-t="fr2">논알콜 종류·주소·길찾기</li><li data-t="fr3">가게 제보로 누구나 등록</li></ul></div>
+      <div class="plan pro"><span class="badge" data-t="best">첫 달 무료</span><h3 data-t="pro">프리미엄</h3><div class="amt" data-t="proAmt">₩49,000<small> / 월</small></div><ul><li data-t="pr1">강조 핀 + 지역 목록 맨 위</li><li data-t="pr2">'논알콜맵 인증 가게' 배지</li><li data-t="pr3">사진·이벤트 문구</li><li data-t="pr4">매달 효과 리포트</li></ul></div>
+      <div class="plan"><h3 data-t="chain">프랜차이즈·여러 매장</h3><div class="amt" data-t="chainAmt">문의</div><ul><li data-t="ch1">매장 수에 따라 할인</li><li data-t="ch2">본사용 통합 리포트(매장별 순위)</li><li data-t="ch3">해외 매장도 한 번에</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="faq"><div class="wrap">
+    <h2 data-t="faqH">자주 묻는 질문</h2>
+    <details><summary data-t="q1">우리 가게가 아직 지도에 없어요.</summary><p data-t="a1">문의를 남겨 주시면 확인 후 바로 등록해 드려요. 기본 등록은 무료예요.</p></details>
+    <details><summary data-t="q2">언제든 해지할 수 있나요?</summary><p data-t="a2">네. 약정이나 위약금 없이 다음 달부터 해지돼요.</p></details>
+    <details><summary data-t="q3">숫자는 믿을 수 있나요?</summary><p data-t="a3">같은 사람은 하루 한 번만 '본 사람'으로 세요. 길찾기·전화는 실제로 버튼을 누른 수예요. 개인정보는 모으지 않아요.</p></details>
+  </div></section>
+
+  <div class="wrap final">
+    <h2 data-t="finH">술 대신 논알콜을 찾는 손님, 이제 우리 가게로 오게 하세요</h2>
+    <a class="cta" data-mail href="#" data-t="cta1">첫 달 무료로 시작하기 →</a>
+    <p class="note">nonalcholmap@gmail.com</p>
+  </div>
+</main>
+<footer>© 블랙베이 BLACK BAY · 통신판매업 제 2026-서울강남-02137 호 · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a></footer>
+<script>
+(function () {
+  "use strict";
+  var EN = {
+    brand: "Non Alcohol Map for venues", eyebrow: "For venues with non-alcoholic drinks",
+    h1: "You stock alcohol-free beer —<br>but do guests know before they arrive?",
+    lead: "People cutting back on alcohol now pick a venue by checking <b>where they can get a good non-alcoholic drink</b> first. Non Alcohol Map is the map they use. We put your venue in front of them.",
+    cta1: "Start with a free first month →", cta2: "See the map first", ctaNote: "We reply within one business day. No contract, no cancellation fee.",
+    s1v: "5,000+", s1l: "alcohol-free friendly venues", s2v: "50+", s2l: "countries & regions", s3v: "8", s3l: "languages",
+    painH: "Sound familiar?",
+    p1: "<b>Guests ask “do you have alcohol-free?” — then go elsewhere</b>It's on your menu, but nobody knows until they walk in.",
+    p2: "<b>One non-drinker, and the whole group books another place</b>Driving, pregnant or sober — one person decides where the group goes.",
+    p3: "<b>You pay for ads but can't see what they do</b>No numbers on who saw you and who came.",
+    solH: "What Premium changes",
+    f1: "A highlighted pin that stands out", f1d: "Bigger, brighter pin and top spot in your area's list.",
+    f2: "“Verified by Non Alcohol Map” badge", f2d: "Shows guests your alcohol-free menu is confirmed.",
+    f3: "Menu photos and offers", f3d: "Promote deals like “2-for-1 alcohol-free cocktails” right on the map.",
+    f4: "A monthly results report", f4d: "See how many people viewed you, got directions and called.",
+    repH: "Your results, in plain numbers", r1: "Map views", r2: "Directions", r3: "Calls", r4: "Shares",
+    rd1: "▲ 32% vs last month", rd2: "▲ 41% vs last month", rd3: "▲ 12% vs last month", rd4: "▲ 20% vs last month",
+    repNote: "* Example screen. Your real report is always available through your private link. One directions tap is roughly one guest heading your way.",
+    priceH: "Pricing", free: "Basic listing", freeAmt: "Free", fr1: "Shown on the map", fr2: "Drinks, address and directions", fr3: "Anyone can suggest your venue",
+    best: "First month free", pro: "Premium", proAmt: "Contact us", pr1: "Highlighted pin + top of local list", pr2: "Verified badge", pr3: "Photos and offers", pr4: "Monthly results report",
+    chain: "Chains & multiple venues", chainAmt: "Contact us", ch1: "Volume pricing", ch2: "HQ report with ranking by location", ch3: "All countries in one plan",
+    faqH: "FAQ", q1: "My venue isn't on the map yet.", a1: "Send us a message and we'll add it. The basic listing is free.",
+    q2: "Can I cancel anytime?", a2: "Yes. No contract or fees — it stops from the next month.",
+    q3: "Can I trust the numbers?", a3: "Each person counts once a day as a view. Directions and calls are real taps. We collect no personal data.",
+    finH: "Bring guests who choose alcohol-free to your door"
+  };
+  var en = !/^ko\b/i.test(navigator.language || "");
+  try { var q = new URLSearchParams(location.search).get("lang"); if (q) en = q !== "ko"; } catch (e) {}
+  var KO = {};
+  document.querySelectorAll("[data-t]").forEach(function (el) { KO[el.getAttribute("data-t")] = el.innerHTML; });
+  function apply() {
+    document.documentElement.lang = en ? "en" : "ko";
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      var k = el.getAttribute("data-t");
+      if (en && EN[k] != null) el.innerHTML = EN[k]; else if (!en) el.innerHTML = KO[k];
+    });
+    document.getElementById("lang-btn").textContent = en ? "한국어" : "English";
+    document.title = en ? "For venues · Non Alcohol Map" : "사장님 홍보 안내 · 논알콜맵";
+  }
+  // 문의 메일: 지도에서 눌러 온 가게면 가게 이름·ID를 미리 채운다
+  var place = "", pid = "";
+  try { var sp = new URLSearchParams(location.search); place = (sp.get("name") || "").slice(0, 100); pid = (sp.get("place") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 100); } catch (e) {}
+  function mailto() {
+    var subject = (en ? "[Venue inquiry] " : "[사장님 문의] ") + (place || "");
+    var body = en
+      ? "Venue: " + place + "\nVenue ID: " + pid + "\nCity: \nContact (phone/email): \nNumber of locations: \nInterested in: Premium / Chain plan / Listing fix\n"
+      : "가게 이름: " + place + "\n가게 ID: " + pid + "\n주소(동네): \n연락처: \n매장 수: \n관심 있는 것: 프리미엄 / 프랜차이즈 / 정보 수정\n";
+    return "mailto:nonalcholmap@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  }
+  function setMail() { document.querySelectorAll("[data-mail]").forEach(function (a) { a.setAttribute("href", mailto()); }); }
+  document.getElementById("lang-btn").addEventListener("click", function (e) { e.preventDefault(); en = !en; apply(); setMail(); });
+  apply(); setMail();
+})();
+</script>
+</body>
+</html>

@@ -1218,11 +1218,9 @@ function renderMarkers(filtered) {
   }
 }
 
-// 사장님 문의: 가게 이름·ID를 미리 채운 메일 (가게 프리미엄 영업 창구)
+// 사장님 문의: 안내 페이지(혜택·가격·리포트 예시)로 보내고, 거기서 가게 이름·ID가 채워진 문의 메일을 연다
 function ownerMailto(place) {
-  const subject = "[사장님 문의] " + (place.name || "");
-  const body = "가게 이름: " + (place.name || "") + "\n가게 ID: " + (place.id || "") + "\n연락처: \n문의 내용(홍보·정보 수정 등): \n";
-  return "mailto:nonalcholmap@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  return "/for-owners?place=" + encodeURIComponent(place.id || "") + "&name=" + encodeURIComponent(place.name || "");
 }
 
 function buildInfoWindowContent(place) {

@@ -221,11 +221,9 @@
   }
   function cityName(id) { var c = CITIES.find(function (x) { return x.id === id; }); return c ? cityLabel(c) : ""; }
 
-  // 사장님 문의: 가게 이름·ID를 미리 채운 메일 (가게 프리미엄 영업 창구)
+  // 사장님 문의: 안내 페이지(혜택·가격·리포트 예시)로 보낸다
   function ownerMailto(p) {
-    var subject = "[Owner inquiry] " + p.name;
-    var body = "Store: " + p.name + "\nStore ID: " + p.id + "\nAddress: " + (p.address || "") + "\nContact: \nMessage: \n";
-    return "mailto:nonalcholmap@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    return "/for-owners?place=" + encodeURIComponent(p.id) + "&name=" + encodeURIComponent(p.name) + "&lang=" + ((window.I18N && I18N.lang === "ko") ? "ko" : "en");
   }
   function infoHtml(p) {
     var gq = encodeURIComponent(p.name + " " + (p.address || ""));

@@ -439,7 +439,7 @@ def build():
     today = datetime.date.today().isoformat()
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
-    for loc, pr in ((SITE + "/", "1.0"), (SITE + "/shop", "0.6"), (SITE + "/privacy", "0.3"), (SITE + "/about", "0.4"), (SITE + "/terms", "0.3")):
+    for loc, pr in ((SITE + "/", "1.0"), (SITE + "/shop", "0.6"), (SITE + "/privacy", "0.3"), (SITE + "/about", "0.4"), (SITE + "/for-owners", "0.5"), (SITE + "/terms", "0.3")):
         out.append("  <url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>" % (loc, today, pr))
     for city, lang in sitemap_urls:
         alts = "".join('\n    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (L[x]["hreflang"], url_of(x, city)) for x in LANG_ORDER)
