@@ -58,6 +58,7 @@
     .aform .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .aform .cta { border:0; cursor:pointer; justify-content:center; }
     .aform .cta[disabled] { opacity:.6; }
+    #pp-box { margin-top:14px; padding:16px; border:2px solid #f5c542; border-radius:14px; background:#fffbea; } .pp-h { font-weight:800; margin:0 0 10px; word-break:keep-all; } #pp-msg.ok { color:#047857; font-weight:700; }
     #apply-msg.ok { color:#047857; font-weight:700; } #apply-msg.bad { color:#b91c1c; font-weight:700; }
     @media (max-width:520px) { .aform .row2 { grid-template-columns:1fr; } }
     footer { color:var(--muted); font-size:12.5px; text-align:center; padding:20px 0 30px; border-top:1px solid var(--line); }
@@ -149,6 +150,7 @@
       <template id="ko-msgs" data-sending="보내는 중..." data-done="감사합니다! 신청을 받았어요. 영업일 1일 안에 이메일로 연락드릴게요." data-err="보내지 못했어요. 이메일 주소를 확인하고 다시 시도하시거나, 메일로 보내 주세요." data-req="가게 이름과 올바른 이메일을 적어 주세요."></template>
       <p class="note"><a data-mail href="#" data-t="orMail">메일이 편하시면: nonalcholmap@gmail.com</a></p>
     </form>
+    <div id="pp-box" hidden><p class="pp-h" id="pp-h"></p><div id="pp-btn"></div><p class="note" id="pp-msg" role="status" aria-live="polite"></p></div>
   </div></section>
 
   <div class="wrap final">
@@ -196,6 +198,57 @@
     document.querySelectorAll("[data-mail]").forEach(function (a) { a.setAttribute("href", href); });
     document.getElementById("lang-sel").value = lang;
   }
+
+  // 해외 프리미엄: 신청 직후 PayPal 정기결제(월 US$39 × 매장 수, 첫 달 무료) 버튼을 보여 준다
+  var PP_PLAN = "P-4081777648555892SNMW2IEI";
+  var PP_CLIENT = "BAAFKbrlg_g5cnuw0btWrl9b8WQdUktNh_Tt50qFb68BTdEMIAWzLrNekUHXp17keIaAmzbAqoF9ENhLuM";
+  var PAY = {
+    en: ["Want to start right now? Subscribe with PayPal — first month free, then US$39 per venue a month. Cancel anytime.", "Subscribed! Your premium goes live within one business day. We'll email you."],
+    ja: ["今すぐ始めますか？PayPalで登録 — 初月無料、その後1店舗あたり月US$39。いつでも解約できます。", "登録が完了しました！1営業日以内にプレミアムを開始し、メールでご連絡します。"],
+    "zh-Hans": ["现在就开始？用 PayPal 订阅——首月免费，之后每家门店每月 US$39，可随时取消。", "订阅成功！我们会在1个工作日内开通高级版，并通过邮件通知您。"],
+    "zh-Hant": ["現在就開始？用 PayPal 訂閱——首月免費，之後每間門市每月 US$39，可隨時取消。", "訂閱成功！我們會在1個工作天內開通進階版，並以電子郵件通知您。"],
+    es: ["¿Quieres empezar ya? Suscríbete con PayPal: primer mes gratis y luego US$39 por local al mes. Cancela cuando quieras.", "¡Suscrito! Activamos tu Premium en un día laborable y te avisamos por email."],
+    pt: ["Quer começar agora? Assine com PayPal — primeiro mês grátis, depois US$39 por unidade ao mês. Cancele quando quiser.", "Assinatura feita! Ativamos seu Premium em até um dia útil e avisamos por e-mail."],
+    fr: ["Envie de commencer tout de suite ? Abonnez-vous avec PayPal — 1er mois offert, puis 39 $ US par adresse et par mois. Résiliable à tout moment.", "Abonnement confirmé ! Votre Premium est activé sous un jour ouvré, nous vous écrivons par e-mail."]
+  };
+  function payTxt(i) { return (PAY[lang] || PAY.en)[i]; }
+  function showPayPal(reqId, fields, qty) {
+    var box = document.getElementById("pp-box");
+    document.getElementById("pp-h").textContent = payTxt(0);
+    box.hidden = false;
+    var go = function () {
+      if (!window.paypal || !window.paypal.Buttons) return;
+      window.paypal.Buttons({
+        style: { shape: "rect", color: "gold", layout: "vertical", label: "subscribe" },
+        createSubscription: function (data, actions) { return actions.subscription.create({ plan_id: PP_PLAN, quantity: String(qty), custom_id: reqId }); },
+        onApprove: function (data) {
+          var sid = String(data.subscriptionID || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60);
+          document.getElementById("pp-btn").hidden = true;
+          var m = document.getElementById("pp-msg"); m.className = "note ok"; m.textContent = payTxt(1);
+          // 운영자가 알 수 있게 결제 기록을 신청서 함에 한 건 더 남긴다 (규칙: 새 신청만 쓸 수 있음)
+          var f = JSON.parse(JSON.stringify(fields));
+          f.message = { stringValue: ("PAYPAL SUBSCRIPTION " + sid + " · request " + reqId + " · qty " + qty).slice(0, 1000) };
+          sendReq(f).catch(function () {});
+        }
+      }).render("#pp-btn");
+    };
+    if (window.paypal) return go();
+    var sc = document.createElement("script");
+    sc.src = "https://www.paypal.com/sdk/js?client-id=" + PP_CLIENT + "&vault=true&intent=subscription";
+    sc.onload = go;
+    document.head.appendChild(sc);
+  }
+  var FS_BASE = "projects/non-alchol-map/databases/(default)/documents";
+  function newId() { var id = "", abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", rnd = new Uint8Array(20);
+    crypto.getRandomValues(rnd); for (var i = 0; i < 20; i++) id += abc[rnd[i] % 62]; return id; }
+  function sendReq(fields, id) {
+    id = id || newId();
+    var body = { writes: [{ update: { name: FS_BASE + "/owner_requests/" + id, fields: fields }, currentDocument: { exists: false },
+      updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }] }] };
+    return fetch("https://firestore.googleapis.com/v1/" + FS_BASE + ":commit?key=AIzaSyDG15N1TK5mSKTgYsJz5huZjQWlQDbWDjM", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    }).then(function (r) { if (!r.ok) throw r.status; return id; });
+  }
   // 신청서 → Firestore owner_requests (누구나 '새 신청'만 보낼 수 있음, 운영자만 읽음)
   var KOM = document.getElementById("ko-msgs").dataset;
   function msg(k) { return lang === "ko" ? KOM[k] : ((DICT[lang] || DICT.en)[k]); }
@@ -203,29 +256,22 @@
   if (place) form.elements.namedItem("venue").value = place;
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (form.dataset.done) return;
     var out = document.getElementById("apply-msg"), btn = document.getElementById("apply-btn");
     var v = function (n) { return String(form.elements.namedItem(n).value || "").trim(); };
     var email = v("email");
     if (!v("venue") || !/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(email)) { out.className = "note bad"; out.textContent = msg("req"); return; }
     var loc = Math.max(1, Math.min(10000, parseInt(v("locations"), 10) || 1));
-    var id = ""; var abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", rnd = new Uint8Array(20);
-    crypto.getRandomValues(rnd); for (var i = 0; i < 20; i++) id += abc[rnd[i] % 62];
     var S = function (x, n) { return { stringValue: String(x).slice(0, n) }; };
-    var base = "projects/non-alchol-map/databases/(default)/documents";
-    var body = { writes: [{
-      update: { name: base + "/owner_requests/" + id, fields: {
-        venue: S(v("venue"), 120), placeId: S(pid, 100), city: S(v("city"), 120), name: S(v("name"), 80), email: S(email, 120),
-        phone: S(v("phone"), 40), locations: { integerValue: String(loc) }, plan: S(form.elements.namedItem("plan").value, 20), message: S(v("message"), 1000),
-        lang: S(lang, 10), status: S("new", 10) } },
-      currentDocument: { exists: false },
-      updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }]
-    }] };
+    var plan = form.elements.namedItem("plan").value;
+    var fields = {
+      venue: S(v("venue"), 120), placeId: S(pid, 100), city: S(v("city"), 120), name: S(v("name"), 80), email: S(email, 120),
+      phone: S(v("phone"), 40), locations: { integerValue: String(loc) }, plan: S(plan, 20), message: S(v("message"), 1000),
+      lang: S(lang, 10), status: S("new", 10) };
     btn.disabled = true; out.className = "note"; out.textContent = msg("sending");
-    fetch("https://firestore.googleapis.com/v1/" + base + ":commit?key=AIzaSyDG15N1TK5mSKTgYsJz5huZjQWlQDbWDjM", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
-    }).then(function (r) {
-      if (!r.ok) throw r.status;
-      out.className = "note ok"; out.textContent = msg("done"); form.reset(); form.querySelectorAll("input,select,textarea,button").forEach(function (x) { x.disabled = true; });
+    sendReq(fields).then(function (reqId) {
+      form.dataset.done = "1"; out.className = "note ok"; out.textContent = msg("done"); form.reset(); form.querySelectorAll("input,select,textarea,button").forEach(function (x) { x.disabled = true; });
+      if (plan === "premium" && lang !== "ko") showPayPal(reqId, fields, loc);
     }).catch(function () { out.className = "note bad"; out.textContent = msg("err"); btn.disabled = false; });
   });
   document.getElementById("lang-sel").addEventListener("change", function (e) { lang = e.target.value; apply(); });

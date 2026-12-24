@@ -921,7 +921,7 @@
         return `<div style="padding:10px 0;border-bottom:1px solid #f1f5f9;${r.status === "new" ? "" : "opacity:.55"}">
           <b style="color:#0f172a">${ownEsc(r.venue)}</b> · ${ownEsc(PLAN_KO[r.plan] || r.plan)} · ${ownEsc(String(r.locations || 1))}곳 · ${ownEsc(r.city || "")} · <span style="color:#94a3b8">${ownEsc(r.lang || "")} · ${ownEsc(when)}</span><br>
           ${ownEsc(r.name || "")} <a href="${ownEsc(mail)}">${ownEsc(r.email || "")}</a> ${ownEsc(r.phone || "")} ${r.placeId ? "· ID " + ownEsc(r.placeId) : ""}
-          ${r.message ? `<div style="margin-top:4px;color:#334155;white-space:pre-wrap">${ownEsc(r.message)}</div>` : ""}
+          ${r.message ? `<div style="margin-top:4px;white-space:pre-wrap;${/^PAYPAL SUBSCRIPTION /.test(r.message) ? "color:#047857;font-weight:700" : "color:#334155"}">${/^PAYPAL SUBSCRIPTION /.test(r.message) ? "💳 페이팔 결제 완료 → 프리미엄 켜기 · " : ""}${ownEsc(r.message)}</div>` : ""}
           ${r.status === "new" ? `<button type="button" data-rqdone="${ownEsc(r.id)}" style="margin-top:6px;font-size:12px">처리 완료로 표시</button>` : `<span style="font-size:12px">✔ 처리 완료</span>`}
         </div>`;
       }).join("");
