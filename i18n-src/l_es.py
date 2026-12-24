@@ -347,4 +347,5 @@ T = [
 "¿Ves un dato incorrecto o quieres quitar un local del mapa? Toca el local y elige «La información es incorrecta». Las solicitudes de retirada de locales o marcas se aplican en cuanto las confirmamos.",
 "Algunos datos de ubicación © colaboradores de OpenStreetMap",
 "{0} lugares más cerca de ti",
+"Las propinas llegarán pronto. ¡Gracias por esperar!",
 ]

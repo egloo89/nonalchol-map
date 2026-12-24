@@ -347,4 +347,5 @@ T = [
 "Spotted wrong info, or want a venue taken off the map? Tap the venue and choose 'Info is wrong'. Removal requests from venues or brands are applied right after we confirm them.",
 "Some location data © OpenStreetMap contributors",
 "{0} places nearest to you",
+"Tipping is coming soon. Thanks for waiting!",
 ]

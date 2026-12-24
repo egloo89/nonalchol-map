@@ -347,4 +347,5 @@ T = [
 "Une information est fausse ou vous voulez retirer un lieu de la carte ? Touchez le lieu puis « Infos incorrectes ». Les demandes de retrait des établissements ou des marques sont appliquées dès vérification.",
 "Une partie des données de localisation © contributeurs OpenStreetMap",
 "{0} adresses les plus proches de vous",
+"Les pourboires arrivent bientôt. Merci de patienter !",
 ]

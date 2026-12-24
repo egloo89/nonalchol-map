@@ -337,6 +337,34 @@
   }
 
   // 도시 버튼: 가게가 있는 도시만, 내 나라 도시 먼저, 그다음 가게 많은 순
+  // 지도를 손으로 옮겨 다른 도시로 가면 그 도시 버튼을 켜고, 등록된 도시가 없는 곳이면 모두 끈다
+  var goCenter = null, goZoom = null;
+  function setActiveChip(id) {
+    if (id === activeCity) return;
+    activeCity = id;
+    var on = null;
+    document.querySelectorAll(".w-city").forEach(function (b) {
+      var a = b.dataset.city === id; b.classList.toggle("active", a); if (a) on = b;
+    });
+    if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {} }
+  }
+  function syncCityChip() {
+    if (!map || nearMode) return;
+    var z = map.getZoom(), c = map.getCenter();
+    if (z == null || !c) return;
+    // 방금 버튼으로 고른 곳에 그대로 있으면 그 선택을 유지 (전체·그 밖의 지역 포함)
+    if (goCenter && dist(goCenter, { lat: c.lat(), lng: c.lng() }) < 2 && z === goZoom) return;
+    if (z < 7) { setActiveChip("all"); return; }
+    var here = { lat: c.lat(), lng: c.lng() }, best = null, bestD = 1e9;
+    var shown = {};
+    document.querySelectorAll(".w-city").forEach(function (b) { shown[b.dataset.city] = 1; });
+    CITIES.forEach(function (ct) {
+      if (!shown[ct.id] || /-other$/.test(ct.id)) return;
+      var d = dist(here, ct);
+      if (d < bestD) { bestD = d; best = ct; }
+    });
+    setActiveChip(best && bestD <= 35 ? best.id : null);
+  }
   var navBound = false;
   function renderCities() {
     var nav = $("w-cities");
@@ -364,8 +392,8 @@
     document.querySelectorAll(".w-city").forEach(function (b) { b.classList.toggle("active", b.dataset.city === id); });
     if (!map) return;
     var c = CITIES.find(function (x) { return x.id === id; });
-    if (c) { map.setCenter({ lat: c.lat, lng: c.lng }); map.setZoom(c.zoom); }
-    else fitAll();
+    if (c) { map.setCenter({ lat: c.lat, lng: c.lng }); map.setZoom(c.zoom); goCenter = { lat: c.lat, lng: c.lng }; goZoom = c.zoom; }
+    else { fitAll(); google.maps.event.addListenerOnce(map, "idle", function () { var cc = map.getCenter(); goCenter = cc ? { lat: cc.lat(), lng: cc.lng() } : null; goZoom = map.getZoom(); }); }
   }
   function fitAll() {
     if (!places.length) { map.setCenter({ lat: 30, lng: 0 }); map.setZoom(2); return; }
@@ -394,7 +422,7 @@
     });
     info = new google.maps.InfoWindow();
     drawMarkers();
-    map.addListener("idle", renderList);
+    map.addListener("idle", function () { renderList(); syncCityChip(); });
 
     var sp = new URLSearchParams(location.search);
     var pid = sp.get("place");

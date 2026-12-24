@@ -30,6 +30,8 @@
     ".nam-tip-btn{display:inline-block;margin:4px;padding:10px 16px;border-radius:999px;border:0;background:#2563eb;color:#fff;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}" +
     ".nam-tip-btn[disabled]{opacity:.6}" +
     ".nam-tip-btn.big{background:#fff;color:#2563eb;box-shadow:inset 0 0 0 2px #2563eb}" +
+    // 페이지의 링크 색(.secret-support a 등)이 버튼 글자를 파랑으로 덮어 버튼이 비어 보이던 문제 방지
+    ".nam-tip .nam-tip-btn{color:#fff}.nam-tip .nam-tip-btn.big{color:#2563eb}" +
     ".nam-tip-row{display:flex;flex-wrap:wrap;justify-content:center}" +
     ".nam-tip-contact{font-size:12px;color:#64748b;margin:10px 0 0}.nam-tip-contact a{color:#2563eb}" +
     ".nam-tip-note{font-size:12px;color:#64748b;margin:8px 0 0}" +
@@ -104,6 +106,9 @@
       el.appendChild(row1);
       if (row2.childNodes.length) el.appendChild(row2);
       note.textContent = T("구글 플레이로 결제돼요");
+    } else if (isTwa()) {
+      // 앱 안인데 결제 상품을 못 불러온 경우: 앱 안에서 다시 '앱에서 후원하기'로 보내지 않는다
+      note.textContent = T("후원 기능을 준비하고 있어요. 조금만 기다려 주세요!");
     } else {
       var a = document.createElement("a");
       a.className = "nam-tip-btn"; a.href = PLAY_URL; a.target = "_blank"; a.rel = "noopener";
