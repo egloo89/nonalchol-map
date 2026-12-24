@@ -57,6 +57,22 @@
     return servicePromise;
   }
 
+  var adsPricePromise = null;
+  function removeAdsPrice() {
+    if (adsPricePromise) return adsPricePromise;
+    adsPricePromise = (async function () {
+      try {
+        var b = await getService();
+        var svc = b ? b.service : (("getDigitalGoodsService" in window) ? await window.getDigitalGoodsService(BILLING) : null);
+        if (!svc) return "";
+        var d = (await svc.getDetails(["remove_ads"]) || [])[0];
+        if (!d || !d.price) return "";
+        return new Intl.NumberFormat(undefined, { style: "currency", currency: d.price.currency }).format(Number(d.price.value));
+      } catch (e) { return ""; }
+    })();
+    return adsPricePromise;
+  }
+
   async function buy(service, sku, btn) {
     btn.disabled = true;
     try {
@@ -206,7 +222,9 @@
     if (adsOn()) {
       h.textContent = T("광고 없이 평생 쓰기");
       sub.textContent = T("한 번 결제로 끝. 기능은 그대로 무료예요.");
-      main.textContent = isTwa() ? T("광고 없이 평생 쓰기") + " · ₩4,900" : T("앱에서 광고 없이 쓰기");
+      main.textContent = isTwa() ? T("광고 없이 평생 쓰기") : T("앱에서 광고 없이 쓰기");
+      // 가격은 나라마다 달라서 구글 플레이에서 받아 온 실제 가격을 붙인다
+      if (isTwa()) removeAdsPrice().then(function (pr) { if (pr) main.textContent = T("광고 없이 평생 쓰기") + " · " + pr; });
       main.addEventListener("click", function () {
         if (window.NAMStats) window.NAMStats.hit("card_click");
         close();
