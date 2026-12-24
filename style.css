@@ -2309,3 +2309,10 @@ input:focus-visible,
 #noscript-info h1 { font-size: 22px; margin-bottom: 12px; }
 #noscript-info h2 { font-size: 17px; margin: 20px 0 8px; }
 #noscript-info a { color: #2563eb; }
+
+/* 처음 연 사람에게 "내 주변부터 볼까요?" */
+#near-prompt { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); top: calc(108px + env(safe-area-inset-top)); width: max-content; max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; background: #0f172a; color: #fff; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 14px; font-weight: 600; animation: npIn .35s ease-out; }
+#near-prompt .np-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#near-prompt .np-go { flex: none; border: 0; border-radius: 999px; background: #2563eb; color: #fff; font: inherit; font-weight: 700; padding: 8px 14px; cursor: pointer; }
+#near-prompt .np-x { flex: none; border: 0; background: none; color: #94a3b8; font-size: 20px; width: 30px; height: 30px; cursor: pointer; }
+@keyframes npIn { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }

@@ -342,9 +342,9 @@
 
   var userLL = null, userMarker = null, nearMode = false;
   function fmtDist(km) { return km < 1 ? Math.round(km * 100) * 10 + "m" : km.toFixed(km < 10 ? 1 : 0) + "km"; }
-  function locateMe() {
+  function locateMe(silent) {
     var btn = $("w-locate");
-    if (!navigator.geolocation) { toast(T("위치 정보를 지원하지 않는 브라우저입니다.")); return; }
+    if (!navigator.geolocation) { if (silent !== true) toast(T("위치 정보를 지원하지 않는 브라우저입니다.")); return; }
     btn.classList.add("busy");
     navigator.geolocation.getCurrentPosition(function (pos) {
       btn.classList.remove("busy");
@@ -355,8 +355,9 @@
       userMarker.setPosition(userLL);
       nearMode = true; activeCountry = null; activeCity = null; paintNav();
       map.setCenter(userLL); map.setZoom(13);
+      if (silent === true) return;
       var s = $("w-sheet"); s.classList.remove("collapsed"); $("w-sheet-toggle").textContent = T("지도 보기");
-    }, function () { btn.classList.remove("busy"); toast(T("위치 정보를 가져올 수 없습니다.")); },
+    }, function () { btn.classList.remove("busy"); if (silent !== true) toast(T("위치 정보를 가져올 수 없습니다.")); },
     { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
   }
 
@@ -417,6 +418,7 @@
   // 타원 버튼 글자: 바뀔 때 룰렛처럼 위로 굴러가며 바뀐다
   var rollText = null;
   function placeLabel() {
+    if (nearMode) return "📍 " + T("내 주변");
     if (!activeCountry) return "🌍 " + T("전체");
     var f = flagOf(activeCountry), t = (f ? f + " " : "") + countryName(activeCountry);
     var c = activeCity && cityById[activeCity];
@@ -619,13 +621,46 @@
     });
     info = new google.maps.InfoWindow();
     drawMarkers();
-    map.addListener("idle", function () { renderList(); syncCityChip(); });
+    map.addListener("idle", function () { renderList(); syncCityChip(); saveView(); });
 
     var sp = new URLSearchParams(location.search);
     var pid = sp.get("place");
     var target = pid && places.find(function (p) { return p.id === pid; });
     if (target) { map.setCenter({ lat: target.lat, lng: target.lng }); map.setZoom(15); setTimeout(function () { openPlace(target, false); }, 300); }
-    else goCity(sp.get("city") || guessCity() || "all");
+    else if (sp.get("city")) goCity(sp.get("city"));
+    else startView();
+    // 보던 곳 기억 (다음에 열면 그 자리에서 시작)
+  }
+  var saveT = null;
+  function saveView() {
+    clearTimeout(saveT);
+    saveT = setTimeout(function () { var c = map.getCenter(); if (c) lsSet(LAST_KEY, JSON.stringify({ lat: +c.lat().toFixed(5), lng: +c.lng().toFixed(5), zoom: map.getZoom() })); }, 800);
+  }
+  // ─── 처음 보여 줄 곳 ───
+  // 1) 위치 권한을 이미 허락했으면 내 위치 주변  2) 전에 보던 곳  3) 처음이면 휴대폰 시간대의 도시 + "내 주변부터 볼까요?" 안내
+  var LAST_KEY = "nam_last_view_world", ASKED_KEY = "nam_near_asked";
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function startView() {
+    var v = null;
+    try { v = JSON.parse(lsGet(LAST_KEY) || "null"); } catch (e) {}
+    if (v && isFinite(v.lat) && isFinite(v.lng) && v.zoom >= 2 && v.zoom <= 21) { map.setCenter({ lat: v.lat, lng: v.lng }); map.setZoom(v.zoom); }
+    else { goCity(guessCity() || "all"); setTimeout(function () { if (!granted) showNearPrompt(); }, 1200); }
+    var granted = false;
+    try {
+      navigator.permissions.query({ name: "geolocation" }).then(function (st) { if (st.state === "granted") { granted = true; locateMe(true); } }).catch(function () {});
+    } catch (e) {}
+  }
+  function showNearPrompt() {
+    if (lsGet(ASKED_KEY) || !navigator.geolocation || $("near-prompt")) return;
+    var el = document.createElement("div");
+    el.id = "near-prompt"; el.setAttribute("role", "dialog");
+    el.innerHTML = '<span class="np-ic">📍</span><span class="np-t">' + esc(T("내 주변 논알콜 가게부터 볼까요?")) + '</span>' +
+      '<button type="button" class="np-go">' + esc(T("내 위치로")) + '</button><button type="button" class="np-x" aria-label="' + esc(T("닫기")) + '">×</button>';
+    document.body.appendChild(el);
+    var done = function () { lsSet(ASKED_KEY, "1"); el.remove(); };
+    el.querySelector(".np-go").addEventListener("click", function () { done(); locateMe(); });
+    el.querySelector(".np-x").addEventListener("click", done);
   }
 
   // ─── 이벤트 ───────────────────────────────────

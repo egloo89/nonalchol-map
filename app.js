@@ -604,6 +604,65 @@ function showNicknameModal(user) {
   };
 }
 
+// ─── 처음 보여 줄 곳 ───────────────────────────────
+// 1) 위치 권한을 이미 허락했으면 내 위치 주변  2) 전에 보던 곳  3) 처음이면 서울 + "내 주변부터 볼까요?" 안내
+const LAST_VIEW_KEY = "nam_last_view_kr";
+const NEAR_ASKED_KEY = "nam_near_asked";
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function goMyLocation(silent) {
+  if (!navigator.geolocation) { if (!silent) showToast("위치 정보를 지원하지 않는 브라우저입니다.", "error"); return; }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      if (!map) return;
+      const latlng = new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
+      map.setCenter(latlng);
+      map.setLevel(5);
+      showUserLocation(latlng);
+    },
+    () => { if (!silent) showToast("위치 정보를 가져올 수 없습니다.", "error"); },
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 120000 }
+  );
+}
+function showNearPrompt() {
+  if (lsGet(NEAR_ASKED_KEY) || !navigator.geolocation || document.getElementById("near-prompt")) return;
+  const wel = document.getElementById("welcome-overlay");
+  if (wel && wel.classList.contains("active")) {
+    // 환영 창이 떠 있으면 닫힌 뒤에 보여 준다
+    const obs = new MutationObserver(() => { if (!wel.classList.contains("active")) { obs.disconnect(); setTimeout(showNearPrompt, 600); } });
+    obs.observe(wel, { attributes: true, attributeFilter: ["class"] });
+    return;
+  }
+  const el = document.createElement("div");
+  el.id = "near-prompt";
+  el.setAttribute("role", "dialog");
+  el.innerHTML = '<span class="np-ic">📍</span><span class="np-t">내 주변 논알콜 가게부터 볼까요?</span>' +
+    '<button type="button" class="np-go">내 위치로</button><button type="button" class="np-x" aria-label="닫기">×</button>';
+  document.body.appendChild(el);
+  const done = () => { lsSet(NEAR_ASKED_KEY, "1"); el.remove(); };
+  el.querySelector(".np-go").addEventListener("click", () => { done(); goMyLocation(false); });
+  el.querySelector(".np-x").addEventListener("click", done);
+}
+function startView() {
+  const fallback = () => {
+    let v = null;
+    try { v = JSON.parse(lsGet(LAST_VIEW_KEY) || "null"); } catch (e) {}
+    if (v && isFinite(v.lat) && isFinite(v.lng) && v.level >= 1 && v.level <= 14) {
+      map.setCenter(new kakao.maps.LatLng(v.lat, v.lng));
+      map.setLevel(v.level);
+    } else {
+      map.setCenter(new kakao.maps.LatLng(37.5565, 126.978));
+      map.setLevel(8);
+      setTimeout(() => { if (!granted) showNearPrompt(); }, 1200);
+    }
+  };
+  let granted = false;
+  fallback();
+  try {
+    navigator.permissions.query({ name: "geolocation" }).then((st) => { if (st.state === "granted") { granted = true; goMyLocation(true); } }).catch(() => {});
+  } catch (e) {}
+}
+
 // ─── 카카오맵 초기화 ───────────────────────────────
 
 function initMap() {
@@ -650,8 +709,14 @@ function initMap() {
   }
 
   // 지도를 움직이거나 확대·축소하면 아래 목록을 지금 보이는 지역 기준으로 다시 그린다
-  let idleTimer = null;
+  let idleTimer = null, saveTimer = null;
   kakao.maps.event.addListener(map, "idle", () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      if (!hasFitBounds) return;
+      const c = map.getCenter();
+      lsSet(LAST_VIEW_KEY, JSON.stringify({ lat: +c.getLat().toFixed(5), lng: +c.getLng().toFixed(5), level: map.getLevel() }));
+    }, 800);
     clearTimeout(idleTimer);
     idleTimer = setTimeout(renderSidebarForView, 120);
   });
@@ -1141,8 +1206,7 @@ function renderMarkers(filtered) {
       if (linked) {
         focusPlace(linked.id);
       } else {
-        map.setCenter(new kakao.maps.LatLng(37.5565, 126.978));
-        map.setLevel(8);
+        startView();
       }
     }, 200);
     hasFitBounds = true;
@@ -2466,7 +2530,8 @@ function initWelcomePopup() {
   }
 
   document.getElementById("welcome-close")?.addEventListener("click", close);
-  document.getElementById("welcome-find")?.addEventListener("click", close);
+  // "논알콜 가게 찾기" → 내 주변부터 보여 준다 (위치 권한은 여기서 처음 묻는다)
+  document.getElementById("welcome-find")?.addEventListener("click", () => { close(); lsSet(NEAR_ASKED_KEY, "1"); document.getElementById("near-prompt")?.remove(); goMyLocation(false); });
   document.getElementById("welcome-shop")?.addEventListener("click", close);
   document.getElementById("welcome-share")?.addEventListener("click", () => {
     close();

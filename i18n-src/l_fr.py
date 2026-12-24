@@ -351,4 +351,7 @@ T = [
 "Choisir pays et ville",
 "Rechercher un pays ou une ville",
 "Aucun pays ni ville trouvé",
+"Voir d’abord les adresses sans alcool près de vous ?",
+"Près de moi",
+"Près de moi",
 ]
