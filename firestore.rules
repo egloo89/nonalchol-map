@@ -175,6 +175,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // 프리미엄 가게: premium/{가게ID} — 지도가 읽어서 강조 핀·인증 배지·사진·이벤트를 보여 준다. 바꾸는 건 운영자만.
+    match /premium/{placeId} {
+      allow read: if true;
+      allow write: if isOperator()
+        && request.resource.data.keys().hasOnly(['until', 'event', 'photos', 'name', 'updatedAt'])
+        && request.resource.data.until is timestamp
+        && request.resource.data.get('event', '') is string && request.resource.data.get('event', '').size() <= 80
+        && request.resource.data.get('photos', []) is list && request.resource.data.get('photos', []).size() <= 3;
+      allow delete: if isOperator();
+    }
+
     // 사장님 리포트 링크: owner_links/{긴 무작위 토큰} — 링크를 아는 사람만 그 문서 하나를 읽는다. 만들기·고치기는 운영자만.
     match /owner_links/{token} {
       allow get: if token.size() >= 24;

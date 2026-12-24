@@ -153,6 +153,26 @@
     if (map) { drawMarkers(); renderList(); }
     if ($("w-place-btn")) renderCities();
   }
+  // 프리미엄 가게 (premium/{가게ID}): 강조 핀·인증 배지·사진·이벤트 문구·목록 맨 위. 기간(until)이 지난 건 무시.
+  var premiumById = new Map();
+  function isPremium(p) { return !!(p && premiumById.has(String(p.id))); }
+  function loadPremium() {
+    if (!db) return;
+    db.collection("premium").get().then(function (snap) {
+      var now = Date.now(), m = new Map();
+      snap.docs.forEach(function (d) {
+        var x = d.data() || {};
+        var until = x.until && x.until.toMillis ? x.until.toMillis() : 0;
+        if (until < now) return;
+        m.set(d.id, {
+          event: typeof x.event === "string" ? x.event.slice(0, 80) : "",
+          photos: (Array.isArray(x.photos) ? x.photos : []).map(safeUrl).filter(Boolean).slice(0, 3)
+        });
+      });
+      premiumById = m;
+      if (m.size && map) { drawMarkers(); renderList(); }
+    }).catch(function () {});
+  }
   function loadHidden() {
     var KEY = "nam_hidden_cache_v1";
     var c = null;
@@ -206,7 +226,11 @@
     window.gm_authFailure = function () { $("w-msg").textContent = T("지금은 지도를 불러올 수 없어요. 잠시 후 다시 시도해 주세요."); };
   }
 
-  function pinIcon(allNA) {
+  function pinIcon(allNA, premium) {
+    if (premium) {
+      var ps = '<svg xmlns="http://www.w3.org/2000/svg" width="52" height="62" viewBox="0 0 52 62"><path d="M24 59s18-17.5 18-30.5A18 18 0 0 0 6 28.5C6 41.5 24 59 24 59z" fill="#f59e0b" stroke="#fff" stroke-width="2.4"/><text x="24" y="33" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">NON</text><circle cx="41" cy="11" r="9.5" fill="#fff"/><text x="41" y="15.5" font-family="Arial,sans-serif" font-size="13" fill="#f59e0b" text-anchor="middle">★</text></svg>';
+      return { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(ps), scaledSize: new google.maps.Size(44, 52), anchor: new google.maps.Point(20, 50) };
+    }
     var c = allNA ? "#10b981" : "#2563eb";
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48"><path d="M20 47s16-15.6 16-27A16 16 0 0 0 4 20c0 11.4 16 27 16 27z" fill="' + c + '" stroke="#fff" stroke-width="2"/><text x="20" y="24.5" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">NON</text></svg>';
     return { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg), scaledSize: new google.maps.Size(34, 41), anchor: new google.maps.Point(17, 41) };
@@ -223,14 +247,18 @@
 
   // 사장님 문의: 안내 페이지(혜택·가격·리포트 예시)로 보낸다
   function ownerMailto(p) {
-    return "/for-owners?place=" + encodeURIComponent(p.id) + "&name=" + encodeURIComponent(p.name) + "&lang=" + ((window.I18N && I18N.lang === "ko") ? "ko" : "en");
+    return "/for-owners?place=" + encodeURIComponent(p.id) + "&name=" + encodeURIComponent(p.name) + "&lang=" + encodeURIComponent((window.I18N && I18N.lang) || "en");
   }
   function infoHtml(p) {
     var gq = encodeURIComponent(p.name + " " + (p.address || ""));
     var gUrl = "https://www.google.com/maps/search/?api=1&query=" + gq + (p.placeId ? "&query_place_id=" + encodeURIComponent(p.placeId) : "");
     var site = safeUrl(p.url);
-    return '<div class="w-iw">' +
+    var prem = premiumById.get(String(p.id));
+    return '<div class="w-iw' + (prem ? " premium" : "") + '">' +
+      (prem ? '<div class="w-verified">✅ ' + esc(T("논알콜맵 인증 가게")) + '</div>' : "") +
       '<div class="n" data-no-i18n>' + esc(p.name) + '</div>' +
+      (prem && prem.event ? '<div class="w-event" data-no-i18n>🎉 ' + esc(prem.event) + '</div>' : "") +
+      (prem && prem.photos.length ? '<div class="w-photos">' + prem.photos.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'; }).join("") + '</div>' : "") +
       (chainLine(p) ? '<div class="a" data-no-i18n>' + esc(chainLine(p)) + '</div>' : "") +
       '<span class="w-tag' + (p.allNA ? " all" : "") + '">' + esc(p.allNA ? T("전부 논알콜") : T("논알콜 메뉴 있음")) + '</span>' +
       '<span class="w-tag">' + esc(kindLabel(p)) + '</span>' +
@@ -267,7 +295,8 @@
     markers.forEach(function (m) { m.setMap(null); });
     markers.clear();
     places.forEach(function (p) {
-      var m = new google.maps.Marker({ position: { lat: p.lat, lng: p.lng }, map: useCluster() ? null : map, title: p.name, icon: pinIcon(p.allNA) });
+      var prem = isPremium(p);
+      var m = new google.maps.Marker({ position: { lat: p.lat, lng: p.lng }, map: useCluster() && !prem ? null : map, title: p.name, icon: pinIcon(p.allNA, prem), zIndex: prem ? 1000 : undefined });
       m.addListener("click", function () { openPlace(p, false); });
       markers.set(p.id, m);
     });
@@ -281,6 +310,7 @@
     var vis = [];
     markers.forEach(function (m, id) {
       var p = placeById.get(id);
+      if (isPremium(p)) { m.setVisible(!!p && matches(p)); return; } // 프리미엄 핀은 묶지 않고 항상 따로 보인다
       if (p && matches(p)) vis.push(m);
     });
     var key = filterQ() + "|" + vis.length;
@@ -380,14 +410,14 @@
     var center = c ? { lat: c.lat(), lng: c.lng() } : { lat: 0, lng: 0 };
     var inView = b ? list.filter(function (p) { return b.contains({ lat: p.lat, lng: p.lng }); }) : list;
     var ref = nearMode && userLL ? userLL : center;
-    var shown = (inView.length ? inView : list).slice().sort(function (a, b2) { return dist(ref, a) - dist(ref, b2); }).slice(0, 60);
+    var shown = (inView.length ? inView : list).slice().sort(function (a, b2) { return (inView.length ? (isPremium(b2) - isPremium(a)) : 0) || (dist(ref, a) - dist(ref, b2)); }).slice(0, 60);
     $("w-count").textContent = nearMode && userLL ? T("내 위치에서 가까운 순 {0}곳", inView.length || shown.length)
       : inView.length ? T("이 지도에 {0}곳", inView.length) : T("가까운 가게 {0}곳", shown.length);
     var box = $("w-list");
     if (!shown.length) { box.innerHTML = '<div class="w-empty">' + esc(T("아직 등록된 가게가 없어요. 아는 곳을 제보해 주세요!")) + '</div>'; return; }
     box.innerHTML = shown.map(function (p) {
-      return '<button type="button" class="w-item" data-id="' + esc(p.id) + '">' +
-        '<div class="n"><span data-no-i18n>' + esc(p.name) + '</span>' + (userLL ? '<span class="dist">' + esc(T("내 위치에서 {0}", fmtDist(dist(userLL, p)))) + '</span>' : "") + '</div>' +
+      return '<button type="button" class="w-item' + (isPremium(p) ? " premium" : "") + '" data-id="' + esc(p.id) + '">' +
+        '<div class="n">' + (isPremium(p) ? '<span class="w-vbadge">✅ ' + esc(T("인증")) + '</span>' : "") + '<span data-no-i18n>' + esc(p.name) + '</span>' + (userLL ? '<span class="dist">' + esc(T("내 위치에서 {0}", fmtDist(dist(userLL, p)))) + '</span>' : "") + '</div>' +
         (chainLine(p) ? '<div class="s" data-no-i18n>' + esc(chainLine(p)) + '</div>' : "") +
         '<div class="s"><span class="w-tag' + (p.allNA ? " all" : "") + '">' + esc(p.allNA ? T("전부 논알콜") : T("논알콜 메뉴 있음")) + '</span>' +
         esc(cityName(p.city) || "") + (p.city ? " · " : "") + esc(kindLabel(p)) + '</div></button>';
@@ -820,5 +850,6 @@
   renderCities();
   loadDbPlaces();
   loadHidden();
+  loadPremium();
   loadGoogle();
 })();

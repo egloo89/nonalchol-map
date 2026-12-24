@@ -355,4 +355,6 @@ T = [
 "Perto de mim",
 "Perto de mim",
 "É o dono? Divulgue seu local conosco",
+"Verificado pelo Mapa Sem Álcool",
+"Verificado",
 ]

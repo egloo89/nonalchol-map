@@ -58,27 +58,101 @@
 <script>
 (function () {
   "use strict";
-  var KO = /^ko\b/i.test(navigator.language || "");
-  var L = KO ? {
-    brand: "논알콜맵 사장님 리포트", tag: "우리 가게를 찾은 손님 숫자", loading: "불러오는 중...",
-    bad: "리포트 링크가 올바르지 않아요. 받은 링크를 그대로 열어 주세요.", fail: "리포트를 불러오지 못했어요. 잠시 후 다시 열어 주세요.",
-    stores: "{0}개 매장", views: "지도에서 본 사람", dirs: "길찾기", calls: "전화", shares: "공유", web: "공식 사이트 방문",
-    vs: "지난달보다", same: "지난달과 같아요", nolast: "지난달 기록 없음", trend: "최근 6개월", byStore: "매장별 숫자 (많이 본 순)",
-    store: "매장", how: "숫자 읽는 법",
-    howText: "<b>지도에서 본 사람</b>은 논알콜맵에서 가게 정보를 연 사람 수예요(같은 사람은 하루 한 번만 셉니다). <b>길찾기</b>는 네이버지도·구글맵으로 가는 길을 누른 수로, <b>가게로 오려는 손님</b>에 가장 가까운 숫자예요. 전화·공유도 방문 의향이 높은 행동이에요.",
-    month: function (y, m) { return y + "년 " + m + "월"; }, thisMonth: "이번 달",
-    foot: "문의: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · 숫자는 실시간으로 쌓여요. 이 링크는 사장님만 볼 수 있게 보관해 주세요."
-  } : {
-    brand: "Non Alcohol Map · Owner report", tag: "Guests who found your place", loading: "Loading...",
-    bad: "This report link isn't valid. Please open the exact link you received.", fail: "Couldn't load the report. Please try again shortly.",
-    stores: "{0} locations", views: "Map views", dirs: "Directions", calls: "Calls", shares: "Shares", web: "Website visits",
-    vs: "vs last month", same: "Same as last month", nolast: "No data last month", trend: "Last 6 months", byStore: "By location (most viewed first)",
-    store: "Location", how: "How to read this",
-    howText: "<b>Map views</b> counts people who opened your place on Non Alcohol Map (each person once a day). <b>Directions</b> counts taps on Google Maps directions — the closest number to <b>guests heading to you</b>. Calls and shares also show strong intent to visit.",
-    month: function (y, m) { return new Date(y, m - 1, 1).toLocaleString("en", { month: "short", year: "numeric" }); }, thisMonth: "This month",
-    foot: "Questions: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · Numbers update in real time. Please keep this link private."
+  var CODES = ["ko", "en", "ja", "zh-Hans", "zh-Hant", "es", "pt", "fr"];
+  function match(tag) { var t = String(tag || "").toLowerCase(); if (t.indexOf("zh") === 0) return /hant|tw|hk|mo/.test(t) ? "zh-Hant" : "zh-Hans"; var b = t.split("-")[0]; return CODES.indexOf(b) !== -1 ? b : null; }
+  var LANG = (function () {
+    try { var sv = localStorage.getItem("nam_lang"); if (sv && CODES.indexOf(sv) !== -1) return sv; } catch (e) {}
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    for (var i = 0; i < list.length; i++) { var c = match(list[i]); if (c) return c; }
+    return "en";
+  })();
+  var KO = LANG === "ko";
+  var LOC = { ko: "ko-KR", en: "en", ja: "ja-JP", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW", es: "es", pt: "pt-BR", fr: "fr-FR" }[LANG];
+  function mfmt(y, m) { return new Date(y, m - 1, 1).toLocaleString(LOC, { month: "short", year: "numeric" }); }
+  var ALL = {
+    ko: {
+      brand: "논알콜맵 사장님 리포트", tag: "우리 가게를 찾은 손님 숫자", loading: "불러오는 중...",
+      bad: "리포트 링크가 올바르지 않아요. 받은 링크를 그대로 열어 주세요.", fail: "리포트를 불러오지 못했어요. 잠시 후 다시 열어 주세요.",
+      stores: "{0}개 매장", views: "지도에서 본 사람", dirs: "길찾기", calls: "전화", shares: "공유", web: "공식 사이트 방문",
+      vs: "지난달보다", same: "지난달과 같아요", nolast: "지난달 기록 없음", trend: "최근 6개월", byStore: "매장별 숫자 (많이 본 순)",
+      store: "매장", how: "숫자 읽는 법",
+      howText: "<b>지도에서 본 사람</b>은 논알콜맵에서 가게 정보를 연 사람 수예요(같은 사람은 하루 한 번만 셉니다). <b>길찾기</b>는 네이버지도·구글맵으로 가는 길을 누른 수로, <b>가게로 오려는 손님</b>에 가장 가까운 숫자예요. 전화·공유도 방문 의향이 높은 행동이에요.",
+      month: function (y, m) { return y + "년 " + m + "월"; }, thisMonth: "이번 달",
+      foot: "문의: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · 숫자는 실시간으로 쌓여요. 이 링크는 사장님만 볼 수 있게 보관해 주세요."
+    },
+    en: {
+      brand: "Non Alcohol Map · Owner report", tag: "Guests who found your place", loading: "Loading...",
+      bad: "This report link isn't valid. Please open the exact link you received.", fail: "Couldn't load the report. Please try again shortly.",
+      stores: "{0} locations", views: "Map views", dirs: "Directions", calls: "Calls", shares: "Shares", web: "Website visits",
+      vs: "vs last month", same: "Same as last month", nolast: "No data last month", trend: "Last 6 months", byStore: "By location (most viewed first)",
+      store: "Location", how: "How to read this",
+      howText: "<b>Map views</b> counts people who opened your place on Non Alcohol Map (each person once a day). <b>Directions</b> counts taps on directions — the closest number to <b>guests heading to you</b>. Calls and shares also show strong intent to visit.",
+      month: mfmt, thisMonth: "This month",
+      foot: "Questions: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · Numbers update in real time. Please keep this link private."
+    },
+    ja: {
+      brand: "ノンアルマップ 店舗レポート", tag: "お店を見つけたお客様の数", loading: "読み込み中...",
+      bad: "レポートのリンクが正しくありません。受け取ったリンクをそのまま開いてください。", fail: "レポートを読み込めませんでした。しばらくしてからもう一度開いてください。",
+      stores: "{0}店舗", views: "地図で見た人", dirs: "経路検索", calls: "電話", shares: "シェア", web: "公式サイト訪問",
+      vs: "先月比", same: "先月と同じ", nolast: "先月の記録なし", trend: "直近6か月", byStore: "店舗別（見た人の多い順）",
+      store: "店舗", how: "数字の見方",
+      howText: "<b>地図で見た人</b>は、ノンアルマップでお店の情報を開いた人の数です（同じ人は1日1回だけ数えます）。<b>経路検索</b>は道案内を押した回数で、<b>来店しようとするお客様</b>にいちばん近い数字です。電話・シェアも来店意欲の高い行動です。",
+      month: mfmt, thisMonth: "今月",
+      foot: "お問い合わせ: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · 数字はリアルタイムで更新されます。このリンクはオーナー様だけが見られるよう保管してください。"
+    },
+    "zh-Hans": {
+      brand: "无醇地图 · 店铺报告", tag: "找到您店铺的顾客数量", loading: "加载中...",
+      bad: "报告链接无效。请直接打开收到的链接。", fail: "无法加载报告，请稍后再试。",
+      stores: "{0}家门店", views: "在地图上看到的人", dirs: "导航", calls: "来电", shares: "分享", web: "官网访问",
+      vs: "较上月", same: "与上月相同", nolast: "上月无记录", trend: "最近6个月", byStore: "各门店数据（按浏览量）",
+      store: "门店", how: "如何看懂这些数字",
+      howText: "<b>在地图上看到的人</b>是在无醇地图上打开店铺信息的人数（同一人每天只计一次）。<b>导航</b>是点击路线导航的次数，最接近<b>想到店的顾客</b>。来电和分享也代表较强的到店意向。",
+      month: mfmt, thisMonth: "本月",
+      foot: "咨询: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · 数据实时更新。请妥善保管此链接，仅供店主查看。"
+    },
+    "zh-Hant": {
+      brand: "無酒精地圖 · 店家報告", tag: "找到您店家的客人數量", loading: "載入中...",
+      bad: "報告連結無效。請直接開啟收到的連結。", fail: "無法載入報告，請稍後再試。",
+      stores: "{0}家門市", views: "在地圖上看到的人", dirs: "導航", calls: "來電", shares: "分享", web: "官網造訪",
+      vs: "較上月", same: "與上月相同", nolast: "上月無紀錄", trend: "最近6個月", byStore: "各門市數據（依瀏覽量）",
+      store: "門市", how: "如何看懂這些數字",
+      howText: "<b>在地圖上看到的人</b>是在無酒精地圖上開啟店家資訊的人數（同一人每天只計一次）。<b>導航</b>是點擊路線導航的次數，最接近<b>想到店的客人</b>。來電和分享也代表較強的到店意願。",
+      month: mfmt, thisMonth: "本月",
+      foot: "洽詢: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · 數據即時更新。請妥善保管此連結，僅供店主查看。"
+    },
+    es: {
+      brand: "Mapa Sin Alcohol · Informe del local", tag: "Clientes que encontraron tu local", loading: "Cargando...",
+      bad: "Este enlace no es válido. Abre exactamente el enlace que recibiste.", fail: "No se pudo cargar el informe. Inténtalo de nuevo en un momento.",
+      stores: "{0} locales", views: "Vistas en el mapa", dirs: "Cómo llegar", calls: "Llamadas", shares: "Compartidos", web: "Visitas a la web",
+      vs: "vs. mes anterior", same: "Igual que el mes anterior", nolast: "Sin datos del mes anterior", trend: "Últimos 6 meses", byStore: "Por local (más vistos primero)",
+      store: "Local", how: "Cómo leer estos números",
+      howText: "<b>Vistas en el mapa</b> cuenta a quienes abrieron tu local en Mapa Sin Alcohol (cada persona una vez al día). <b>Cómo llegar</b> cuenta los toques en indicaciones: es el número más cercano a <b>clientes de camino</b>. Llamadas y compartidos también muestran intención de visita.",
+      month: mfmt, thisMonth: "Este mes",
+      foot: "Consultas: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · Los números se actualizan en tiempo real. Guarda este enlace en privado."
+    },
+    pt: {
+      brand: "Mapa Sem Álcool · Relatório do local", tag: "Clientes que encontraram você", loading: "Carregando...",
+      bad: "Este link não é válido. Abra exatamente o link que você recebeu.", fail: "Não foi possível carregar o relatório. Tente novamente em instantes.",
+      stores: "{0} unidades", views: "Visualizações no mapa", dirs: "Rotas", calls: "Ligações", shares: "Compartilhamentos", web: "Visitas ao site",
+      vs: "vs. mês passado", same: "Igual ao mês passado", nolast: "Sem dados do mês passado", trend: "Últimos 6 meses", byStore: "Por unidade (mais vistas primeiro)",
+      store: "Unidade", how: "Como ler estes números",
+      howText: "<b>Visualizações no mapa</b> conta quem abriu o seu local no Mapa Sem Álcool (cada pessoa uma vez por dia). <b>Rotas</b> conta os toques em rota: é o número mais próximo de <b>clientes a caminho</b>. Ligações e compartilhamentos também mostram intenção de visita.",
+      month: mfmt, thisMonth: "Este mês",
+      foot: "Contato: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · Os números são atualizados em tempo real. Guarde este link em sigilo."
+    },
+    fr: {
+      brand: "Carte Sans Alcool · Rapport établissement", tag: "Clients qui vous ont trouvé", loading: "Chargement...",
+      bad: "Ce lien de rapport n'est pas valide. Ouvrez exactement le lien reçu.", fail: "Impossible de charger le rapport. Réessayez dans un instant.",
+      stores: "{0} adresses", views: "Vues sur la carte", dirs: "Itinéraires", calls: "Appels", shares: "Partages", web: "Visites du site",
+      vs: "vs mois dernier", same: "Comme le mois dernier", nolast: "Pas de données le mois dernier", trend: "6 derniers mois", byStore: "Par adresse (les plus vues d'abord)",
+      store: "Adresse", how: "Comment lire ces chiffres",
+      howText: "<b>Vues sur la carte</b> compte les personnes qui ont ouvert votre fiche sur Carte Sans Alcool (une fois par jour et par personne). <b>Itinéraires</b> compte les clics sur l'itinéraire : c'est le chiffre le plus proche des <b>clients en route</b>. Appels et partages montrent aussi une forte intention de venir.",
+      month: mfmt, thisMonth: "Ce mois-ci",
+      foot: "Contact : <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · Chiffres mis à jour en temps réel. Gardez ce lien privé."
+    }
   };
-  document.documentElement.lang = KO ? "ko" : "en";
+  var L = ALL[LANG] || ALL.en;
+  document.documentElement.lang = LANG;
   document.getElementById("t-brand").textContent = L.brand;
   document.getElementById("t-tag").textContent = L.tag;
   document.getElementById("msg").textContent = L.loading;
@@ -89,7 +163,7 @@
   var KINDS = ["views", "dirs", "calls", "shares", "web"];
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function fmt(n) { return Number(n || 0).toLocaleString(KO ? "ko-KR" : "en"); }
+  function fmt(n) { return Number(n || 0).toLocaleString(LOC); }
   function fail(t) { $("app").innerHTML = '<div class="msg">' + esc(t) + "</div>"; }
   function val(f) { if (!f) return null; if ("stringValue" in f) return f.stringValue; if ("integerValue" in f) return Number(f.integerValue); if ("arrayValue" in f) return (f.arrayValue.values || []).map(val); if ("mapValue" in f) { var o = {}, m = f.mapValue.fields || {}; for (var k in m) o[k] = val(m[k]); return o; } return null; }
 

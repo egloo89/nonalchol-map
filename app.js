@@ -27,6 +27,9 @@ let lastFiltered = []; // 필터·검색을 통과한 가게 (목록을 지도 �
 let activePlaceId = null;
 let allPlacesRaw = [];          // 숨김 처리 전 전체 가게 (Firestore + 코드에 든 가게)
 let hiddenPlaceIds = new Set(); // 운영자가 '지도에서 숨기기' 한 가게 (폐업 등)
+// 프리미엄 가게 (premium/{가게ID}): 강조 핀·인증 배지·사진·이벤트 문구·목록 맨 위. 기간(until)이 지난 건 무시한다.
+let premiumById = new Map();
+const isPremium = (p) => !!(p && premiumById.has(String(p.id)));
 // 가게 하나를 공유한 링크(?place=가게ID)로 들어오면 그 가게를 바로 연다
 const LINKED_PLACE_ID = (() => { try { return new URL(location.href).searchParams.get("place"); } catch (e) { return null; } })();
 let lastNonMarkerClick = 0; // NON 마커 클릭 시각 (맵 클릭 이벤트 중복 방지)
@@ -1012,6 +1015,7 @@ function applyPlaces(fromDbList, { announce = false } = {}) {
 
 async function loadPlaces() {
   loadHiddenPlaces();
+  loadPremium();
   const cached = forceRefreshRequested() ? null : cacheRead(PLACES_CACHE_KEY);
   if (cached) {
     dbPlaces = cached.items;
@@ -1069,6 +1073,29 @@ async function loadHiddenPlaces() {
   } catch (e) {}
 }
 
+// 프리미엄 가게 목록 읽기 (운영자만 쓸 수 있고 누구나 읽는다). 개수가 적어서 열 때마다 읽는다.
+function safeHttpsUrl(u) {
+  try { const x = new URL(String(u)); return x.protocol === "https:" ? x.href : ""; } catch (e) { return ""; }
+}
+async function loadPremium() {
+  if (!window.db) return;
+  try {
+    const snap = await db.collection("premium").get();
+    const now = Date.now(), m = new Map();
+    snap.docs.forEach((d) => {
+      const x = d.data() || {};
+      const until = x.until && x.until.toMillis ? x.until.toMillis() : 0;
+      if (until < now) return;
+      m.set(d.id, {
+        event: typeof x.event === "string" ? x.event.slice(0, 80) : "",
+        photos: (Array.isArray(x.photos) ? x.photos : []).map(safeHttpsUrl).filter(Boolean).slice(0, 3),
+      });
+    });
+    premiumById = m;
+    if (m.size && allPlacesRaw.length) applyFilters();
+  } catch (e) {}
+}
+
 // ─── Firestore: 가게 추가 ──────────────────────────
 
 async function addPlace(data) {
@@ -1112,14 +1139,14 @@ function renderMarkers(filtered) {
     lastPos = position;
     validCount++;
 
-    const markerEl = createNonMarkerElement();
+    const markerEl = createNonMarkerElement(isPremium(place));
 
     const marker = new kakao.maps.CustomOverlay({
       position,
       content: markerEl,
       map: clusterer ? null : map,
       yAnchor: 1,
-      zIndex: 3,
+      zIndex: isPremium(place) ? 4 : 3,
     });
 
     // 정보창 (CustomOverlay)
@@ -1224,15 +1251,19 @@ function ownerMailto(place) {
 }
 
 function buildInfoWindowContent(place) {
+  const prem = premiumById.get(String(place.id));
   const brandsHtml = (place.brands || []).map(brandTagHtml).join("");
 
   const naverQuery = [place.name, place.address].filter(Boolean).join(" ");
   const naverUrl = "https://map.naver.com/p/search/" + encodeURIComponent(naverQuery);
 
   return `
-    <div class="info-window">
+    <div class="info-window${prem ? " premium" : ""}">
       <button type="button" class="iw-close" aria-label="정보창 닫기">✕</button>
+      ${prem ? `<div class="iw-verified">✅ 논알콜맵 인증 가게</div>` : ""}
       <div class="iw-name">${escapeHtml(place.name)}</div>
+      ${prem && prem.event ? `<div class="iw-event">🎉 ${escapeHtml(prem.event)}</div>` : ""}
+      ${prem && prem.photos.length ? `<div class="iw-photos">${prem.photos.map((u) => `<img src="${escapeHtml(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join("")}</div>` : ""}
       <div class="iw-address">📍 ${keepNumbersTogether(escapeHtml(place.address))}</div>
       ${brandsHtml ? `<div class="iw-brands">${brandsHtml}</div>` : ""}
       ${cleanDescription(place.description) ? `<div class="iw-desc">${escapeHtml(cleanDescription(place.description))}</div>` : ""}
@@ -1263,8 +1294,8 @@ function formatDistance(m) {
 function placeCardHtml(p, distM) {
   const desc = cleanDescription(p.description);
   return `
-      <div class="place-card${p.id === activePlaceId ? " active" : ""}" role="button" tabindex="0" data-id="${escapeHtml(String(p.id))}" aria-label="${escapeHtml(p.name)} 지도에서 보기">
-        <div class="name">${escapeHtml(p.name)}${distM != null ? `<span class="dist">내 위치에서 ${formatDistance(distM)}</span>` : ""}</div>
+      <div class="place-card${p.id === activePlaceId ? " active" : ""}${isPremium(p) ? " premium" : ""}" role="button" tabindex="0" data-id="${escapeHtml(String(p.id))}" aria-label="${escapeHtml(p.name)} 지도에서 보기">
+        <div class="name">${isPremium(p) ? '<span class="card-verified" title="논알콜맵 인증 가게">✅ 인증</span>' : ""}${escapeHtml(p.name)}${distM != null ? `<span class="dist">내 위치에서 ${formatDistance(distM)}</span>` : ""}</div>
         <div class="address">📍 ${escapeHtml(p.address)}</div>
         <div class="brands">
           ${(p.brands || []).map(brandTagHtml).join("")}
@@ -1333,7 +1364,8 @@ function renderSidebarForView() {
     const bounds = map.getBounds();
     const inView = withDist.filter(({ p }) => bounds.contain(new kakao.maps.LatLng(Number(p.lat), Number(p.lng))));
     if (inView.length) {
-      items = inView;
+      // 프리미엄 가게는 지금 화면 안에서 맨 위
+      items = inView.slice().sort((a, b) => (isPremium(b.p) - isPremium(a.p)) || (a.d - b.d));
       const outside = withDist.length - inView.length;
       header = `지금 지도에 보이는 가게 <b>${inView.length}곳</b> · 가까운 순${outside ? `<span class="lh-sub">화면 밖 ${outside}곳은 지도를 옮기면 보여요</span>` : ""}`;
     } else {
@@ -2051,18 +2083,19 @@ function hideMapMessage() {
   document.getElementById("map-message").classList.add("hidden");
 }
 
-function createNonMarkerElement() {
+function createNonMarkerElement(premium) {
   const markerEl = document.createElement("div");
-  markerEl.className = "non-marker";
+  markerEl.className = "non-marker" + (premium ? " premium" : "");
   markerEl.setAttribute("role", "button");
   markerEl.tabIndex = 0;
   markerEl.setAttribute("aria-label", "논알콜 가게 마커");
   markerEl.innerHTML = `
     <svg class="non-pin-svg" width="${NON_PIN_WIDTH_PX}" height="${NON_PIN_HEIGHT_PX}" viewBox="0 0 44 52" aria-hidden="true" focusable="false">
-      <path d="M22 50.2c.5 0 8.4-9.4 13.4-16.4C39.8 27.6 42 23.2 42 19 42 9.4 33.9 2 22 2S2 9.4 2 19c0 4.2 2.2 8.6 6.6 14.8C13.6 40.8 21.5 50.2 22 50.2z" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+      <path d="M22 50.2c.5 0 8.4-9.4 13.4-16.4C39.8 27.6 42 23.2 42 19 42 9.4 33.9 2 22 2S2 9.4 2 19c0 4.2 2.2 8.6 6.6 14.8C13.6 40.8 21.5 50.2 22 50.2z" fill="${premium ? "#f59e0b" : "#2563eb"}" stroke="#ffffff" stroke-width="2"/>
       <text x="22" y="23" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Pretendard, -apple-system, BlinkMacSystemFont, sans-serif" letter-spacing="0.3">NON</text>
-    </svg>
+    </svg>${premium ? '<span class="non-pin-star" aria-hidden="true">★</span>' : ""}
   `;
+  if (premium) markerEl.setAttribute("aria-label", "논알콜맵 인증 가게 마커");
   return markerEl;
 }
 

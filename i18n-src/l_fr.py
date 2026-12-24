@@ -355,4 +355,6 @@ T = [
 "Près de moi",
 "Près de moi",
 "Vous êtes le gérant ? Faites connaître votre lieu",
+"Vérifié par Carte Sans Alcool",
+"Vérifié",
 ]

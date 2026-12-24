@@ -355,4 +355,6 @@ T = [
 "Cerca de mí",
 "Cerca de mí",
 "¿Es tu local? Promociónalo con nosotros",
+"Verificado por Mapa Sin Alcohol",
+"Verificado",
 ]

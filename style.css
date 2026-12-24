@@ -2320,3 +2320,15 @@ input:focus-visible,
 /* 사장님 문의 (가게 홍보) */
 .info-window .iw-owner { display: block; margin-top: 8px; font-size: 12px; color: #64748b; text-decoration: underline; text-underline-offset: 2px; }
 .info-window .iw-meta a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ─── 프리미엄 가게 (강조 핀·인증 배지·사진·이벤트) ─── */
+.non-marker.premium { position: relative; }
+.non-marker.premium .non-pin-svg { transform: scale(1.22); filter: drop-shadow(0 3px 6px rgba(245, 158, 11, 0.55)); }
+.non-marker.premium:hover .non-pin-svg { transform: scale(1.3); }
+.non-pin-star { position: absolute; top: -8px; right: -9px; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #f59e0b; font-size: 12px; line-height: 18px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.info-window .iw-verified { display: inline-block; font-size: 11.5px; font-weight: 800; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 3px 9px; margin-bottom: 6px; }
+.info-window .iw-event { margin: 6px 0; padding: 7px 10px; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: 13px; font-weight: 700; }
+.info-window .iw-photos { display: flex; gap: 6px; overflow-x: auto; margin: 6px 0; }
+.info-window .iw-photos img { width: 88px; height: 66px; object-fit: cover; border-radius: 8px; flex: none; background: #f1f5f9; }
+.place-card.premium { border-color: #fcd34d; box-shadow: inset 3px 0 0 #f59e0b; }
+.card-verified { display: inline-block; font-size: 11px; font-weight: 800; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 1px 7px; margin-right: 6px; vertical-align: 2px; }

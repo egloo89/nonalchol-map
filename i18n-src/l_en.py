@@ -355,4 +355,6 @@ T = [
 "Near me",
 "Near me",
 "Own this place? Promote it with us",
+"Verified by Non Alcohol Map",
+"Verified",
 ]
