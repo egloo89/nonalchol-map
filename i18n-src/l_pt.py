@@ -354,4 +354,5 @@ T = [
 "Ver primeiro lugares sem álcool perto de você?",
 "Perto de mim",
 "Perto de mim",
+"É o dono? Divulgue seu local conosco",
 ]

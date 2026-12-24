@@ -1166,8 +1166,13 @@ function renderMarkers(filtered) {
     infoEl.querySelector(".iw-share")?.addEventListener("click", (e) => {
       e.stopPropagation();
       kakao.maps.event.preventMap();
+      if (window.NAMStats && window.NAMStats.placeHit) window.NAMStats.placeHit("shares", place.id);
       openShare(place);
     });
+    infoEl.querySelectorAll(".iw-owner, .iw-meta a").forEach((a) => a.addEventListener("click", (e) => {
+      e.stopPropagation();
+      kakao.maps.event.preventMap();
+    }));
     infoEl.querySelector(".iw-report")?.addEventListener("click", (e) => {
       e.stopPropagation();
       kakao.maps.event.preventMap();
@@ -1213,6 +1218,13 @@ function renderMarkers(filtered) {
   }
 }
 
+// 사장님 문의: 가게 이름·ID를 미리 채운 메일 (가게 프리미엄 영업 창구)
+function ownerMailto(place) {
+  const subject = "[사장님 문의] " + (place.name || "");
+  const body = "가게 이름: " + (place.name || "") + "\n가게 ID: " + (place.id || "") + "\n연락처: \n문의 내용(홍보·정보 수정 등): \n";
+  return "mailto:nonalcholmap@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+}
+
 function buildInfoWindowContent(place) {
   const brandsHtml = (place.brands || []).map(brandTagHtml).join("");
 
@@ -1226,13 +1238,14 @@ function buildInfoWindowContent(place) {
       <div class="iw-address">📍 ${keepNumbersTogether(escapeHtml(place.address))}</div>
       ${brandsHtml ? `<div class="iw-brands">${brandsHtml}</div>` : ""}
       ${cleanDescription(place.description) ? `<div class="iw-desc">${escapeHtml(cleanDescription(place.description))}</div>` : ""}
-      ${place.phone ? `<div class="iw-meta">📞 ${escapeHtml(place.phone)}</div>` : ""}
+      ${place.phone ? `<div class="iw-meta">📞 <a href="tel:${escapeHtml(String(place.phone).replace(/[^0-9+]/g, ""))}">${escapeHtml(place.phone)}</a></div>` : ""}
       ${place.hours ? `<div class="iw-meta">🕐 ${escapeHtml(place.hours)}</div>` : ""}
       <a href="${naverUrl}" target="_blank" rel="noopener" class="btn-naver-map">네이버맵 바로가기</a>
       <div class="iw-actions">
         <button type="button" class="iw-share" data-id="${escapeHtml(place.id)}">📤 이 가게 공유</button>
         <button type="button" class="iw-report" data-id="${escapeHtml(place.id)}">⚠️ 정보가 달라요</button>
       </div>
+      <a class="iw-owner" href="${escapeHtml(ownerMailto(place))}">사장님이세요? 가게 홍보 문의 →</a>
     </div>
   `;
 }

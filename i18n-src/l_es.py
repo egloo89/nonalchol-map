@@ -354,4 +354,5 @@ T = [
 "¿Ver primero lugares sin alcohol cerca de ti?",
 "Cerca de mí",
 "Cerca de mí",
+"¿Es tu local? Promociónalo con nosotros",
 ]

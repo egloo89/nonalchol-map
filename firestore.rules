@@ -139,6 +139,48 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // 가게별 한 달 숫자 (개인정보 없음): place_stats/{가게ID}__{YYYY-MM}
+    //  - 사장님 리포트용. views(지도에서 봄)·dirs(길찾기)·calls(전화)·shares(공유)·web(공식 사이트) 중 한 칸만 1씩 올릴 수 있다.
+    //  - 이번 달(한국 시간 기준 앞뒤 하루 여유) 문서만 쓸 수 있다.
+    //  - 문서 하나씩 읽기(get)만 허용: 리포트 링크로 보는 용도. 목록 조회는 운영자만.
+    match /place_stats/{sid} {
+      function sIdOk() {
+        return sid.matches('^[A-Za-z0-9_-]{1,100}__[0-9]{4}-[0-9]{2}$') && sid.split('__').size() == 2;
+      }
+      function sMonthOk() {
+        let m = sid.split('__')[1];
+        let y = int(m.split('-')[0]);
+        let mo = int(m.split('-')[1]);
+        let a = request.time + duration.value(9, 'h') - duration.value(1, 'd');
+        let b = request.time + duration.value(9, 'h') + duration.value(1, 'd');
+        return (y == a.year() && mo == a.month()) || (y == b.year() && mo == b.month());
+      }
+      function sOld() { return resource == null ? {} : resource.data; }
+      function sInc(k) {
+        return request.resource.data[k] is int && request.resource.data[k] == sOld().get(k, 0) + 1;
+      }
+      function sStep() {
+        let ch = request.resource.data.diff(sOld()).affectedKeys();
+        return (ch.hasOnly(['views']) && sInc('views'))
+          || (ch.hasOnly(['dirs']) && sInc('dirs'))
+          || (ch.hasOnly(['calls']) && sInc('calls'))
+          || (ch.hasOnly(['shares']) && sInc('shares'))
+          || (ch.hasOnly(['web']) && sInc('web'));
+      }
+      allow get: if sIdOk();
+      allow list: if isOperator();
+      allow create, update: if sIdOk() && sMonthOk()
+        && request.resource.data.keys().hasOnly(['views', 'dirs', 'calls', 'shares', 'web'])
+        && sStep();
+      allow delete: if false;
+    }
+
+    // 사장님 리포트 링크: owner_links/{긴 무작위 토큰} — 링크를 아는 사람만 그 문서 하나를 읽는다. 만들기·고치기는 운영자만.
+    match /owner_links/{token} {
+      allow get: if token.size() >= 24;
+      allow list, write: if isOperator();
+    }
+
     // 유저 정보: 본인만 읽기/쓰기
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;

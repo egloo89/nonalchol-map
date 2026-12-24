@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>사장님 리포트 · 논알콜맵</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --text:#0f172a; --muted:#64748b; --line:#e5e7eb; --blue:#2563eb; --green:#10b981; --red:#ef4444; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+    header { background:#fff; border-bottom:1px solid var(--line); }
+    .wrap { max-width:960px; margin:0 auto; padding:18px 16px 40px; }
+    header .wrap { padding:14px 16px; display:flex; align-items:center; gap:10px; }
+    .logo { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,#2563eb,#10b981); color:#fff; font-weight:900; font-size:11px; display:flex; align-items:center; justify-content:center; }
+    header b { font-size:15px; } header small { display:block; color:var(--muted); font-size:12px; }
+    h1 { font-size:22px; margin:6px 0 4px; letter-spacing:-.02em; }
+    .sub { color:var(--muted); font-size:13.5px; margin:0 0 16px; }
+    .months { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 14px; }
+    .months button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 13px; font:inherit; font-size:13px; font-weight:700; color:var(--text); cursor:pointer; }
+    .months button.on { background:var(--text); border-color:var(--text); color:#fff; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+    .kpi .l { font-size:12.5px; color:var(--muted); font-weight:600; }
+    .kpi .v { font-size:28px; font-weight:800; letter-spacing:-.02em; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+    .kpi .d { font-size:12px; font-weight:700; }
+    .kpi.main { border-color:#bfdbfe; background:#eff6ff; }
+    .up { color:var(--green); } .down { color:var(--red); } .flat { color:var(--muted); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:12px; }
+    .card h2 { font-size:15px; margin:0 0 12px; }
+    .bars { display:flex; align-items:flex-end; gap:10px; height:150px; padding-top:8px; }
+    .bar { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:4px; min-width:0; }
+    .bar .stack { width:100%; max-width:46px; display:flex; flex-direction:column; justify-content:flex-end; height:100%; }
+    .bar i { display:block; width:100%; border-radius:6px 6px 0 0; background:#bfdbfe; }
+    .bar i.dirs { background:var(--blue); border-radius:0; }
+    .bar span { font-size:11.5px; color:var(--muted); white-space:nowrap; }
+    .bar b { font-size:11.5px; font-variant-numeric:tabular-nums; }
+    .legend { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:10px; }
+    .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    th, td { text-align:right; padding:9px 8px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+    th:first-child, td:first-child { text-align:left; }
+    th { color:var(--muted); font-size:12px; font-weight:700; }
+    .tablewrap { overflow-x:auto; }
+    .tip { font-size:13px; color:#334155; line-height:1.65; }
+    .tip b { color:var(--text); }
+    .msg { text-align:center; padding:60px 16px; color:var(--muted); }
+    footer { color:var(--muted); font-size:12px; text-align:center; margin-top:22px; line-height:1.7; }
+    footer a { color:inherit; }
+    @media (max-width:420px) { .kpi .v { font-size:24px; } h1 { font-size:19px; } }
+  </style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo">NON</div><div><b id="t-brand">논알콜맵 사장님 리포트</b><small id="t-tag">우리 가게를 찾은 손님 숫자</small></div></div></header>
+<main class="wrap" id="app"><div class="msg" id="msg">불러오는 중...</div></main>
+<script>
+(function () {
+  "use strict";
+  var KO = /^ko\b/i.test(navigator.language || "");
+  var L = KO ? {
+    brand: "논알콜맵 사장님 리포트", tag: "우리 가게를 찾은 손님 숫자", loading: "불러오는 중...",
+    bad: "리포트 링크가 올바르지 않아요. 받은 링크를 그대로 열어 주세요.", fail: "리포트를 불러오지 못했어요. 잠시 후 다시 열어 주세요.",
+    stores: "{0}개 매장", views: "지도에서 본 사람", dirs: "길찾기", calls: "전화", shares: "공유", web: "공식 사이트 방문",
+    vs: "지난달보다", same: "지난달과 같아요", nolast: "지난달 기록 없음", trend: "최근 6개월", byStore: "매장별 숫자 (많이 본 순)",
+    store: "매장", how: "숫자 읽는 법",
+    howText: "<b>지도에서 본 사람</b>은 논알콜맵에서 가게 정보를 연 사람 수예요(같은 사람은 하루 한 번만 셉니다). <b>길찾기</b>는 네이버지도·구글맵으로 가는 길을 누른 수로, <b>가게로 오려는 손님</b>에 가장 가까운 숫자예요. 전화·공유도 방문 의향이 높은 행동이에요.",
+    month: function (y, m) { return y + "년 " + m + "월"; }, thisMonth: "이번 달",
+    foot: "문의: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · 숫자는 실시간으로 쌓여요. 이 링크는 사장님만 볼 수 있게 보관해 주세요."
+  } : {
+    brand: "Non Alcohol Map · Owner report", tag: "Guests who found your place", loading: "Loading...",
+    bad: "This report link isn't valid. Please open the exact link you received.", fail: "Couldn't load the report. Please try again shortly.",
+    stores: "{0} locations", views: "Map views", dirs: "Directions", calls: "Calls", shares: "Shares", web: "Website visits",
+    vs: "vs last month", same: "Same as last month", nolast: "No data last month", trend: "Last 6 months", byStore: "By location (most viewed first)",
+    store: "Location", how: "How to read this",
+    howText: "<b>Map views</b> counts people who opened your place on Non Alcohol Map (each person once a day). <b>Directions</b> counts taps on Google Maps directions — the closest number to <b>guests heading to you</b>. Calls and shares also show strong intent to visit.",
+    month: function (y, m) { return new Date(y, m - 1, 1).toLocaleString("en", { month: "short", year: "numeric" }); }, thisMonth: "This month",
+    foot: "Questions: <a href=\"mailto:nonalcholmap@gmail.com\">nonalcholmap@gmail.com</a> · Numbers update in real time. Please keep this link private."
+  };
+  document.documentElement.lang = KO ? "ko" : "en";
+  document.getElementById("t-brand").textContent = L.brand;
+  document.getElementById("t-tag").textContent = L.tag;
+  document.getElementById("msg").textContent = L.loading;
+
+  var PROJECT = "non-alchol-map", KEY = "AIzaSyDG15N1TK5mSKTgYsJz5huZjQWlQDbWDjM";
+  var BASE = "projects/" + PROJECT + "/databases/(default)/documents";
+  var API = "https://firestore.googleapis.com/v1/";
+  var KINDS = ["views", "dirs", "calls", "shares", "web"];
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(n) { return Number(n || 0).toLocaleString(KO ? "ko-KR" : "en"); }
+  function fail(t) { $("app").innerHTML = '<div class="msg">' + esc(t) + "</div>"; }
+  function val(f) { if (!f) return null; if ("stringValue" in f) return f.stringValue; if ("integerValue" in f) return Number(f.integerValue); if ("arrayValue" in f) return (f.arrayValue.values || []).map(val); if ("mapValue" in f) { var o = {}, m = f.mapValue.fields || {}; for (var k in m) o[k] = val(m[k]); return o; } return null; }
+
+  var token = "";
+  try { token = new URLSearchParams(location.search).get("t") || (location.hash || "").replace(/^#t=/, ""); } catch (e) {}
+  if (!/^[A-Za-z0-9_-]{24,100}$/.test(token)) { fail(L.bad); return; }
+  // 주소창에서 토큰을 지워 화면 공유·스크린샷으로 새지 않게 한다 (새로고침용으로 해시에는 남긴다)
+  try { history.replaceState(null, "", location.pathname + "#t=" + token); } catch (e) {}
+
+  // 최근 6개월 (한국 시간 기준)
+  var now = new Date(Date.now() + 9 * 3600e3), months = [];
+  for (var i = 5; i >= 0; i--) { var d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)); months.push(d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0")); }
+
+  fetch(API + BASE + "/owner_links/" + token + "?key=" + KEY).then(function (r) {
+    if (r.status === 404 || r.status === 403) throw "bad";
+    if (!r.ok) throw "fail";
+    return r.json();
+  }).then(function (d) {
+    var f = d.fields || {};
+    var link = { name: val(f.name) || "", places: (val(f.places) || []).filter(function (x) { return /^[A-Za-z0-9_-]{1,100}$/.test(x); }).slice(0, 2000), labels: val(f.labels) || {} };
+    if (!link.places.length) throw "bad";
+    // 매장이 많으면 이번 달·지난달만, 적으면 6개월 추이까지 읽는다
+    var useMonths = link.places.length > 60 ? months.slice(-2) : months;
+    var names = [];
+    link.places.forEach(function (p) { useMonths.forEach(function (m) { names.push(BASE + "/place_stats/" + p + "__" + m); }); });
+    var chunks = []; for (var i = 0; i < names.length; i += 300) chunks.push(names.slice(i, i + 300));
+    return Promise.all(chunks.map(function (c) {
+      return fetch(API + BASE + ":batchGet?key=" + KEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documents: c }) })
+        .then(function (r) { if (!r.ok) throw "fail"; return r.json(); });
+    })).then(function (res) {
+      var stats = {}; // stats[month][place] = {views..}
+      res.forEach(function (arr) {
+        arr.forEach(function (x) {
+          if (!x.found) return;
+          var id = x.found.name.split("/").pop(), parts = id.split("__");
+          var o = {}, ff = x.found.fields || {};
+          KINDS.forEach(function (k) { o[k] = ff[k] ? Number(ff[k].integerValue || 0) : 0; });
+          (stats[parts[1]] = stats[parts[1]] || {})[parts[0]] = o;
+        });
+      });
+      render(link, stats, useMonths);
+    });
+  }).catch(function (e) { fail(e === "bad" ? L.bad : L.fail); });
+
+  function sum(stats, m, places) {
+    var t = { views: 0, dirs: 0, calls: 0, shares: 0, web: 0 }, s = stats[m] || {};
+    (places || Object.keys(s)).forEach(function (p) { var o = s[p]; if (o) KINDS.forEach(function (k) { t[k] += o[k]; }); });
+    return t;
+  }
+  function delta(cur, prev) {
+    if (!prev) return cur ? '<span class="d flat">' + esc(L.nolast) + "</span>" : "";
+    var pct = Math.round((cur - prev) / prev * 100);
+    if (pct === 0) return '<span class="d flat">' + esc(L.same) + "</span>";
+    return '<span class="d ' + (pct > 0 ? "up" : "down") + '">' + esc(L.vs) + " " + (pct > 0 ? "▲ " : "▼ ") + Math.abs(pct) + "%</span>";
+  }
+  function mLabel(m) { var p = m.split("-"); return L.month(+p[0], +p[1]); }
+
+  var selIdx;
+  function render(link, stats, useMonths) {
+    if (selIdx == null) selIdx = useMonths.length - 1;
+    var m = useMonths[selIdx], prevM = useMonths[selIdx - 1];
+    var cur = sum(stats, m, link.places), prev = prevM ? sum(stats, prevM, link.places) : null;
+    var multi = link.places.length > 1;
+    var h = "";
+    h += "<h1>" + esc(link.name) + "</h1>";
+    h += '<p class="sub">' + (multi ? esc(L.stores.replace("{0}", fmt(link.places.length))) + " · " : "") + esc(selIdx === useMonths.length - 1 ? L.thisMonth + " (" + mLabel(m) + ")" : mLabel(m)) + "</p>";
+    h += '<div class="months">' + useMonths.map(function (x, i) { return '<button type="button" data-i="' + i + '"' + (i === selIdx ? ' class="on"' : "") + ">" + esc(mLabel(x)) + "</button>"; }).join("") + "</div>";
+    h += '<div class="kpis">' + KINDS.map(function (k) {
+      return '<div class="kpi' + (k === "views" || k === "dirs" ? " main" : "") + '"><div class="l">' + esc(L[k]) + '</div><div class="v">' + fmt(cur[k]) + "</div>" + (prev ? delta(cur[k], prev[k]) : "") + "</div>";
+    }).join("") + "</div>";
+    if (useMonths.length > 2) {
+      var tots = useMonths.map(function (x) { return sum(stats, x, link.places); });
+      var max = Math.max(1, Math.max.apply(null, tots.map(function (t) { return t.views + t.dirs; })));
+      h += '<div class="card"><h2>' + esc(L.trend) + '</h2><div class="bars">' + tots.map(function (t, i) {
+        var hv = Math.round(t.views / max * 100), hd = Math.round(t.dirs / max * 100);
+        return '<div class="bar"><b>' + fmt(t.views) + '</b><div class="stack"><i style="height:' + hv + '%"></i><i class="dirs" style="height:' + hd + '%"></i></div><span>' + esc(mLabel(useMonths[i]).replace(/^\d{4}년 /, "")) + "</span></div>";
+      }).join("") + '</div><div class="legend"><span><i style="background:#bfdbfe"></i>' + esc(L.views) + '</span><span><i style="background:var(--blue)"></i>' + esc(L.dirs) + "</span></div></div>";
+    }
+    if (multi) {
+      var s = stats[m] || {};
+      var rows = link.places.map(function (p) { return { p: p, o: s[p] || { views: 0, dirs: 0, calls: 0, shares: 0, web: 0 } }; })
+        .sort(function (a, b) { return (b.o.views - a.o.views) || (b.o.dirs - a.o.dirs); });
+      h += '<div class="card"><h2>' + esc(L.byStore) + '</h2><div class="tablewrap"><table><thead><tr><th>' + esc(L.store) + "</th>" + KINDS.map(function (k) { return "<th>" + esc(L[k]) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        rows.slice(0, 300).map(function (r) { return "<tr><td>" + esc(link.labels[r.p] || r.p) + "</td>" + KINDS.map(function (k) { return "<td>" + fmt(r.o[k]) + "</td>"; }).join("") + "</tr>"; }).join("") +
+        "</tbody></table></div></div>";
+    }
+    h += '<div class="card"><h2>' + esc(L.how) + '</h2><p class="tip">' + L.howText + "</p></div>";
+    h += "<footer>" + L.foot + "</footer>";
+    $("app").innerHTML = h;
+    $("app").querySelectorAll(".months button").forEach(function (b) {
+      b.addEventListener("click", function () { selIdx = +b.getAttribute("data-i"); render(link, stats, useMonths); });
+    });
+  }
+})();
+</script>
+</body>
+</html>

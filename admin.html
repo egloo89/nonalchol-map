@@ -252,6 +252,7 @@
       <button class="tab" id="tab-places">등록된 가게</button>
       <button class="tab" id="tab-reports">제보 대기 <span class="badge" id="report-badge" style="display:none">0</span></button>
       <button class="tab" id="tab-bulk">＋ 대량 추가</button>
+      <button class="tab" id="tab-owners">💼 사장님 리포트</button>
     </div>
 
     <div id="loading" style="display:none">데이터를 불러오는 중...</div>
@@ -338,6 +339,25 @@
           <span id="bulk-status" style="font-size:13px;color:var(--muted)"></span>
         </div>
         <div id="bulk-log" style="margin-top:16px;font-size:12px;line-height:1.7;max-height:340px;overflow-y:auto"></div>
+      </div>
+    </section>
+
+    <section id="section-owners" style="display:none">
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:12px">
+        <h2 style="font-size:16px;font-weight:700;margin:0 0 6px">사장님 리포트 링크 만들기</h2>
+        <p style="font-size:12.5px;color:#64748b;margin:0 0 12px">프리미엄(월 ₩49,000) 가게·프랜차이즈 본사에 줄 링크예요. 링크를 받은 사람은 그 매장들의 '지도에서 본 사람·길찾기·전화·공유' 숫자를 매달 볼 수 있어요.</p>
+        <label style="font-size:13px;font-weight:600">리포트 이름 (가게·브랜드명)</label>
+        <input id="own-name" placeholder="예: 브루독 / BrewDog" style="width:100%;padding:9px;margin:4px 0 10px;border:1px solid #e5e7eb;border-radius:8px" />
+        <label style="font-size:13px;font-weight:600">매장 찾기 (가게명·체인명·주소)</label>
+        <div style="display:flex;gap:6px;margin:4px 0 6px"><input id="own-q" placeholder="예: Wetherspoon, 브루독, 강남" style="flex:1;padding:9px;border:1px solid #e5e7eb;border-radius:8px" /><button type="button" id="own-all" style="padding:0 12px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;font-weight:600">검색결과 전부 선택</button></div>
+        <div id="own-results" style="max-height:220px;overflow:auto;border:1px solid #f1f5f9;border-radius:8px;font-size:13px"></div>
+        <p style="font-size:13px;margin:10px 0 6px">선택한 매장: <b id="own-count">0</b>곳 <button type="button" id="own-clear" style="margin-left:8px;font-size:12px">비우기</button></p>
+        <button type="button" id="own-create" style="padding:10px 16px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:700">링크 만들기</button>
+        <div id="own-out" style="margin-top:10px;font-size:13px;word-break:break-all"></div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px">
+        <h3 style="font-size:15px;margin:0 0 8px">만든 링크</h3>
+        <div id="own-list" style="font-size:13px;color:#64748b">불러오는 중...</div>
       </div>
     </section>
 
@@ -474,12 +494,13 @@
     document.getElementById("tab-places").addEventListener("click", () => switchTab("places"));
     document.getElementById("tab-reports").addEventListener("click", () => switchTab("reports"));
     document.getElementById("tab-bulk").addEventListener("click", () => switchTab("bulk"));
+    document.getElementById("tab-owners").addEventListener("click", () => { switchTab("owners"); initOwners(); });
     initBulk();
   }
 
   let placesLoaded = false;
   function switchTab(name) {
-    ["stats", "places", "reports", "bulk"].forEach((t) => {
+    ["stats", "places", "reports", "bulk", "owners"].forEach((t) => {
       document.getElementById("tab-" + t).classList.toggle("active", name === t);
       document.getElementById("section-" + t).style.display = name === t ? "block" : "none";
     });
@@ -781,6 +802,77 @@
     bulkLog(`<br><b>━━ 완료 ━━</b> 성공 ${ok}개 · 중복 ${dup}개 · 실패 ${fail}개`, "#1e293b");
     btn.disabled = false;
     btn.style.opacity = "1";
+  }
+
+  // ── 사장님 리포트 링크 (owner_links) ──
+  const ownSel = new Map();
+  let ownReady = false;
+  function ownAllPlaces() {
+    const a = [];
+    (window.ADMIN_PLACES || []).forEach((p) => a.push({ id: String(p.id), name: p.name || "", sub: p.address || "" }));
+    (typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES : []).forEach((p) => a.push({ id: String(p.id), name: p.name || "", sub: p.address || "" }));
+    (window.WORLD_PLACES || []).forEach((p) => a.push({ id: String(p.id), name: p.name || "", sub: (p.chain ? p.chain + " · " : "") + (p.address || "") }));
+    return a.filter((p) => /^[A-Za-z0-9_-]{1,100}$/.test(p.id) && p.id.indexOf("__") === -1);
+  }
+  function ownEsc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  let ownHits = [];
+  function ownSearch() {
+    const q = document.getElementById("own-q").value.trim().toLowerCase();
+    const box = document.getElementById("own-results");
+    if (q.length < 2) { ownHits = []; box.innerHTML = '<div style="padding:10px;color:#94a3b8">두 글자 이상 입력하세요</div>'; return; }
+    ownHits = ownAllPlaces().filter((p) => (p.name + " " + p.sub).toLowerCase().includes(q)).slice(0, 1500);
+    box.innerHTML = ownHits.slice(0, 200).map((p) => `<label style="display:flex;gap:8px;padding:7px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer"><input type="checkbox" data-id="${ownEsc(p.id)}" ${ownSel.has(p.id) ? "checked" : ""}/><span><b>${ownEsc(p.name)}</b> <span style="color:#94a3b8">${ownEsc(p.sub)}</span></span></label>`).join("")
+      + (ownHits.length > 200 ? `<div style="padding:8px 10px;color:#64748b">… 외 ${ownHits.length - 200}곳 ('검색결과 전부 선택'으로 모두 넣을 수 있어요)</div>` : "")
+      + (!ownHits.length ? '<div style="padding:10px;color:#94a3b8">찾는 매장이 없어요</div>' : "");
+  }
+  function ownCount() { document.getElementById("own-count").textContent = ownSel.size; }
+  function ownToken() {
+    const b = new Uint8Array(24); crypto.getRandomValues(b);
+    return btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  async function ownLoadList() {
+    const el = document.getElementById("own-list");
+    try {
+      const snap = await db.collection("owner_links").get();
+      if (snap.empty) { el.textContent = "아직 없어요"; return; }
+      el.innerHTML = snap.docs.map((d) => {
+        const x = d.data(), url = "https://nonalcoholmap.com/owner#t=" + d.id;
+        return `<div style="padding:8px 0;border-bottom:1px solid #f1f5f9"><b style="color:#0f172a">${ownEsc(x.name)}</b> · ${(x.places || []).length}곳 <button type="button" data-copy="${ownEsc(url)}" style="font-size:12px;margin-left:6px">링크 복사</button> <button type="button" data-del="${ownEsc(d.id)}" style="font-size:12px;color:#ef4444">삭제</button></div>`;
+      }).join("");
+    } catch (e) { el.textContent = "불러오기 실패: " + e.message; }
+  }
+  function initOwners() {
+    if (ownReady) return; ownReady = true;
+    document.getElementById("own-q").addEventListener("input", ownSearch);
+    document.getElementById("own-results").addEventListener("change", (e) => {
+      const id = e.target.getAttribute("data-id"); if (!id) return;
+      const p = ownHits.find((x) => x.id === id);
+      if (e.target.checked && p) ownSel.set(id, p.name); else ownSel.delete(id);
+      ownCount();
+    });
+    document.getElementById("own-all").addEventListener("click", () => { ownHits.forEach((p) => ownSel.set(p.id, p.name)); ownCount(); ownSearch(); });
+    document.getElementById("own-clear").addEventListener("click", () => { ownSel.clear(); ownCount(); ownSearch(); });
+    document.getElementById("own-create").addEventListener("click", async () => {
+      const name = document.getElementById("own-name").value.trim();
+      const out = document.getElementById("own-out");
+      if (!name) { out.textContent = "리포트 이름을 적어 주세요."; return; }
+      if (!ownSel.size) { out.textContent = "매장을 한 곳 이상 고르세요."; return; }
+      if (ownSel.size > 2000) { out.textContent = "한 링크에는 2,000곳까지 넣을 수 있어요."; return; }
+      const token = ownToken(), labels = {};
+      ownSel.forEach((n, id) => { labels[id] = String(n).slice(0, 80); });
+      try {
+        await db.collection("owner_links").doc(token).set({ name: name.slice(0, 80), places: [...ownSel.keys()], labels, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        const url = "https://nonalcoholmap.com/owner#t=" + token;
+        out.innerHTML = `✅ 만들었어요. 이 링크를 사장님께 보내 주세요:<br><a href="${ownEsc(url)}" target="_blank" rel="noopener">${ownEsc(url)}</a>`;
+        ownLoadList();
+      } catch (e) { out.textContent = "실패: " + e.message; }
+    });
+    document.getElementById("own-list").addEventListener("click", async (e) => {
+      const c = e.target.getAttribute("data-copy"), d = e.target.getAttribute("data-del");
+      if (c) { try { await navigator.clipboard.writeText(c); e.target.textContent = "복사됨"; } catch (x) { prompt("링크", c); } }
+      if (d && confirm("이 링크를 지울까요? 사장님이 더 이상 리포트를 볼 수 없어요.")) { await db.collection("owner_links").doc(d).delete(); ownLoadList(); }
+    });
+    ownSearch(); ownLoadList();
   }
 
   function loadPlaces() {

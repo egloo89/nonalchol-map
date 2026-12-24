@@ -221,6 +221,12 @@
   }
   function cityName(id) { var c = CITIES.find(function (x) { return x.id === id; }); return c ? cityLabel(c) : ""; }
 
+  // 사장님 문의: 가게 이름·ID를 미리 채운 메일 (가게 프리미엄 영업 창구)
+  function ownerMailto(p) {
+    var subject = "[Owner inquiry] " + p.name;
+    var body = "Store: " + p.name + "\nStore ID: " + p.id + "\nAddress: " + (p.address || "") + "\nContact: \nMessage: \n";
+    return "mailto:nonalcholmap@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  }
   function infoHtml(p) {
     var gq = encodeURIComponent(p.name + " " + (p.address || ""));
     var gUrl = "https://www.google.com/maps/search/?api=1&query=" + gq + (p.placeId ? "&query_place_id=" + encodeURIComponent(p.placeId) : "");
@@ -235,11 +241,13 @@
       (p.brands && p.brands.length ? '<div class="note">' + p.brands.map(function (b) { return '<span class="w-tag">' + esc(T(b)) + '</span>'; }).join("") + '</div>' : "") +
       '<div class="row">' +
         '<a class="g" href="' + esc(gUrl) + '" target="_blank" rel="noopener">' + esc(T("구글 지도에서 보기")) + '</a>' +
-        (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener">' + esc(T("공식 사이트")) + '</a>' : "") +
+        (site ? '<a href="' + esc(site) + '" target="_blank" rel="noopener" data-site>' + esc(T("공식 사이트")) + '</a>' : "") +
         '<button type="button" data-share="' + esc(p.id) + '">' + esc(T("공유")) + '</button>' +
         '<button type="button" data-story="' + esc(p.id) + '">' + esc(T("스토리 이미지로 공유")) + '</button>' +
         '<button type="button" data-fix="' + esc(p.id) + '">' + esc(T("정보가 달라요")) + '</button>' +
-      '</div></div>';
+      '</div>' +
+      '<a class="w-owner" href="' + esc(ownerMailto(p)) + '">' + esc(T("사장님이세요? 가게 홍보 문의")) + ' →</a>' +
+      '</div>';
   }
 
   function openPlace(p, pan) {
@@ -668,7 +676,7 @@
     var it = e.target.closest(".w-item");
     if (it) { var p = places.find(function (x) { return x.id === it.dataset.id; }); if (p) { openPlace(p, true); if (innerWidth < 769) $("w-sheet").classList.add("collapsed"); } return; }
     var sh = e.target.closest("[data-share]");
-    if (sh) { sharePlace(sh.getAttribute("data-share")); return; }
+    if (sh) { if (window.NAMStats && window.NAMStats.placeHit) window.NAMStats.placeHit("shares", sh.getAttribute("data-share")); sharePlace(sh.getAttribute("data-share")); return; }
     var st = e.target.closest("[data-story]");
     if (st) { storyPlace(st.getAttribute("data-story")); return; }
     var fx = e.target.closest("[data-fix]");

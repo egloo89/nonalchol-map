@@ -2316,3 +2316,7 @@ input:focus-visible,
 #near-prompt .np-go { flex: none; border: 0; border-radius: 999px; background: #2563eb; color: #fff; font: inherit; font-weight: 700; padding: 8px 14px; cursor: pointer; }
 #near-prompt .np-x { flex: none; border: 0; background: none; color: #94a3b8; font-size: 20px; width: 30px; height: 30px; cursor: pointer; }
 @keyframes npIn { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* 사장님 문의 (가게 홍보) */
+.info-window .iw-owner { display: block; margin-top: 8px; font-size: 12px; color: #64748b; text-decoration: underline; text-underline-offset: 2px; }
+.info-window .iw-meta a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

@@ -106,6 +106,7 @@ window.NAMStats = (function () {
   }
   function hit(ev, placeId) {
     if (!EVENTS[ev] || off()) return;
+    if (ev === "directions") placeHit("dirs", placeId);
     var day;
     try { day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
     catch (e) { return; }
@@ -130,10 +131,47 @@ window.NAMStats = (function () {
       }).catch(function () {});
     } catch (e) {}
   }
+  // ─── 사장님 리포트용 가게별 한 달 숫자: place_stats/{가게ID}__{YYYY-MM} ───
+  // views(지도에서 봄)·dirs(길찾기)·calls(전화)·shares(공유)·web(공식 사이트). 개인정보는 없다.
+  var PLACE_KINDS = { views: 1, dirs: 1, calls: 1, shares: 1, web: 1 };
+  function placeHit(kind, placeId) {
+    var id = String(placeId || current || "");
+    if (!PLACE_KINDS[kind] || off() || !/^[A-Za-z0-9_-]{1,100}$/.test(id) || id.indexOf("__") !== -1) return;
+    // 같은 사람이 같은 가게를 여러 번 열어도 하루 한 번만 '봄'으로 센다
+    var month, day;
+    try {
+      day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      month = day.slice(0, 7);
+    } catch (e) { return; }
+    if (kind === "views") {
+      try {
+        var k = "nam_seen_" + day, seen = JSON.parse(sessionStorage.getItem(k) || "{}");
+        if (seen[id]) return;
+        seen[id] = 1; sessionStorage.setItem(k, JSON.stringify(seen));
+      } catch (e) {}
+    }
+    var base = "projects/" + PROJECT + "/databases/(default)/documents";
+    var doc = base + "/place_stats/" + id + "__" + month;
+    try {
+      fetch("https://firestore.googleapis.com/v1/" + base + ":commit?key=" + API_KEY, {
+        method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+        body: JSON.stringify({ writes: [{ transform: { document: doc, fieldTransforms: [{ fieldPath: kind, increment: { integerValue: "1" } }] } }] }),
+      }).catch(function () {});
+    } catch (e) {}
+  }
   // 지금 열려 있는 가게 (길찾기 숫자를 가게별로 세는 데 쓴다)
   function setPlace(id) {
     current = String(id || "");
     hit("place_open");
+    placeHit("views", current);
   }
-  return { hit: hit, setPlace: setPlace };
+  // 전화·공식 사이트 링크를 누르면 지금 열린 가게 숫자로 센다 (길찾기는 tip.js 가 hit("directions") 로 알려 준다)
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a || !current) return;
+    var h = a.getAttribute("href") || "";
+    if (/^tel:/i.test(h)) placeHit("calls");
+    else if (a.hasAttribute("data-site")) placeHit("web");
+  }, true);
+  return { hit: hit, setPlace: setPlace, placeHit: placeHit };
 })();

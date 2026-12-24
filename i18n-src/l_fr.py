@@ -354,4 +354,5 @@ T = [
 "Voir d’abord les adresses sans alcool près de vous ?",
 "Près de moi",
 "Près de moi",
+"Vous êtes le gérant ? Faites connaître votre lieu",
 ]
