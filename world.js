@@ -225,7 +225,7 @@
       var p = placeById.get(id);
       if (p && matches(p)) vis.push(m);
     });
-    var key = query + "|" + vis.length;
+    var key = filterQ() + "|" + vis.length;
     if (key === lastVisibleKey) return;
     lastVisibleKey = key;
     clusterer.clearMarkers();
@@ -246,9 +246,13 @@
     }
     return h;
   }
+  // 검색어가 도시 이름이면 가게를 거르지 않는다 (그 도시로 확대만 하고 다른 나라 핀은 그대로 둔다)
+  var cityQ = null;
+  function filterQ() { return query && !cityQ ? query : ""; }
   function matches(p) {
-    if (!query) return true;
-    return hayOf(p).indexOf(query) !== -1;
+    var q = filterQ();
+    if (!q) return true;
+    return hayOf(p).indexOf(q) !== -1;
   }
   // 검색어가 도시 이름이면 그 도시로, 아니면 찾은 가게들이 다 보이게 지도를 옮긴다
   function findCity(q) {
@@ -266,8 +270,9 @@
   }
   function searchMove() {
     if (!map || !query) return;
-    var c = findCity(query);
+    var c = cityQ || findCity(query);
     if (c) { goCity(c.id, true); return; }
+    if (query.length < 2) return;
     var list = places.filter(matches);
     if (!list.length) return;
     var b = map.getBounds();
@@ -355,7 +360,7 @@
   function goCity(id, fromSearch) {
     activeCity = id; nearMode = false;
     // 도시 버튼을 누르면 검색어를 지운다 (검색어가 남아 있으면 다른 가게 핀이 숨겨진 채로 보인다)
-    if (!fromSearch && query) { query = ""; var si = $("w-search"); if (si) si.value = ""; renderList(); }
+    if (!fromSearch && query) { query = ""; cityQ = null; var si = $("w-search"); if (si) si.value = ""; renderList(); }
     document.querySelectorAll(".w-city").forEach(function (b) { b.classList.toggle("active", b.dataset.city === id); });
     if (!map) return;
     var c = CITIES.find(function (x) { return x.id === id; });
@@ -416,12 +421,18 @@
     this.textContent = s.classList.contains("collapsed") ? T("목록 보기") : T("지도 보기");
   });
   var searchT = null;
+  function setQuery(v) { query = v.trim().toLowerCase(); cityQ = findCity(query); renderList(); }
   $("w-search").addEventListener("input", function () {
-    query = this.value.trim().toLowerCase(); renderList();
+    setQuery(this.value);
     clearTimeout(searchT); searchT = setTimeout(searchMove, 700);
   });
+  // 한글 입력기는 글자 조합이 끝날 때 값을 확정하므로 그때도 다시 읽는다
+  $("w-search").addEventListener("compositionend", function () {
+    setQuery(this.value);
+    clearTimeout(searchT); searchT = setTimeout(searchMove, 400);
+  });
   $("w-search").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { e.preventDefault(); clearTimeout(searchT); query = this.value.trim().toLowerCase(); renderList(); searchMove(); this.blur(); }
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); clearTimeout(searchT); setQuery(this.value); searchMove(); this.blur(); }
   });
   $("w-locate").addEventListener("click", locateMe);
   $("w-korea").addEventListener("click", function () { try { localStorage.setItem("nam_region", "kr:" + Date.now()); } catch (e) {} });
