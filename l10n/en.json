@@ -273,7 +273,7 @@
 "{#0}개": "{0} items",
 "구매하기": "Buy",
 "이 페이지는 쿠팡 파트너스 활동의 일환으로,<br> 이에 따른 일정액의 수수료를 제공받습니다.": "As a Coupang Partners affiliate,<br> this page earns a commission from purchases.",
-"논알콜맵 월드<small>해외 논알콜 바·바틀숍</small>": "NonAlcohol Map World<small>Alcohol-free bars & bottle shops abroad</small>",
+"논알콜맵<small>해외 논알콜 바·바틀숍</small>": "NonAlcohol Map<small>Alcohol-free bars & bottle shops abroad</small>",
 "논알콜맵 월드 - 해외 논알콜 바·바틀숍 지도": "NonAlcohol Map World - alcohol-free bars & bottle shops",
 "뉴욕, LA, 런던, 시드니, 토론토, 도쿄의 논알콜 바와 논알콜 전문 바틀숍을 지도에서 찾아보세요.": "Find alcohol-free bars and non-alcoholic bottle shops in New York, LA, London, Sydney, Toronto and Tokyo.",
 "가게, 도시 검색": "Search places or cities",
@@ -356,5 +356,6 @@
 "틀린 정보나 지도에서 빼고 싶은 가게는 가게를 눌러 '정보가 달라요'로 알려 주세요. 가게·본사의 삭제 요청은 확인 후 바로 반영해요.": "Spotted wrong info, or want a venue taken off the map? Tap the venue and choose 'Info is wrong'. Removal requests from venues or brands are applied right after we confirm them.",
 "위치 정보 일부 © OpenStreetMap 기여자": "Some location data © OpenStreetMap contributors",
 "내 위치에서 가까운 순 {0}곳": "{0} places nearest to you",
-"후원 기능을 준비하고 있어요. 조금만 기다려 주세요!": "Tipping is coming soon. Thanks for waiting!"
+"후원 기능을 준비하고 있어요. 조금만 기다려 주세요!": "Tipping is coming soon. Thanks for waiting!",
+"나라·도시 선택": "Choose country & city"
 }

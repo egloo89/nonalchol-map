@@ -273,7 +273,7 @@
 "{#0}개": "{0} itens",
 "구매하기": "Comprar",
 "이 페이지는 쿠팡 파트너스 활동의 일환으로,<br> 이에 따른 일정액의 수수료를 제공받습니다.": "Como afiliado do Coupang Partners,<br> esta página recebe comissão pelas compras.",
-"논알콜맵 월드<small>해외 논알콜 바·바틀숍</small>": "Mapa Sem Álcool World<small>Bares e lojas sem álcool pelo mundo</small>",
+"논알콜맵<small>해외 논알콜 바·바틀숍</small>": "Mapa Sem Álcool<small>Bares e lojas sem álcool pelo mundo</small>",
 "논알콜맵 월드 - 해외 논알콜 바·바틀숍 지도": "Mapa Sem Álcool World - bares e lojas sem álcool",
 "뉴욕, LA, 런던, 시드니, 토론토, 도쿄의 논알콜 바와 논알콜 전문 바틀숍을 지도에서 찾아보세요.": "Encontre bares sem álcool e lojas de bebidas sem álcool em Nova York, LA, Londres, Sydney, Toronto e Tóquio.",
 "가게, 도시 검색": "Buscar lugares ou cidades",
@@ -356,5 +356,6 @@
 "틀린 정보나 지도에서 빼고 싶은 가게는 가게를 눌러 '정보가 달라요'로 알려 주세요. 가게·본사의 삭제 요청은 확인 후 바로 반영해요.": "Viu uma informação errada ou quer tirar um lugar do mapa? Toque no lugar e escolha «Informação errada». Pedidos de remoção de estabelecimentos ou marcas são aplicados assim que confirmados.",
 "위치 정보 일부 © OpenStreetMap 기여자": "Parte dos dados de localização © colaboradores do OpenStreetMap",
 "내 위치에서 가까운 순 {0}곳": "{0} lugares mais perto de você",
-"후원 기능을 준비하고 있어요. 조금만 기다려 주세요!": "As gorjetas chegam em breve. Obrigado pela paciência!"
+"후원 기능을 준비하고 있어요. 조금만 기다려 주세요!": "As gorjetas chegam em breve. Obrigado pela paciência!",
+"나라·도시 선택": "Escolher país e cidade"
 }

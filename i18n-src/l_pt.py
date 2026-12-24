@@ -254,7 +254,7 @@ T = [
 "Comprar",
 "Como afiliado do Coupang Partners,<br> esta página recebe comissão pelas compras.",
 # 해외 지도
-'Mapa Sem Álcool World<small>Bares e lojas sem álcool pelo mundo</small>',
+'Mapa Sem Álcool<small>Bares e lojas sem álcool pelo mundo</small>',
 'Mapa Sem Álcool World - bares e lojas sem álcool',
 'Encontre bares sem álcool e lojas de bebidas sem álcool em Nova York, LA, Londres, Sydney, Toronto e Tóquio.',
 'Buscar lugares ou cidades',
@@ -348,4 +348,5 @@ T = [
 "Parte dos dados de localização © colaboradores do OpenStreetMap",
 "{0} lugares mais perto de você",
 "As gorjetas chegam em breve. Obrigado pela paciência!",
+"Escolher país e cidade",
 ]

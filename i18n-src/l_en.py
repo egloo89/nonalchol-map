@@ -254,7 +254,7 @@ T = [
 "Buy",
 "As a Coupang Partners affiliate,<br> this page earns a commission from purchases.",
 # 해외 지도
-'NonAlcohol Map World<small>Alcohol-free bars & bottle shops abroad</small>',
+'NonAlcohol Map<small>Alcohol-free bars & bottle shops abroad</small>',
 'NonAlcohol Map World - alcohol-free bars & bottle shops',
 'Find alcohol-free bars and non-alcoholic bottle shops in New York, LA, London, Sydney, Toronto and Tokyo.',
 'Search places or cities',
@@ -348,4 +348,5 @@ T = [
 "Some location data © OpenStreetMap contributors",
 "{0} places nearest to you",
 "Tipping is coming soon. Thanks for waiting!",
+"Choose country & city",
 ]

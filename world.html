@@ -43,15 +43,30 @@
     .w-pill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-weight: 600; font-size: 13px; color: var(--text); text-decoration: none; white-space: nowrap; }
     .w-pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .w-hide-sm { display: none; }
-    #w-cities { position: fixed; z-index: 15; left: 0; right: 0; top: calc(57px + env(safe-area-inset-top)); pointer-events: none; }
-    .w-row { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px 0; scrollbar-width: none; pointer-events: auto; }
-    .w-row::-webkit-scrollbar { display: none; }
-    .w-row[hidden] { display: none; }
-    #w-citylist { padding-top: 6px; padding-bottom: 8px; }
-    .w-city2.active { background: #dbeafe; color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
-    .w-city2 { height: 30px; font-size: 12.5px; padding: 0 11px; background: rgba(255,255,255,.96); }
-    .w-city { flex: 0 0 auto; height: 34px; padding: 0 12px; border-radius: 999px; border: 0; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12); font-weight: 600; font-size: 13px; color: var(--text); }
-    .w-city.active { background: var(--primary); color: #fff; }
+    /* 나라·도시 선택: 타원 버튼 하나 + 펼치는 패널 */
+    #w-place { position: fixed; z-index: 15; left: 50%; transform: translateX(-50%); top: calc(65px + env(safe-area-inset-top)); max-width: calc(100vw - 20px); }
+    #w-place-btn { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.16); font: inherit; font-weight: 700; font-size: 14px; color: var(--text); cursor: pointer; max-width: 100%; }
+    #w-place-btn svg { flex: none; }
+    #w-place-btn .w-filter-ic { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; }
+    .w-roll { position: relative; display: block; height: 20px; line-height: 20px; overflow: hidden; min-width: 60px; max-width: 62vw; }
+    .w-roll > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s; }
+    .w-roll > span.w-out { position: absolute; left: 0; right: 0; top: 0; }
+    #w-place-panel { position: fixed; inset: 0; z-index: 40; background: rgba(15,23,42,.35); display: flex; align-items: flex-end; justify-content: center; }
+    #w-place-panel[hidden] { display: none; }
+    .w-pp-box { background: #fff; width: 100%; max-height: 72vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -6px 24px rgba(0,0,0,.18); }
+    .w-pp-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; font-weight: 800; font-size: 16px; border-bottom: 1px solid var(--border); }
+    .w-pp-x { border: 0; background: #f1f5f9; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--text); }
+    .w-pp-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px 0 12px; }
+    .w-pp-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 16px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--text); text-align: left; cursor: pointer; }
+    .w-pp-row:hover { background: #f8fafc; }
+    .w-pp-row.active { color: var(--primary); }
+    .w-pp-row .n { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 500; }
+    .w-pp-row .chev { color: #94a3b8; transition: transform .2s; }
+    .w-pp-c.open .w-pp-row .chev { transform: rotate(90deg); }
+    .w-pp-cities { display: none; flex-wrap: wrap; gap: 6px; padding: 2px 16px 12px 16px; }
+    .w-pp-c.open .w-pp-cities { display: flex; }
+    .w-pp-city { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; }
+    .w-pp-city.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     /* 구글 지도가 상자에 position:relative 를 직접 넣으므로 !important 로 화면 전체 크기를 고정한다 */
     #w-map { position: fixed !important; top: 0; left: 0; width: 100%; height: 100%; background: #e5e7eb; }
     #w-msg { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--muted); z-index: 1; pointer-events: none; }
@@ -109,7 +124,8 @@
       #w-search { max-width: 420px; }
       #w-sheet { top: calc(108px + env(safe-area-inset-top)); left: 12px; right: auto; bottom: 12px; width: 340px; max-height: none; border-radius: 16px; }
       #w-sheet.collapsed { max-height: none; }
-      body.w-two-rows #w-sheet { top: calc(146px + env(safe-area-inset-top)); }
+      #w-place-panel { align-items: flex-start; padding-top: calc(110px + env(safe-area-inset-top)); }
+      .w-pp-box { width: 420px; max-height: calc(100vh - 140px); border-radius: 16px; }
       .w-sheet-toggle { display: none; }
       .w-overlay { align-items: center; }
       .w-modal { border-radius: 20px; }
@@ -123,7 +139,7 @@
 
 <header id="w-top">
   <a class="w-logo" href="/" aria-label="논알콜맵">NON</a>
-  <div class="w-title">논알콜맵 월드<small>해외 논알콜 바·바틀숍</small></div>
+  <div class="w-title">논알콜맵<small>해외 논알콜 바·바틀숍</small></div>
   <input id="w-search" type="search" placeholder="가게, 도시 검색" aria-label="가게, 도시 검색" />
   <button type="button" class="w-pill primary" id="w-report-btn">📢 <span class="w-hide-sm">가게 제보</span></button>
   <a class="w-pill w-hide-sm" href="/shop">🛒 논알콜 구입</a>
@@ -132,7 +148,19 @@
   <button type="button" class="w-pill lang-btn" data-lang-open aria-label="Language">🌐</button>
 </header>
 
-<nav id="w-cities" aria-label="도시"></nav>
+<div id="w-place">
+  <button type="button" id="w-place-btn" aria-haspopup="dialog" aria-label="나라·도시 선택">
+    <span class="w-filter-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span>
+    <span class="w-roll" data-no-i18n><span></span></span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+</div>
+<div id="w-place-panel" hidden role="dialog" aria-modal="true">
+  <div class="w-pp-box">
+    <div class="w-pp-head"><span>나라·도시 선택</span><button type="button" class="w-pp-x" aria-label="닫기" data-pp-close>×</button></div>
+    <div class="w-pp-list" data-no-i18n></div>
+  </div>
+</div>
 
 <div id="w-msg" role="status">지도를 불러오는 중...</div>
 <div id="w-map" role="application" aria-label="해외 논알콜 가게 지도"></div>

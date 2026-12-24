@@ -99,7 +99,7 @@
     places = world.concat(fromDb, kr).filter(function (p) { return !hiddenIds.has(p.id); });
     placeById = new Map(places.map(function (p) { return [p.id, p]; }));
     if (map) { drawMarkers(); renderList(); }
-    if ($("w-cities")) renderCities();
+    if ($("w-place-btn")) renderCities();
   }
   function loadHidden() {
     var KEY = "nam_hidden_cache_v1";
@@ -301,7 +301,7 @@
       if (!userMarker) userMarker = new google.maps.Marker({ map: map, clickable: false, zIndex: 9999,
         icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#2563eb", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 3 } });
       userMarker.setPosition(userLL);
-      nearMode = true; activeCountry = null; activeCity = null; paintNav(false);
+      nearMode = true; activeCountry = null; activeCity = null; paintNav();
       map.setCenter(userLL); map.setZoom(13);
       var s = $("w-sheet"); s.classList.remove("collapsed"); $("w-sheet-toggle").textContent = T("지도 보기");
     }, function () { btn.classList.remove("busy"); toast(T("위치 정보를 가져올 수 없습니다.")); },
@@ -362,28 +362,62 @@
       return (/-other$/.test(a.id) - /-other$/.test(b.id)) || (cityCount[b.id] - cityCount[a.id]);
     });
   }
-  function paintNav(scroll) {
-    var row1 = $("w-countries"), row2 = $("w-citylist");
-    if (!row1) return;
-    var on1 = null, on2 = null;
-    row1.querySelectorAll(".w-city").forEach(function (b) {
-      var a = activeCountry ? b.dataset.cc === activeCountry : b.dataset.cc === "all";
-      b.classList.toggle("active", a); if (a) on1 = b;
-    });
-    if (activeCountry) {
-      var list = citiesOf(activeCountry);
-      var html = list.map(function (c) { return '<button type="button" class="w-city w-city2" data-city="' + esc(c.id) + '" data-no-i18n>' + esc(cityShort(c)) + '</button>'; }).join("");
-      if (row2.getAttribute("data-cc") !== activeCountry) { row2.innerHTML = html; row2.setAttribute("data-cc", activeCountry); row2.scrollLeft = 0; }
-      row2.hidden = !list.length;
-      row2.querySelectorAll(".w-city").forEach(function (b) { var a = b.dataset.city === activeCity; b.classList.toggle("active", a); if (a) on2 = b; });
-    } else { row2.hidden = true; row2.removeAttribute("data-cc"); row2.innerHTML = ""; }
-    document.body.classList.toggle("w-two-rows", !row2.hidden);
-    if (scroll) [on1, on2].forEach(function (b) { if (b && b.scrollIntoView) { try { b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {} } });
+  // 타원 버튼 글자: 바뀔 때 룰렛처럼 위로 굴러가며 바뀐다
+  var rollText = null;
+  function placeLabel() {
+    if (!activeCountry) return "🌍 " + T("전체");
+    var f = flagOf(activeCountry), t = (f ? f + " " : "") + countryName(activeCountry);
+    var c = activeCity && cityById[activeCity];
+    return c ? t + " · " + cityShort(c) : t;
   }
+  function rollTo(text) {
+    var box = document.querySelector("#w-place-btn .w-roll"); if (!box) return;
+    if (text === rollText) return;
+    var first = rollText === null; rollText = text;
+    box.querySelectorAll(".w-out").forEach(function (o) { o.remove(); });
+    var cur = box.querySelector("span:not(.w-out)");
+    if (first || !cur || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (cur) cur.textContent = text; return; }
+    var nx = document.createElement("span");
+    nx.textContent = text; nx.style.transform = "translateY(100%)"; nx.style.opacity = "0";
+    cur.classList.add("w-out");
+    box.appendChild(nx);
+    void nx.offsetWidth;
+    cur.style.transform = "translateY(-100%)"; cur.style.opacity = "0";
+    nx.style.transform = "translateY(0)"; nx.style.opacity = "1";
+    setTimeout(function () { cur.remove(); }, 360);
+  }
+  function paintPanel() {
+    var list = document.querySelector("#w-place-panel .w-pp-list");
+    if (!list || $("w-place-panel").hidden) return;
+    list.querySelectorAll("[data-cc]").forEach(function (r) {
+      var on = r.dataset.cc === (activeCountry || "all");
+      r.classList.toggle("active", on);
+    });
+    list.querySelectorAll(".w-pp-city").forEach(function (b) { b.classList.toggle("active", b.dataset.city === activeCity); });
+  }
+  function paintNav() { rollTo(placeLabel()); paintPanel(); }
+  function openPanel() {
+    var pn = $("w-place-panel"), list = pn.querySelector(".w-pp-list");
+    var ccs = Object.keys(ccTotal).sort(function (a, b) { return ((b === homeCcGlobal) - (a === homeCcGlobal)) || (ccTotal[b] - ccTotal[a]); });
+    list.innerHTML = '<button type="button" class="w-pp-row" data-cc="all">🌍 ' + esc(T("전체")) + '<span class="n">' + places.length.toLocaleString() + '</span></button>' +
+      ccs.map(function (cc) {
+        var f = flagOf(cc);
+        return '<div class="w-pp-c' + (cc === activeCountry ? " open" : "") + '" data-group="' + esc(cc) + '">' +
+          '<button type="button" class="w-pp-row" data-cc="' + esc(cc) + '">' + (f ? f + " " : "") + esc(countryName(cc)) +
+          '<span class="n">' + ccTotal[cc].toLocaleString() + '</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>' +
+          '<div class="w-pp-cities">' + citiesOf(cc).map(function (c) { return '<button type="button" class="w-pp-city" data-city="' + esc(c.id) + '">' + esc(cityShort(c)) + '</button>'; }).join("") + '</div></div>';
+      }).join("");
+    pn.hidden = false;
+    paintPanel();
+    var open = list.querySelector(".w-pp-c.open");
+    if (open) open.scrollIntoView({ block: "start" });
+    else list.scrollTop = 0;
+  }
+  function closePanel() { $("w-place-panel").hidden = true; }
   function setActive(cc, cityId, scroll) {
     if (cc === activeCountry && cityId === activeCity) return;
     activeCountry = cc; activeCity = cityId;
-    paintNav(scroll !== false);
+    paintNav();
   }
   function rememberView() {
     // 버튼으로 지도를 옮기는 동안에는 자동 선택이 끼어들지 않게 잠근다
@@ -410,34 +444,37 @@
     var pc = np && cityById[np.city];
     setActive(pc && nd < (z >= 7 ? 250 : 900) ? pc.cc : null, null);
   }
-  var navBound = false;
+  var navBound = false, ccTotal = {}, homeCcGlobal = null;
   function renderCities() {
-    var nav = $("w-cities");
     cityCount = {};
     places.forEach(function (p) { if (p.city) cityCount[p.city] = (cityCount[p.city] || 0) + 1; });
-    var ccCount = {};
-    CITIES.forEach(function (c) { if (cityCount[c.id]) ccCount[c.cc] = (ccCount[c.cc] || 0) + cityCount[c.id]; });
-    var home = guessCity(), homeCc = (CITIES.find(function (c) { return c.id === home; }) || {}).cc;
-    var ccs = Object.keys(ccCount).sort(function (a, b) { return ((b === homeCc) - (a === homeCc)) || (ccCount[b] - ccCount[a]); });
-    nav.innerHTML = '<div class="w-row" id="w-countries"><button type="button" class="w-city" data-cc="all">' + esc(T("전체")) + '</button>' +
-      ccs.map(function (cc) { return '<button type="button" class="w-city" data-cc="' + esc(cc) + '" data-no-i18n>' + (flagOf(cc) ? flagOf(cc) + " " : "") + esc(countryName(cc)) + '</button>'; }).join("") +
-      '</div><div class="w-row" id="w-citylist" hidden></div>';
-    paintNav(false);
+    ccTotal = {};
+    CITIES.forEach(function (c) { if (cityCount[c.id]) ccTotal[c.cc] = (ccTotal[c.cc] || 0) + cityCount[c.id]; });
+    var home = guessCity(); homeCcGlobal = (CITIES.find(function (c) { return c.id === home; }) || {}).cc;
+    rollText = null; paintNav();
+    if (!$("w-place-panel").hidden) openPanel();
     if (navBound) return;
     navBound = true;
-    nav.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-city],[data-cc]"); if (!b) return;
-      if (b.dataset.city) { goCity(b.dataset.city); return; }
-      goCountry(b.dataset.cc);
+    $("w-place-btn").addEventListener("click", openPanel);
+    var pn = $("w-place-panel");
+    pn.addEventListener("click", function (e) {
+      if (e.target === pn || e.target.closest("[data-pp-close]")) { closePanel(); return; }
+      var cb = e.target.closest(".w-pp-city");
+      if (cb) { closePanel(); goCity(cb.dataset.city); return; }
+      var r = e.target.closest(".w-pp-row"); if (!r) return;
+      if (r.dataset.cc === "all") { closePanel(); goCountry("all"); return; }
+      var g = r.parentNode, wasOpen = g.classList.contains("open");
+      pn.querySelectorAll(".w-pp-c.open").forEach(function (o) { o.classList.remove("open"); });
+      if (!wasOpen) g.classList.add("open");
+      goCountry(r.dataset.cc);
     });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pn.hidden) closePanel(); });
   }
   function clearSearch() { if (query) { query = ""; cityQ = null; var si = $("w-search"); if (si) si.value = ""; renderList(); } }
   function goCountry(cc) {
     nearMode = false; clearSearch();
-    if (cc === "all") { setActive(null, null, false); if (map) { syncLock = true; fitAll(); rememberView(); } return; }
-    setActive(cc, null, false);
-    var r2 = $("w-citylist"); if (r2) r2.scrollLeft = 0;
-    var r1b = document.querySelector('#w-countries [data-cc="' + cc + '"]'); if (r1b && r1b.scrollIntoView) { try { r1b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {} }
+    if (cc === "all") { setActive(null, null); if (map) { syncLock = true; fitAll(); rememberView(); } return; }
+    setActive(cc, null);
     if (!map) return;
     var b = new google.maps.LatLngBounds(), n = 0;
     places.forEach(function (p) { var c = cityById[p.city]; if (c && c.cc === cc) { b.extend({ lat: p.lat, lng: p.lng }); n++; } });
@@ -455,7 +492,7 @@
     if (!fromSearch) clearSearch();
     var c = CITIES.find(function (x) { return x.id === id; });
     if (!c) { goCountry("all"); return; }
-    setActive(c.cc, c.id, true);
+    setActive(c.cc, c.id);
     if (!map) return;
     map.setCenter({ lat: c.lat, lng: c.lng }); map.setZoom(c.zoom);
     goCenter = { lat: c.lat, lng: c.lng }; goZoom = c.zoom;
