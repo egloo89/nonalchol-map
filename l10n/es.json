@@ -357,5 +357,7 @@
 "위치 정보 일부 © OpenStreetMap 기여자": "Algunos datos de ubicación © colaboradores de OpenStreetMap",
 "내 위치에서 가까운 순 {0}곳": "{0} lugares más cerca de ti",
 "후원 기능을 준비하고 있어요. 조금만 기다려 주세요!": "Las propinas llegarán pronto. ¡Gracias por esperar!",
-"나라·도시 선택": "Elegir país y ciudad"
+"나라·도시 선택": "Elegir país y ciudad",
+"나라·도시 검색": "Buscar país o ciudad",
+"찾는 나라·도시가 없어요": "No hay países ni ciudades que coincidan"
 }

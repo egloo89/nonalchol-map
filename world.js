@@ -74,6 +74,56 @@
   }
   function writeCache(items, at) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: at, items: items })); } catch (e) {} }
 
+  // ─── 한국 가게의 도시: 주소 앞부분(시·도 + 시·군)으로 정한다 ───
+  // 지도에 실제로 가게가 있는 도시만 목록에 생긴다. 영어 이름이 없는 곳은 한국어 이름 그대로 쓴다.
+  var KR_EN = { "부산": "Busan", "대구": "Daegu", "인천": "Incheon", "광주": "Gwangju", "대전": "Daejeon", "울산": "Ulsan", "세종": "Sejong",
+    "제주": "Jeju", "서귀포": "Seogwipo", "수원": "Suwon", "화성": "Hwaseong", "성남": "Seongnam", "하남": "Hanam", "용인": "Yongin", "의정부": "Uijeongbu",
+    "안산": "Ansan", "안양": "Anyang", "평택": "Pyeongtaek", "부천": "Bucheon", "고양": "Goyang", "광명": "Gwangmyeong", "시흥": "Siheung", "김포": "Gimpo",
+    "파주": "Paju", "남양주": "Namyangju", "구리": "Guri", "군포": "Gunpo", "의왕": "Uiwang", "과천": "Gwacheon", "오산": "Osan", "이천": "Icheon",
+    "양주": "Yangju", "포천": "Pocheon", "여주": "Yeoju", "안성": "Anseong", "동두천": "Dongducheon", "가평": "Gapyeong", "양평": "Yangpyeong",
+    "경기 광주": "Gwangju (Gyeonggi)", "경주": "Gyeongju", "포항": "Pohang", "구미": "Gumi", "안동": "Andong", "전주": "Jeonju", "군산": "Gunsan", "익산": "Iksan",
+    "창원": "Changwon", "김해": "Gimhae", "진주": "Jinju", "양산": "Yangsan", "거제": "Geoje", "통영": "Tongyeong", "원주": "Wonju", "춘천": "Chuncheon",
+    "강릉": "Gangneung", "속초": "Sokcho", "청주": "Cheongju", "충주": "Chungju", "천안": "Cheonan", "아산": "Asan", "여수": "Yeosu", "순천": "Suncheon",
+    "목포": "Mokpo", "평창": "Pyeongchang", "양양": "Yangyang", "단양": "Danyang", "보령": "Boryeong", "공주": "Gongju", "남원": "Namwon" };
+  var KR_METRO = { "서울": 1, "부산": 1, "대구": 1, "인천": 1, "광주": 1, "대전": 1, "울산": 1, "세종": 1 };
+  var krSum = {};
+  function krCityName(addr) {
+    var t = String(addr || "").trim().split(/\s+/), a = t[0] || "", b = t[1] || "";
+    var first = a.replace(/(특별자치시|특별자치도|특별시|광역시|자치시|자치도|도)$/, "");
+    if (/광주/.test(first) && /구$/.test(b)) return "광주"; // 광주광역시 / 전남광주통합특별시 ○구
+    first = first.replace(/^전남광주통합$/, "전남").replace(/통합$/, "");
+    if (KR_METRO[first]) return first;
+    if (/^(경기|강원|충북|충남|충청북|충청남|전북|전남|전라북|전라남|경북|경남|경상북|경상남|제주|전남광주)$/.test(first) && /(시|군)$/.test(b) && b.length > 1) {
+      var n = b.replace(/(시|군)$/, "");
+      if (n === "광주" && /^경기/.test(first)) return "경기 광주";
+      return n;
+    }
+    return "";
+  }
+  function krCity(addr, lat, lng) {
+    var ko = krCityName(addr);
+    if (ko === "서울") return "seoul";
+    if (!ko) return "kr-other";
+    var id = "kr-" + ko.replace(/\s+/g, "");
+    var sm = krSum[id] || (krSum[id] = { ko: ko, lat: 0, lng: 0, k: 0 });
+    sm.lat += lat; sm.lng += lng; sm.k++;
+    return id;
+  }
+  function finishKrCities() {
+    if (!cityById) cityById = {};
+    Object.keys(krSum).forEach(function (id) {
+      var sm = krSum[id], en = KR_EN[sm.ko] || sm.ko;
+      var c = cityById[id];
+      if (!c) { c = { id: id, cc: "KR", tz: [], zoom: 12 }; CITIES.push(c); cityById[id] = c; }
+      c.lat = sm.lat / sm.k; c.lng = sm.lng / sm.k; c.n = [sm.ko, en, en, en, en, en, en, en];
+    });
+    if (!cityById["kr-other"]) {
+      var o = { id: "kr-other", cc: "KR", tz: [], zoom: 7, lat: 36.3, lng: 127.8,
+        n: ["대한민국 (그 밖의 지역)", "South Korea (other areas)", "韓国(その他)", "韩国(其他地区)", "韓國(其他地區)", "Corea del Sur (otras zonas)", "Coreia do Sul (outras áreas)", "Corée du Sud (autres)"] };
+      CITIES.push(o); cityById[o.id] = o;
+    }
+  }
+
   // 한국 가게(카카오맵 쪽 데이터)를 이 지도의 모양으로 바꾼다
   function fromKorea(p) {
     var lat = Number(p.lat), lng = Number(p.lng);
@@ -82,7 +132,7 @@
     return {
       id: String(p.id), name: String(p.name || ""), address: String(p.address || ""), lat: lat, lng: lng,
       kind: venue, allNA: false, brands: Array.isArray(p.brands) ? p.brands.slice(0, 4) : [],
-      city: inKorea(lat, lng) ? "seoul" : "", korea: inKorea(lat, lng),
+      city: inKorea(lat, lng) ? krCity(p.address, lat, lng) : "", korea: inKorea(lat, lng),
     };
   }
   var hiddenIds = new Set();
@@ -92,11 +142,13 @@
     if (dbItems) dbCache = dbItems;
     var world = (window.WORLD_PLACES || []).slice();
     var seen = new Set(world.map(keyOf));
+    krSum = {};
     var fromDb = dbCache.map(fromKorea).filter(Boolean).filter(function (p) { return !seen.has(keyOf(p)); });
     fromDb.forEach(function (p) { seen.add(keyOf(p)); });
     var kr = (typeof CURATED_PLACES !== "undefined" ? CURATED_PLACES : []).map(fromKorea).filter(Boolean)
       .filter(function (p) { return !seen.has(keyOf(p)); });
     places = world.concat(fromDb, kr).filter(function (p) { return !hiddenIds.has(p.id); });
+    finishKrCities();
     placeById = new Map(places.map(function (p) { return [p.id, p]; }));
     if (map) { drawMarkers(); renderList(); }
     if ($("w-place-btn")) renderCities();
@@ -233,7 +285,7 @@
   }
 
 
-  var cityById = {};
+  var cityById = cityById || {};
   CITIES.forEach(function (c) { cityById[c.id] = c; });
   var hayCache = new Map();
   function hayOf(p) {
@@ -393,25 +445,61 @@
       var on = r.dataset.cc === (activeCountry || "all");
       r.classList.toggle("active", on);
     });
-    list.querySelectorAll(".w-pp-city").forEach(function (b) { b.classList.toggle("active", b.dataset.city === activeCity); });
+    list.querySelectorAll(".w-pp-city").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.allcc ? (b.dataset.allcc === activeCountry && !activeCity) : b.dataset.city === activeCity);
+    });
   }
   function paintNav() { rollTo(placeLabel()); paintPanel(); }
-  function openPanel() {
-    var pn = $("w-place-panel"), list = pn.querySelector(".w-pp-list");
+  function countryRow(cc) {
+    var f = flagOf(cc);
+    return '<div class="w-pp-c' + (cc === activeCountry ? " open" : "") + '" data-group="' + esc(cc) + '">' +
+      '<button type="button" class="w-pp-row" data-cc="' + esc(cc) + '">' + (f ? f + " " : "") + esc(countryName(cc)) +
+      '<span class="n">' + ccTotal[cc].toLocaleString() + '</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>' +
+      '<div class="w-pp-cities"><button type="button" class="w-pp-city" data-allcc="' + esc(cc) + '">' + esc(T("전체")) + '</button>' + citiesOf(cc).map(function (c) { return '<button type="button" class="w-pp-city" data-city="' + esc(c.id) + '">' + esc(cityShort(c)) + '</button>'; }).join("") + '</div></div>';
+  }
+  var enNames = null, allNames = null;
+  function norm(x) { return String(x || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[\s·・,()（）-]/g, ""); }
+  function ccMatches(cc, q) {
+    if (norm(countryName(cc)).indexOf(q) !== -1 || cc.toLowerCase() === q) return true;
+    try { if (!enNames) enNames = new Intl.DisplayNames(["en"], { type: "region" }); if (norm(enNames.of(cc)).indexOf(q) !== -1) return true; } catch (e) {}
+    // 다른 언어 이름도 (한국어 폰에서 "japan", 영어 폰에서 "일본"을 쳐도 찾게)
+    if (!allNames) { allNames = []; ["ko", "ja", "zh-Hans", "zh-Hant", "es", "pt", "fr"].forEach(function (l) { try { allNames.push(new Intl.DisplayNames([l], { type: "region" })); } catch (e) {} }); }
+    return allNames.some(function (dn) { try { return norm(dn.of(cc)).indexOf(q) !== -1; } catch (e) { return false; } });
+  }
+  function renderPanelList() {
+    var list = $("w-place-panel").querySelector(".w-pp-list");
+    var q = norm(($("w-pp-q") || {}).value);
     var ccs = Object.keys(ccTotal).sort(function (a, b) { return ((b === homeCcGlobal) - (a === homeCcGlobal)) || (ccTotal[b] - ccTotal[a]); });
-    list.innerHTML = '<button type="button" class="w-pp-row" data-cc="all">🌍 ' + esc(T("전체")) + '<span class="n">' + places.length.toLocaleString() + '</span></button>' +
-      ccs.map(function (cc) {
-        var f = flagOf(cc);
-        return '<div class="w-pp-c' + (cc === activeCountry ? " open" : "") + '" data-group="' + esc(cc) + '">' +
-          '<button type="button" class="w-pp-row" data-cc="' + esc(cc) + '">' + (f ? f + " " : "") + esc(countryName(cc)) +
-          '<span class="n">' + ccTotal[cc].toLocaleString() + '</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>' +
-          '<div class="w-pp-cities">' + citiesOf(cc).map(function (c) { return '<button type="button" class="w-pp-city" data-city="' + esc(c.id) + '">' + esc(cityShort(c)) + '</button>'; }).join("") + '</div></div>';
-      }).join("");
-    pn.hidden = false;
+    if (!q) {
+      list.innerHTML = '<button type="button" class="w-pp-row" data-cc="all">🌍 ' + esc(T("전체")) + '<span class="n">' + places.length.toLocaleString() + '</span></button>' + ccs.map(countryRow).join("");
+      paintPanel(); return;
+    }
+    // 검색 중: 맞는 도시를 먼저 한 줄씩, 그 다음 맞는 나라
+    var hits = [];
+    ccs.forEach(function (cc) {
+      citiesOf(cc).forEach(function (c) {
+        if (/-other$/.test(c.id)) return;
+        if (c.n.some(function (n) { return norm(n).indexOf(q) !== -1; }) || norm(c.id).indexOf(q) !== -1) hits.push(c);
+      });
+    });
+    var cityHtml = hits.slice(0, 40).map(function (c) {
+      var f = flagOf(c.cc);
+      return '<button type="button" class="w-pp-row w-pp-hit" data-city="' + esc(c.id) + '">' + esc(cityShort(c)) +
+        '<span class="sub">' + (f ? f + " " : "") + esc(countryName(c.cc)) + '</span><span class="n">' + cityCount[c.id].toLocaleString() + '</span></button>';
+    }).join("");
+    var ccHtml = ccs.filter(function (cc) { return ccMatches(cc, q); }).map(countryRow).join("");
+    list.innerHTML = cityHtml + ccHtml || '<div class="w-pp-empty">' + esc(T("찾는 나라·도시가 없어요")) + '</div>';
     paintPanel();
-    var open = list.querySelector(".w-pp-c.open");
-    if (open) open.scrollIntoView({ block: "start" });
-    else list.scrollTop = 0;
+  }
+  function openPanel() {
+    var pn = $("w-place-panel"), qi = $("w-pp-q");
+    qi.value = ""; qi.placeholder = T("나라·도시 검색");
+    pn.hidden = false;
+    renderPanelList();
+    var list = pn.querySelector(".w-pp-list"), open = list.querySelector(".w-pp-c.open");
+    if (open) open.scrollIntoView({ block: "start" }); else list.scrollTop = 0;
+    // PC에서만 바로 입력 가능하게 (휴대폰은 키보드가 갑자기 올라와 목록을 가리므로)
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) { try { qi.focus({ preventScroll: true }); } catch (e) {} }
   }
   function closePanel() { $("w-place-panel").hidden = true; }
   function setActive(cc, cityId, scroll) {
@@ -452,15 +540,15 @@
     CITIES.forEach(function (c) { if (cityCount[c.id]) ccTotal[c.cc] = (ccTotal[c.cc] || 0) + cityCount[c.id]; });
     var home = guessCity(); homeCcGlobal = (CITIES.find(function (c) { return c.id === home; }) || {}).cc;
     rollText = null; paintNav();
-    if (!$("w-place-panel").hidden) openPanel();
+    if (!$("w-place-panel").hidden) renderPanelList();
     if (navBound) return;
     navBound = true;
     $("w-place-btn").addEventListener("click", openPanel);
     var pn = $("w-place-panel");
     pn.addEventListener("click", function (e) {
       if (e.target === pn || e.target.closest("[data-pp-close]")) { closePanel(); return; }
-      var cb = e.target.closest(".w-pp-city");
-      if (cb) { closePanel(); goCity(cb.dataset.city); return; }
+      var cb = e.target.closest(".w-pp-city,.w-pp-hit");
+      if (cb) { closePanel(); if (cb.dataset.allcc) goCountry(cb.dataset.allcc); else goCity(cb.dataset.city); return; }
       var r = e.target.closest(".w-pp-row"); if (!r) return;
       if (r.dataset.cc === "all") { closePanel(); goCountry("all"); return; }
       var g = r.parentNode, wasOpen = g.classList.contains("open");
@@ -469,6 +557,13 @@
       goCountry(r.dataset.cc);
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pn.hidden) closePanel(); });
+    var qi = $("w-pp-q");
+    qi.addEventListener("input", renderPanelList);
+    qi.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || e.isComposing) return;
+      var first = pn.querySelector(".w-pp-hit, .w-pp-c > .w-pp-row");
+      if (first) first.click();
+    });
   }
   function clearSearch() { if (query) { query = ""; cityQ = null; var si = $("w-search"); if (si) si.value = ""; renderList(); } }
   function goCountry(cc) {

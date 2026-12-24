@@ -349,4 +349,6 @@ T = [
 "{0} adresses les plus proches de vous",
 "Les pourboires arrivent bientôt. Merci de patienter !",
 "Choisir pays et ville",
+"Rechercher un pays ou une ville",
+"Aucun pays ni ville trouvé",
 ]

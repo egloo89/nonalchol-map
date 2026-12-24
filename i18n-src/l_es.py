@@ -349,4 +349,6 @@ T = [
 "{0} lugares más cerca de ti",
 "Las propinas llegarán pronto. ¡Gracias por esperar!",
 "Elegir país y ciudad",
+"Buscar país o ciudad",
+"No hay países ni ciudades que coincidan",
 ]

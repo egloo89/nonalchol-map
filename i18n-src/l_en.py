@@ -349,4 +349,6 @@ T = [
 "{0} places nearest to you",
 "Tipping is coming soon. Thanks for waiting!",
 "Choose country & city",
+"Search country or city",
+"No matching country or city",
 ]

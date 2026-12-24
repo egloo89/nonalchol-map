@@ -357,5 +357,7 @@
 "위치 정보 일부 © OpenStreetMap 기여자": "Some location data © OpenStreetMap contributors",
 "내 위치에서 가까운 순 {0}곳": "{0} places nearest to you",
 "후원 기능을 준비하고 있어요. 조금만 기다려 주세요!": "Tipping is coming soon. Thanks for waiting!",
-"나라·도시 선택": "Choose country & city"
+"나라·도시 선택": "Choose country & city",
+"나라·도시 검색": "Search country or city",
+"찾는 나라·도시가 없어요": "No matching country or city"
 }
