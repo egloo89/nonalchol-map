@@ -362,4 +362,5 @@ T = [
 "Cervecería",
 "Izakaya",
 "Taberna",
+"Izakaya",
 ]

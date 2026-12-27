@@ -265,8 +265,11 @@
     if ((v === "hof" || v === "izakaya" || v === "jujeom") && !isEast(p)) v = "bar";
     return v;
   }
+  function inJapan(p) { var c = cityById && cityById[p.city]; return !!(c && c.cc === "JP"); }
   function venueName(v, p) {
     if (v === "bar") return isEast(p) ? "바" : "바·펍";
+    // 일본에는 포차(포장마차) 개념이 없다(屋台는 후쿠오카 정도) → 일본 가게는 '이자카야'로만
+    if (v === "izakaya" && inJapan(p)) return "이자카야";
     return { hof: "호프·펍", izakaya: "이자카야·포차", jujeom: "요리주점·술집", restaurant: "식당", cafe: "카페", shop: "판매점" }[v];
   }
   function kindLabel(p) {
@@ -441,7 +444,7 @@
     var cnt = {}; places.forEach(function (p) { var v = venueOf(p); cnt[v] = (cnt[v] || 0) + 1; });
     box.innerHTML = '<button type="button" class="w-vchip' + (venueSel ? "" : " on") + '" data-venue="">' + esc(T("전체")) + '</button>' +
       VENUES.filter(function (v) { return cnt[v[0]]; }).map(function (v) {
-        var label = v[0] === "bar" && activeCountry && EAST[activeCountry] ? "바" : v[2];
+        var label = v[0] === "bar" && activeCountry && EAST[activeCountry] ? "바" : v[0] === "izakaya" && activeCountry === "JP" ? "이자카야" : v[2];
         return '<button type="button" class="w-vchip' + (venueSel === v[0] ? " on" : "") + '" data-venue="' + v[0] + '">' + v[1] + " " + esc(T(label)) + '</button>';
       }).join("");
   }
