@@ -359,4 +359,7 @@ T = [
 "Verified",
 "Bar",
 "Pub",
+"Beer pub",
+"Izakaya",
+"Drinking restaurant",
 ]

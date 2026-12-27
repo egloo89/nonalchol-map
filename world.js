@@ -125,23 +125,26 @@
   }
 
   // 한국 가게: 저장값이 '바·펍'이면 바(칵테일 위주)/펍(맥주·안주 위주)으로 나눈다 (app.js 의 splitBarPub 와 같은 기준)
-  var PUB_NAME_RE = /펍|pub|호프|포차|포장마차|이자카야|izakaya|주점|술집|맥주|비어|beer|탭하우스|taproom|브루|생활맥주|오뎅바|꼬치|야키토리|치킨/i;
-  var BAR_NAME_RE = /칵테일|cocktail|목테일|모크테일|mocktail|와인\s?바|위스키|whisky|whiskey|라운지|lounge|스피크이지|\bbar\b|[가-힣a-z]바(\s|$)|^바\s/i;
-  var BAR_DESC_RE = /칵테일\s?(바|전문)|바텐더|시그니처 칵테일|칵테일을\s?주|와인\s?바|위스키\s?바|라운지|호텔.{0,6}바|루프탑\s?바|스피크이지|목테일|모크테일|기능성 칵테일/i;
+  var IZAKAYA_RE = /이자카야|izakaya|포차|포장마차|오뎅바|야키토리|꼬치|쿠시|토리|선술집|사케|간빠이|칸빠이|居酒屋|酒場|焼鳥|나카스|로바타/i;
+  var HOF_RE = /호프|펍|pub|맥주|비어|beer|탭하우스|taproom|브루|brew|생활맥주|대포|치킨|크래프트|craft|ale|ipa/i;
+  var JUJEOM_RE = /요리주점|주점|술집|주막|막걸리|전통주|한잔|酒|다이닝|dining|이터리|bistro|비스트로/i;
+  var BAR_NAME_RE = /칵테일|cocktail|목테일|모크테일|mocktail|와인\s?바|위스키|whisky|whiskey|라운지|lounge|스피크이지|혼술바|몰트|\bbar\b|[가-힣a-z]바(\s|$)|^바\s/i;
+  var BAR_DESC_RE = /칵테일\s?(바|전문)|바텐더|시그니처 칵테일|칵테일을\s?주|와인\s?바|위스키\s?바|라운지|호텔.{0,6}바|루프탑\s?바|스피크이지|목테일|모크테일|기능성 칵테일|혼술바/i;
+  function pubKind(t) { return IZAKAYA_RE.test(t) ? "izakaya" : HOF_RE.test(t) ? "hof" : JUJEOM_RE.test(t) ? "jujeom" : ""; }
+  // 한국 가게: 술집을 바 / 호프·펍 / 이자카야·포차 / 요리주점·술집으로 나눈다 (app.js 의 splitBarPub 와 같은 기준)
   function krBarPub(p) {
     var name = String(p.name || ""), desc = String(p.description || ""), b = (p.brands || []).join(" ");
-    if (PUB_NAME_RE.test(name)) return "pub";
-    if (BAR_NAME_RE.test(name)) return "bar";
-    if (BAR_DESC_RE.test(desc)) return "bar";
-    if (PUB_NAME_RE.test(desc)) return "pub";
+    var k = pubKind(name); if (k) return k;
+    if (BAR_NAME_RE.test(name) || BAR_DESC_RE.test(desc)) return "bar";
+    k = pubKind(desc); if (k) return k;
     if (/칵테일|하이볼|와인/.test(b) && !/맥주|beer|0\.0|제로/i.test(b)) return "bar";
-    return "pub";
+    return "jujeom";
   }
   // 한국 가게(카카오맵 쪽 데이터)를 이 지도의 모양으로 바꾼다
   function fromKorea(p) {
     var lat = Number(p.lat), lng = Number(p.lng);
     if (!lat || !lng) return null;
-    var venue = { bar: "bar", pub: "pub", restaurant: "restaurant", cafe: "cafe", shop: "shop" }[p.venueType] || "bar";
+    var venue = { bar: "bar", pub: "bar", restaurant: "restaurant", cafe: "cafe", shop: "shop" }[p.venueType] || "bar";
     if (venue === "bar") venue = krBarPub(p);
     return {
       id: String(p.id), name: String(p.name || ""), address: String(p.address || ""), lat: lat, lng: lng,
@@ -254,15 +257,17 @@
   // 한국·일본·중화권은 '바'(칵테일 위주)와 '펍'(맥주·안주 위주: 호프·이자카야)을 나눈다. 서양권은 '바·펍' 하나로 둔다
   var EAST = { KR: 1, JP: 1, TW: 1, HK: 1, MO: 1, CN: 1 };
   function isEast(p) { if (p.korea) return true; var c = cityById && cityById[p.city]; return !!(c && EAST[c.cc]); }
-  var VENUES = [["bar", "🍸", "바·펍"], ["pub", "🍺", "펍"], ["restaurant", "🍽️", "식당"], ["cafe", "☕", "카페"], ["shop", "🏪", "판매점"]];
+  var VENUES = [["bar", "🍸", "바·펍"], ["hof", "🍺", "호프·펍"], ["izakaya", "🏮", "이자카야·포차"], ["jujeom", "🍶", "요리주점·술집"], ["restaurant", "🍽️", "식당"], ["cafe", "☕", "카페"], ["shop", "🏪", "판매점"]];
+  var ICON = { bar: "🍸", hof: "🍺", izakaya: "🏮", jujeom: "🍶", restaurant: "🍽️", cafe: "☕", shop: "🏪" };
   function venueOf(p) {
-    var v = { restaurant: "restaurant", cafe: "cafe", shop: "shop", pub: "pub" }[p.kind] || "bar";
-    if (v === "pub" && !isEast(p)) v = "bar";
+    var k = p.kind === "pub" ? "izakaya" : p.kind;
+    var v = { restaurant: 1, cafe: 1, shop: 1, hof: 1, izakaya: 1, jujeom: 1 }[k] ? k : "bar";
+    if ((v === "hof" || v === "izakaya" || v === "jujeom") && !isEast(p)) v = "bar";
     return v;
   }
   function venueName(v, p) {
     if (v === "bar") return isEast(p) ? "바" : "바·펍";
-    return { pub: "펍", restaurant: "식당", cafe: "카페", shop: "판매점" }[v];
+    return { hof: "호프·펍", izakaya: "이자카야·포차", jujeom: "요리주점·술집", restaurant: "식당", cafe: "카페", shop: "판매점" }[v];
   }
   function kindLabel(p) {
     var v = venueOf(p);
@@ -271,7 +276,7 @@
     return T(venueName(v, p));
   }
   function venueTag(p) {
-    var v = venueOf(p), ic = { bar: "🍸", pub: "🍺", restaurant: "🍽️", cafe: "☕", shop: "🏪" }[v];
+    var v = venueOf(p), ic = ICON[v];
     return '<span class="w-venue v-' + v + '">' + ic + " " + esc(kindLabel(p)) + '</span>';
   }
   var venueSel = "";

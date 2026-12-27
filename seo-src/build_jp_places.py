@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from jp_prefs import JP_PREFS, PREF_TO_ID, city_entries
 
 DATA = "/home/claude/nam-data"
-# 이자카야 체인(鳥貴族·串カツ田中)은 펍(이자카야), 나머지는 식당
-KIND = {"tk": "pub", "kt": "pub"}
+# 이자카야 체인(鳥貴族·串カツ田中)은 이자카야, 나머지는 식당
+KIND = {"tk": "izakaya", "kt": "izakaya"}
 CHAINS = [
     ("tk", "nam-jp-torikizoku.json", "鳥貴族", "https://map.torikizoku.co.jp/detail/{id}/",
      "Non-alc beer: Suntory All-Free · ノンアルビール「オールフリー」(公式メニュー)"),
