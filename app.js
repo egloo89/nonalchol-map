@@ -146,10 +146,10 @@ const GENERIC_BRANDS = new Set([
   "논알콜 하이볼 (종류 무관)",
 ]);
 
-// 한국 술집은 바(칵테일이 주메뉴) / 호프·펍(맥주집) / 이자카야·포차 / 요리주점·술집으로 나눈다
+// 한국 술집은 바(칵테일이 주메뉴) / 펍(호프·맥주집) / 이자카야·포차 / 요리주점·술집으로 나눈다
 const VENUE_TYPES = [
   { id: "bar", label: "바", icon: "🍸" },
-  { id: "hof", label: "호프·펍", icon: "🍺" },
+  { id: "hof", label: "펍", icon: "🍺" },
   { id: "izakaya", label: "이자카야·포차", icon: "🏮" },
   { id: "jujeom", label: "요리주점·술집", icon: "🍶" },
   { id: "restaurant", label: "식당", icon: "🍽️" },

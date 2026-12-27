@@ -257,7 +257,7 @@
   // 한국·일본·중화권은 '바'(칵테일 위주)와 '펍'(맥주·안주 위주: 호프·이자카야)을 나눈다. 서양권은 '바·펍' 하나로 둔다
   var EAST = { KR: 1, JP: 1, TW: 1, HK: 1, MO: 1, CN: 1 };
   function isEast(p) { if (p.korea) return true; var c = cityById && cityById[p.city]; return !!(c && EAST[c.cc]); }
-  var VENUES = [["bar", "🍸", "바·펍"], ["hof", "🍺", "호프·펍"], ["izakaya", "🏮", "이자카야·포차"], ["jujeom", "🍶", "요리주점·술집"], ["restaurant", "🍽️", "식당"], ["cafe", "☕", "카페"], ["shop", "🏪", "판매점"]];
+  var VENUES = [["bar", "🍸", "바·펍"], ["hof", "🍺", "펍"], ["izakaya", "🏮", "이자카야·포차"], ["jujeom", "🍶", "요리주점·술집"], ["restaurant", "🍽️", "식당"], ["cafe", "☕", "카페"], ["shop", "🏪", "판매점"]];
   var ICON = { bar: "🍸", hof: "🍺", izakaya: "🏮", jujeom: "🍶", restaurant: "🍽️", cafe: "☕", shop: "🏪" };
   function venueOf(p) {
     var k = p.kind === "pub" ? "izakaya" : p.kind;
@@ -270,7 +270,7 @@
     if (v === "bar") return isEast(p) ? "바" : "바·펍";
     // 일본에는 포차(포장마차) 개념이 없다(屋台는 후쿠오카 정도) → 일본 가게는 '이자카야'로만
     if (v === "izakaya" && inJapan(p)) return "이자카야";
-    return { hof: "호프·펍", izakaya: "이자카야·포차", jujeom: "요리주점·술집", restaurant: "식당", cafe: "카페", shop: "판매점" }[v];
+    return { hof: "펍", izakaya: "이자카야·포차", jujeom: "요리주점·술집", restaurant: "식당", cafe: "카페", shop: "판매점" }[v];
   }
   function kindLabel(p) {
     var v = venueOf(p);
