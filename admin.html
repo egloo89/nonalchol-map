@@ -864,14 +864,15 @@
       ps.keywordSearch(kw, (res, st, pg) => {
         if (st !== kakao.maps.services.Status.OK) { resolve({ list: out, total: 0 }); return; }
         out.push(...res);
-        if (pg.totalCount > 45) { resolve({ list: out, total: pg.totalCount }); return; }
+        // 카카오는 결과 수를 45개로 잘라 알려 주므로, 45개면 "더 있을 수 있음"으로 보고 칸을 나눈다
+        if (pg.totalCount >= 45) { resolve({ list: out, total: 46 }); return; }
         if (pg.hasNextPage) pg.nextPage(); else resolve({ list: out, total: pg.totalCount });
       }, { bounds, size: 15 });
     });
   }
   async function chWalk(kw, rect, depth, acc, statusEl) {
     const r = await chSearchRect(kw, rect);
-    if (r.total > 45 && depth < 7) {
+    if (r.total > 45 && depth < 9) {
       const mx = (rect[0] + rect[2]) / 2, my = (rect[1] + rect[3]) / 2;
       for (const q of [[rect[0], rect[1], mx, my], [mx, rect[1], rect[2], my], [rect[0], my, mx, rect[3]], [mx, my, rect[2], rect[3]]]) {
         await chWalk(kw, q, depth + 1, acc, statusEl);
