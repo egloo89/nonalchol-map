@@ -357,4 +357,6 @@ T = [
 "É o dono? Divulgue seu local conosco",
 "Verificado pelo Mapa Sem Álcool",
 "Verificado",
+"Bar de coquetéis",
+"Pub",
 ]

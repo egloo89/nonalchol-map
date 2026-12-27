@@ -146,8 +146,10 @@ const GENERIC_BRANDS = new Set([
   "논알콜 하이볼 (종류 무관)",
 ]);
 
+// 한국은 '바'(칵테일이 주메뉴)와 '펍'(맥주·안주 위주: 호프·이자카야·포차)을 나눈다
 const VENUE_TYPES = [
-  { id: "bar", label: "바·펍", icon: "🍸" },
+  { id: "bar", label: "바", icon: "🍸" },
+  { id: "pub", label: "펍", icon: "🍺" },
   { id: "restaurant", label: "식당", icon: "🍽️" },
   { id: "cafe", label: "카페", icon: "☕" },
   { id: "shop", label: "판매점", icon: "🏪" },
@@ -235,15 +237,32 @@ const VENUE_RULES = [
   ["cafe", /카페|cafe|café|커피|coffee|베이커리|bakery|브런치|디저트|티하우스|tea\s?house/i],
   ["restaurant", /식당|레스토랑|restaurant|치킨|피자|고기|갈비|삼겹|국밥|횟집|이탈리안|양식|일식|중식|한식|돈까스|돈가스|라멘|버거|바베큐|bbq|스테이크|비스트로|bistro|오마카세|야키토리|꼬치|분식|족발|곱창/i],
 ];
-function placeVenue(place) {
-  if (VENUE_TYPES.some((venue) => venue.id === place.venueType)) return place.venueType;
-  if (VENUE_BY_NAME[place.name]) return VENUE_BY_NAME[place.name];
+const PUB_NAME_RE = /펍|pub|호프|포차|포장마차|이자카야|izakaya|주점|술집|맥주|비어|beer|탭하우스|taproom|브루|생활맥주|오뎅바|꼬치|야키토리|치킨|호프집/i;
+const BAR_NAME_RE = /칵테일|cocktail|목테일|모크테일|mocktail|와인\s?바|위스키|whisky|whiskey|라운지|lounge|스피크이지|\bbar\b|[가-힣a-z]바(\s|$)|^바\s/i;
+const BAR_DESC_RE = /칵테일\s?(바|전문)|바텐더|시그니처 칵테일|칵테일을\s?주|와인\s?바|위스키\s?바|라운지|호텔.{0,6}바|루프탑\s?바|스피크이지|목테일|모크테일|기능성 칵테일/i;
+// '바·펍'을 바(칵테일 위주) / 펍(맥주·안주 위주)으로 나눈다. 애매하면 펍(한국 술집 대부분)
+function splitBarPub(place) {
   const name = String(place.name || ""), desc = String(place.description || "");
-  // 이름이 더 정확하므로 이름을 먼저 보고, 없으면 설명을 본다
-  for (const text of [name, desc]) {
-    for (const [id, re] of VENUE_RULES) if (re.test(text)) return id;
+  if (PUB_NAME_RE.test(name)) return "pub";
+  if (BAR_NAME_RE.test(name)) return "bar";
+  if (BAR_DESC_RE.test(desc)) return "bar";
+  if (PUB_NAME_RE.test(desc)) return "pub";
+  const kinds = placeKindIds(place);
+  if ((kinds.has("cocktail") || kinds.has("wine")) && !kinds.has("beer")) return "bar";
+  return "pub";
+}
+function placeVenue(place) {
+  let v = "";
+  if (VENUE_TYPES.some((venue) => venue.id === place.venueType)) v = place.venueType;
+  else if (VENUE_BY_NAME[place.name]) v = VENUE_BY_NAME[place.name];
+  else {
+    const name = String(place.name || ""), desc = String(place.description || "");
+    // 이름이 더 정확하므로 이름을 먼저 보고, 없으면 설명을 본다
+    outer: for (const text of [name, desc]) {
+      for (const [id, re] of VENUE_RULES) if (re.test(text)) { v = id; break outer; }
+    }
   }
-  return "";
+  return v === "bar" ? splitBarPub(place) : v;
 }
 
 function venueTagHtml(place) {

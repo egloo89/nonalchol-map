@@ -357,4 +357,6 @@ T = [
 "Vous êtes le gérant ? Faites connaître votre lieu",
 "Vérifié par Carte Sans Alcool",
 "Vérifié",
+"Bar à cocktails",
+"Pub",
 ]

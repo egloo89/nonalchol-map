@@ -124,11 +124,25 @@
     }
   }
 
+  // 한국 가게: 저장값이 '바·펍'이면 바(칵테일 위주)/펍(맥주·안주 위주)으로 나눈다 (app.js 의 splitBarPub 와 같은 기준)
+  var PUB_NAME_RE = /펍|pub|호프|포차|포장마차|이자카야|izakaya|주점|술집|맥주|비어|beer|탭하우스|taproom|브루|생활맥주|오뎅바|꼬치|야키토리|치킨/i;
+  var BAR_NAME_RE = /칵테일|cocktail|목테일|모크테일|mocktail|와인\s?바|위스키|whisky|whiskey|라운지|lounge|스피크이지|\bbar\b|[가-힣a-z]바(\s|$)|^바\s/i;
+  var BAR_DESC_RE = /칵테일\s?(바|전문)|바텐더|시그니처 칵테일|칵테일을\s?주|와인\s?바|위스키\s?바|라운지|호텔.{0,6}바|루프탑\s?바|스피크이지|목테일|모크테일|기능성 칵테일/i;
+  function krBarPub(p) {
+    var name = String(p.name || ""), desc = String(p.description || ""), b = (p.brands || []).join(" ");
+    if (PUB_NAME_RE.test(name)) return "pub";
+    if (BAR_NAME_RE.test(name)) return "bar";
+    if (BAR_DESC_RE.test(desc)) return "bar";
+    if (PUB_NAME_RE.test(desc)) return "pub";
+    if (/칵테일|하이볼|와인/.test(b) && !/맥주|beer|0\.0|제로/i.test(b)) return "bar";
+    return "pub";
+  }
   // 한국 가게(카카오맵 쪽 데이터)를 이 지도의 모양으로 바꾼다
   function fromKorea(p) {
     var lat = Number(p.lat), lng = Number(p.lng);
     if (!lat || !lng) return null;
-    var venue = { bar: "bar", restaurant: "restaurant", cafe: "cafe", shop: "shop" }[p.venueType] || "bar";
+    var venue = { bar: "bar", pub: "pub", restaurant: "restaurant", cafe: "cafe", shop: "shop" }[p.venueType] || "bar";
+    if (venue === "bar") venue = krBarPub(p);
     return {
       id: String(p.id), name: String(p.name || ""), address: String(p.address || ""), lat: lat, lng: lng,
       kind: venue, allNA: false, brands: Array.isArray(p.brands) ? p.brands.slice(0, 4) : [],
@@ -237,16 +251,27 @@
   }
 
   // 가게 종류: 바·펍 / 식당 / 카페 / 판매점 (전부 논알콜인 전문점은 '논알콜 바'·'논알콜 바틀숍')
-  var VENUES = [["bar", "🍸", "바·펍"], ["restaurant", "🍽️", "식당"], ["cafe", "☕", "카페"], ["shop", "🏪", "판매점"]];
-  function venueOf(p) { return { restaurant: "restaurant", cafe: "cafe", shop: "shop" }[p.kind] || "bar"; }
+  // 한국·일본·중화권은 '바'(칵테일 위주)와 '펍'(맥주·안주 위주: 호프·이자카야)을 나눈다. 서양권은 '바·펍' 하나로 둔다
+  var EAST = { KR: 1, JP: 1, TW: 1, HK: 1, MO: 1, CN: 1 };
+  function isEast(p) { if (p.korea) return true; var c = cityById && cityById[p.city]; return !!(c && EAST[c.cc]); }
+  var VENUES = [["bar", "🍸", "바·펍"], ["pub", "🍺", "펍"], ["restaurant", "🍽️", "식당"], ["cafe", "☕", "카페"], ["shop", "🏪", "판매점"]];
+  function venueOf(p) {
+    var v = { restaurant: "restaurant", cafe: "cafe", shop: "shop", pub: "pub" }[p.kind] || "bar";
+    if (v === "pub" && !isEast(p)) v = "bar";
+    return v;
+  }
+  function venueName(v, p) {
+    if (v === "bar") return isEast(p) ? "바" : "바·펍";
+    return { pub: "펍", restaurant: "식당", cafe: "카페", shop: "판매점" }[v];
+  }
   function kindLabel(p) {
     var v = venueOf(p);
     if (p.allNA && v === "bar") return T("논알콜 바");
     if (p.allNA && v === "shop") return T("논알콜 바틀숍");
-    return T({ bar: "바·펍", restaurant: "식당", cafe: "카페", shop: "판매점" }[v]);
+    return T(venueName(v, p));
   }
   function venueTag(p) {
-    var v = venueOf(p), ic = { bar: "🍸", restaurant: "🍽️", cafe: "☕", shop: "🏪" }[v];
+    var v = venueOf(p), ic = { bar: "🍸", pub: "🍺", restaurant: "🍽️", cafe: "☕", shop: "🏪" }[v];
     return '<span class="w-venue v-' + v + '">' + ic + " " + esc(kindLabel(p)) + '</span>';
   }
   var venueSel = "";
@@ -411,7 +436,8 @@
     var cnt = {}; places.forEach(function (p) { var v = venueOf(p); cnt[v] = (cnt[v] || 0) + 1; });
     box.innerHTML = '<button type="button" class="w-vchip' + (venueSel ? "" : " on") + '" data-venue="">' + esc(T("전체")) + '</button>' +
       VENUES.filter(function (v) { return cnt[v[0]]; }).map(function (v) {
-        return '<button type="button" class="w-vchip' + (venueSel === v[0] ? " on" : "") + '" data-venue="' + v[0] + '">' + v[1] + " " + esc(T(v[2])) + '</button>';
+        var label = v[0] === "bar" && activeCountry && EAST[activeCountry] ? "바" : v[2];
+        return '<button type="button" class="w-vchip' + (venueSel === v[0] ? " on" : "") + '" data-venue="' + v[0] + '">' + v[1] + " " + esc(T(label)) + '</button>';
       }).join("");
   }
   function renderList() {

@@ -357,4 +357,6 @@ T = [
 "Own this place? Promote it with us",
 "Verified by Non Alcohol Map",
 "Verified",
+"Bar",
+"Pub",
 ]

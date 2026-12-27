@@ -357,4 +357,6 @@ T = [
 "¿Es tu local? Promociónalo con nosotros",
 "Verificado por Mapa Sin Alcohol",
 "Verificado",
+"Bar de cócteles",
+"Pub",
 ]

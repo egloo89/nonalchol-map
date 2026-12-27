@@ -357,8 +357,8 @@
         <div id="ch-list" style="margin-top:12px;font-size:12px;line-height:1.7;max-height:340px;overflow-y:auto"></div>
       </div>
       <div style="background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;max-width:760px;margin-top:16px">
-        <h2 style="font-size:16px;font-weight:700;margin-bottom:6px">🏷️ 가게 종류 자동 채우기 (바·펍 / 식당 / 카페 / 판매점)</h2>
-        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px">종류가 비어 있는 가게를 카카오 지도 업종으로 채웁니다. (술집→바·펍, 카페→카페, 음식점→식당, 마트·주류판매→판매점) 이미 정해진 가게는 건드리지 않아요.</p>
+        <h2 style="font-size:16px;font-weight:700;margin-bottom:6px">🏷️ 가게 종류 자동 채우기 (바 / 펍 / 식당 / 카페 / 판매점)</h2>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px">종류가 비어 있는 가게를 카카오 지도 업종으로 채웁니다. (칵테일바·와인바→바, 호프·요리주점·이자카야→펍, 카페→카페, 음식점→식당, 마트·주류판매→판매점) 이미 정해진 가게는 건드리지 않아요.</p>
         <button id="btn-vt-run" style="padding:10px 18px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">종류 채우기 시작</button>
         <span id="vt-status" style="font-size:13px;color:var(--muted);margin-left:10px"></span>
         <div id="vt-list" style="margin-top:12px;font-size:12px;line-height:1.7;max-height:260px;overflow-y:auto"></div>
@@ -866,7 +866,8 @@
   function kakaoVenue(p) {
     const c = String(p.category_name || ""), g = p.category_group_code || "";
     if (/주류|와인샵|보틀|바틀|리쿼/.test(c) && !/술집/.test(c)) return "shop";
-    if (/술집|호프|요리주점|칵테일바|와인바|이자카야|포장마차|오뎅바|\b바\b/.test(c)) return "bar";
+    if (/칵테일바|와인바|위스키바|라운지/.test(c)) return "bar";
+    if (/술집|호프|요리주점|이자카야|포장마차|오뎅바|\b바\b/.test(c)) return "pub";
     if (g === "CE7" || /카페|디저트|베이커리|제과/.test(c)) return "cafe";
     if (g === "MT1" || g === "CS2" || /마트|편의점|슈퍼/.test(c)) return "shop";
     if (g === "FD6" || /음식점/.test(c)) return "restaurant";
@@ -885,9 +886,9 @@
     for (let i = 0; i < 50 && typeof kakao === "undefined"; i++) await new Promise((r) => setTimeout(r, 200));
     await new Promise((res) => kakao.maps.load(res));
     const snap = await db.collection("places").get();
-    const todo = snap.docs.filter((d) => !["bar", "restaurant", "cafe", "shop"].includes(d.data().venueType) && typeof d.data().lat === "number");
+    const todo = snap.docs.filter((d) => !["bar", "pub", "restaurant", "cafe", "shop"].includes(d.data().venueType) && typeof d.data().lat === "number");
     const norm = (t) => String(t || "").replace(/\s+/g, "").toLowerCase();
-    const LABEL = { bar: "🍸 바·펍", restaurant: "🍽️ 식당", cafe: "☕ 카페", shop: "🏪 판매점" };
+    const LABEL = { bar: "🍸 바", pub: "🍺 펍", restaurant: "🍽️ 식당", cafe: "☕ 카페", shop: "🏪 판매점" };
     let ok = 0, miss = 0; const rows = [];
     for (let i = 0; i < todo.length; i++) {
       const d = todo[i], v = d.data();
