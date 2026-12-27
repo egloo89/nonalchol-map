@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from jp_prefs import JP_PREFS, PREF_TO_ID, city_entries
 
 DATA = "/home/claude/nam-data"
+# 이자카야 체인(鳥貴族·串カツ田中)은 바·펍, 나머지는 식당
+KIND = {"tk": "bar", "kt": "bar"}
 CHAINS = [
     ("tk", "nam-jp-torikizoku.json", "鳥貴族", "https://map.torikizoku.co.jp/detail/{id}/",
      "Non-alc beer: Suntory All-Free · ノンアルビール「オールフリー」(公式メニュー)"),
@@ -37,19 +39,19 @@ for key, fn, brand, url, note in CHAINS:
         seen.add(r["id"])
         out.append({"id": f"jp-{key}-{r['id']}", "city": pid, "name": clean_name(r["name"], brand),
                     "address": r["addr"], "lat": round(lat, 6), "lng": round(lng, 6),
-                    "kind": "restaurant", "allNA": False, "note": note, "url": url.format(id=r["id"]),
+                    "kind": KIND.get(key, "restaurant"), "allNA": False, "note": note, "url": url.format(id=r["id"]),
                     "chain": brand})
 
 hdr = ("// 일본 체인 매장 (자동 생성: seo-src/build_jp_places.py — 직접 고치지 말 것)\n"
        "// 출처: 각 체인 공식 매장 페이지(좌표 포함). 근거: 공식 메뉴의 논알콜 맥주(オールフリー)\n")
-chains = {k: {"brand": b, "url": u, "note": n} for k, _, b, u, n in CHAINS}
+chains = {k: {"brand": b, "url": u, "note": n, "kind": KIND.get(k, "restaurant")} for k, _, b, u, n in CHAINS}
 rows = [[o["id"].split("-")[2], o["city"], o["name"][len(o["chain"])+1:], o["address"], o["lat"], o["lng"], o["id"].split("-")[1]] for o in out]
 js = hdr + ("(function () {\n  var C = " + json.dumps(chains, ensure_ascii=False) + ";\n"
   "  var R = " + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";\n"
   "  window.WORLD_PLACES = (window.WORLD_PLACES || []).concat(R.map(function (r) {\n"
   "    var c = C[r[6]];\n"
   "    return { id: \"jp-\" + r[6] + \"-\" + r[0], city: r[1], name: c.brand + \" \" + r[2], address: r[3], lat: r[4], lng: r[5],\n"
-  "      kind: \"restaurant\", allNA: false, note: c.note, url: c.url.replace(\"{id}\", r[0]), chain: c.brand };\n"
+  "      kind: c.kind || \"restaurant\", allNA: false, note: c.note, url: c.url.replace(\"{id}\", r[0]), chain: c.brand };\n"
   "  }));\n})();\n")
 open("world-places-jp.js", "w", encoding="utf-8").write(js)
 print("places", len(out), "skipped", skipped, "bytes", len(js.encode()))

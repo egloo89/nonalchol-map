@@ -236,13 +236,20 @@
     return { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg), scaledSize: new google.maps.Size(34, 41), anchor: new google.maps.Point(17, 41) };
   }
 
-  // 전부 논알콜인 전문점만 '논알콜 바/바틀숍', 나머지는 일반 업종 이름(바·펍, 판매점, 식당·카페)
+  // 가게 종류: 바·펍 / 식당 / 카페 / 판매점 (전부 논알콜인 전문점은 '논알콜 바'·'논알콜 바틀숍')
+  var VENUES = [["bar", "🍸", "바·펍"], ["restaurant", "🍽️", "식당"], ["cafe", "☕", "카페"], ["shop", "🏪", "판매점"]];
+  function venueOf(p) { return { restaurant: "restaurant", cafe: "cafe", shop: "shop" }[p.kind] || "bar"; }
   function kindLabel(p) {
-    var k = p.allNA
-      ? ({ shop: "논알콜 바틀숍", restaurant: "식당·카페", cafe: "식당·카페" }[p.kind] || "논알콜 바")
-      : ({ shop: "판매점", restaurant: "식당·카페", cafe: "식당·카페" }[p.kind] || "바·펍");
-    return T(k);
+    var v = venueOf(p);
+    if (p.allNA && v === "bar") return T("논알콜 바");
+    if (p.allNA && v === "shop") return T("논알콜 바틀숍");
+    return T({ bar: "바·펍", restaurant: "식당", cafe: "카페", shop: "판매점" }[v]);
   }
+  function venueTag(p) {
+    var v = venueOf(p), ic = { bar: "🍸", restaurant: "🍽️", cafe: "☕", shop: "🏪" }[v];
+    return '<span class="w-venue v-' + v + '">' + ic + " " + esc(kindLabel(p)) + '</span>';
+  }
+  var venueSel = "";
   function cityName(id) { var c = CITIES.find(function (x) { return x.id === id; }); return c ? cityLabel(c) : ""; }
 
   // 사장님 문의: 안내 페이지(혜택·가격·리포트 예시)로 보낸다
@@ -261,7 +268,7 @@
       (prem && prem.photos.length ? '<div class="w-photos">' + prem.photos.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'; }).join("") + '</div>' : "") +
       (chainLine(p) ? '<div class="a" data-no-i18n>' + esc(chainLine(p)) + '</div>' : "") +
       '<span class="w-tag' + (p.allNA ? " all" : "") + '">' + esc(p.allNA ? T("전부 논알콜") : T("논알콜 메뉴 있음")) + '</span>' +
-      '<span class="w-tag">' + esc(kindLabel(p)) + '</span>' +
+      venueTag(p) +
       '<div class="a" data-no-i18n>📍 ' + esc(p.address) + '</div>' +
       (localNote(p) ? '<div class="note" data-no-i18n>' + esc(localNote(p)) + '</div>' : "") +
       (p.brands && p.brands.length ? '<div class="note">' + p.brands.map(function (b) { return '<span class="w-tag">' + esc(T(b)) + '</span>'; }).join("") + '</div>' : "") +
@@ -338,6 +345,7 @@
   var cityQ = null;
   function filterQ() { return query && !cityQ ? query : ""; }
   function matches(p) {
+    if (venueSel && venueOf(p) !== venueSel) return false;
     var q = filterQ();
     if (!q) return true;
     return hayOf(p).indexOf(q) !== -1;
@@ -397,8 +405,18 @@
     { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
   }
 
+  function renderVenueChips() {
+    var box = $("w-venue-chips");
+    if (!box) return;
+    var cnt = {}; places.forEach(function (p) { var v = venueOf(p); cnt[v] = (cnt[v] || 0) + 1; });
+    box.innerHTML = '<button type="button" class="w-vchip' + (venueSel ? "" : " on") + '" data-venue="">' + esc(T("전체")) + '</button>' +
+      VENUES.filter(function (v) { return cnt[v[0]]; }).map(function (v) {
+        return '<button type="button" class="w-vchip' + (venueSel === v[0] ? " on" : "") + '" data-venue="' + v[0] + '">' + v[1] + " " + esc(T(v[2])) + '</button>';
+      }).join("");
+  }
   function renderList() {
     if (!map) return;
+    renderVenueChips();
     var list = places.filter(matches);
     if (clusterer) syncCluster();
     else markers.forEach(function (m, id) {
@@ -420,7 +438,7 @@
         '<div class="n">' + (isPremium(p) ? '<span class="w-vbadge">✅ ' + esc(T("인증")) + '</span>' : "") + '<span data-no-i18n>' + esc(p.name) + '</span>' + (userLL ? '<span class="dist">' + esc(T("내 위치에서 {0}", fmtDist(dist(userLL, p)))) + '</span>' : "") + '</div>' +
         (chainLine(p) ? '<div class="s" data-no-i18n>' + esc(chainLine(p)) + '</div>' : "") +
         '<div class="s"><span class="w-tag' + (p.allNA ? " all" : "") + '">' + esc(p.allNA ? T("전부 논알콜") : T("논알콜 메뉴 있음")) + '</span>' +
-        esc(cityName(p.city) || "") + (p.city ? " · " : "") + esc(kindLabel(p)) + '</div></button>';
+        venueTag(p) + esc(cityName(p.city) || "") + '</div></button>';
     }).join("");
   }
 
@@ -712,6 +730,13 @@
     if (e.target.closest("[data-close]") || e.target.classList.contains("w-overlay")) { closeOverlays(); }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeOverlays(); });
+  $("w-venue-chips").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-venue]");
+    if (!b) return;
+    venueSel = b.getAttribute("data-venue") || "";
+    if (info) info.close();
+    renderList();
+  });
   $("w-sheet-toggle").addEventListener("click", function () {
     var s = $("w-sheet"); s.classList.toggle("collapsed");
     this.textContent = s.classList.contains("collapsed") ? T("목록 보기") : T("지도 보기");
