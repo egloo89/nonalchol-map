@@ -228,9 +228,27 @@ function placeKindIds(place) {
   return ids;
 }
 
+// 가게 종류(바·펍/식당/카페/판매점): 저장된 값 → 이름 목록 → 이름·설명 낱말로 추정
+const VENUE_RULES = [
+  ["shop", /바틀\s?숍|보틀\s?숍|bottle\s?shop|리쿼|liquor|주류\s?(판매|전문점|마트)|마트|편의점|판매점|맥주직판점/i],
+  ["bar", /펍|pub|호프|포차|이자카야|주점|술집|칵테일|와인\s?바|위스키|하이볼\s?바|\bbar\b|[가-힣a-z]바$|바\s|탭하우스|taproom|생활맥주|브루어리|brewery|비어(바|홀|펍)?/i],
+  ["cafe", /카페|cafe|café|커피|coffee|베이커리|bakery|브런치|디저트|티하우스|tea\s?house/i],
+  ["restaurant", /식당|레스토랑|restaurant|치킨|피자|고기|갈비|삼겹|국밥|횟집|이탈리안|양식|일식|중식|한식|돈까스|돈가스|라멘|버거|바베큐|bbq|스테이크|비스트로|bistro|오마카세|야키토리|꼬치|분식|족발|곱창/i],
+];
 function placeVenue(place) {
   if (VENUE_TYPES.some((venue) => venue.id === place.venueType)) return place.venueType;
-  return VENUE_BY_NAME[place.name] || "";
+  if (VENUE_BY_NAME[place.name]) return VENUE_BY_NAME[place.name];
+  const name = String(place.name || ""), desc = String(place.description || "");
+  // 이름이 더 정확하므로 이름을 먼저 보고, 없으면 설명을 본다
+  for (const text of [name, desc]) {
+    for (const [id, re] of VENUE_RULES) if (re.test(text)) return id;
+  }
+  return "";
+}
+
+function venueTagHtml(place) {
+  const venue = VENUE_TYPES.find((v) => v.id === placeVenue(place));
+  return venue ? `<span class="venue-tag venue-${venue.id}">${venue.icon} ${escapeHtml(venue.label)}</span>` : "";
 }
 
 function placeRegion(place) {
@@ -1262,6 +1280,7 @@ function buildInfoWindowContent(place) {
       <button type="button" class="iw-close" aria-label="정보창 닫기">✕</button>
       ${prem ? `<div class="iw-verified">✅ 논알콜맵 인증 가게</div>` : ""}
       <div class="iw-name">${escapeHtml(place.name)}</div>
+      ${venueTagHtml(place) ? `<div class="iw-venue">${venueTagHtml(place)}</div>` : ""}
       ${prem && prem.event ? `<div class="iw-event">🎉 ${escapeHtml(prem.event)}</div>` : ""}
       ${prem && prem.photos.length ? `<div class="iw-photos">${prem.photos.map((u) => `<img src="${escapeHtml(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join("")}</div>` : ""}
       <div class="iw-address">📍 ${keepNumbersTogether(escapeHtml(place.address))}</div>
@@ -1295,7 +1314,7 @@ function placeCardHtml(p, distM) {
   const desc = cleanDescription(p.description);
   return `
       <div class="place-card${p.id === activePlaceId ? " active" : ""}${isPremium(p) ? " premium" : ""}" role="button" tabindex="0" data-id="${escapeHtml(String(p.id))}" aria-label="${escapeHtml(p.name)} 지도에서 보기">
-        <div class="name">${isPremium(p) ? '<span class="card-verified" title="논알콜맵 인증 가게">✅ 인증</span>' : ""}${escapeHtml(p.name)}${distM != null ? `<span class="dist">내 위치에서 ${formatDistance(distM)}</span>` : ""}</div>
+        <div class="name">${isPremium(p) ? '<span class="card-verified" title="논알콜맵 인증 가게">✅ 인증</span>' : ""}${escapeHtml(p.name)}${venueTagHtml(p)}${distM != null ? `<span class="dist">내 위치에서 ${formatDistance(distM)}</span>` : ""}</div>
         <div class="address">📍 ${escapeHtml(p.address)}</div>
         <div class="brands">
           ${(p.brands || []).map(brandTagHtml).join("")}
@@ -1431,6 +1450,13 @@ function byDemand(a, b) {
 function buildFilterChips() {
   const chips = [{ group: "all", value: "전체", label: "전체", icon: "✨" }];
 
+  // 가게 종류(바·펍·식당·카페·판매점)를 맨 앞에: 어떤 곳인지가 가장 먼저 궁금하다
+  const venueCounts = countPlaces((place) => [placeVenue(place)]);
+  VENUE_TYPES
+    .map((venue) => ({ ...venue, count: venueCounts.get(venue.id) || 0 }))
+    .filter((venue) => venue.count > 0)
+    .forEach((venue) => chips.push({ group: "venue", value: venue.id, label: venue.label, icon: venue.icon }));
+
   const kindCounts = countPlaces((place) => placeKindIds(place));
   DRINK_KINDS
     .map((kind) => ({ ...kind, count: kindCounts.get(kind.id) || 0 }))
@@ -1450,12 +1476,6 @@ function buildFilterChips() {
     .sort(byDemand)
     .forEach((region) => chips.push({ group: "region", value: region.value, label: region.label, icon: region.icon }));
 
-  const venueCounts = countPlaces((place) => [placeVenue(place)]);
-  VENUE_TYPES
-    .map((venue) => ({ ...venue, count: venueCounts.get(venue.id) || 0 }))
-    .filter((venue) => venue.count > 0)
-    .sort(byDemand)
-    .forEach((venue) => chips.push({ group: "venue", value: venue.id, label: venue.label, icon: venue.icon }));
 
   return chips;
 }

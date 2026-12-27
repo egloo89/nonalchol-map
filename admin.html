@@ -356,6 +356,13 @@
         </div>
         <div id="ch-list" style="margin-top:12px;font-size:12px;line-height:1.7;max-height:340px;overflow-y:auto"></div>
       </div>
+      <div style="background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;max-width:760px;margin-top:16px">
+        <h2 style="font-size:16px;font-weight:700;margin-bottom:6px">🏷️ 가게 종류 자동 채우기 (바·펍 / 식당 / 카페 / 판매점)</h2>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px">종류가 비어 있는 가게를 카카오 지도 업종으로 채웁니다. (술집→바·펍, 카페→카페, 음식점→식당, 마트·주류판매→판매점) 이미 정해진 가게는 건드리지 않아요.</p>
+        <button id="btn-vt-run" style="padding:10px 18px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">종류 채우기 시작</button>
+        <span id="vt-status" style="font-size:13px;color:var(--muted);margin-left:10px"></span>
+        <div id="vt-list" style="margin-top:12px;font-size:12px;line-height:1.7;max-height:260px;overflow-y:auto"></div>
+      </div>
     </section>
 
     <section id="section-owners" style="display:none">
@@ -771,6 +778,7 @@
     document.getElementById("btn-bulk-run").addEventListener("click", runBulkImport);
     document.getElementById("btn-ch-find").addEventListener("click", chFind);
     document.getElementById("btn-ch-add").addEventListener("click", chAdd);
+    document.getElementById("btn-vt-run").addEventListener("click", vtRun);
   }
 
   function bulkLog(html, color) {
@@ -853,6 +861,54 @@
   }
 
 
+
+  // ── 가게 종류: 카카오 업종 → 바·펍/식당/카페/판매점 ──
+  function kakaoVenue(p) {
+    const c = String(p.category_name || ""), g = p.category_group_code || "";
+    if (/주류|와인샵|보틀|바틀|리쿼/.test(c) && !/술집/.test(c)) return "shop";
+    if (/술집|호프|요리주점|칵테일바|와인바|이자카야|포장마차|오뎅바|\b바\b/.test(c)) return "bar";
+    if (g === "CE7" || /카페|디저트|베이커리|제과/.test(c)) return "cafe";
+    if (g === "MT1" || g === "CS2" || /마트|편의점|슈퍼/.test(c)) return "shop";
+    if (g === "FD6" || /음식점/.test(c)) return "restaurant";
+    return "";
+  }
+  function vtSearch(name, lat, lng) {
+    return new Promise((resolve) => {
+      const ps = new kakao.maps.services.Places();
+      ps.keywordSearch(name, (res, st) => resolve(st === kakao.maps.services.Status.OK ? res : []),
+        { location: new kakao.maps.LatLng(lat, lng), radius: 300, size: 5 });
+    });
+  }
+  async function vtRun() {
+    const statusEl = document.getElementById("vt-status"), listEl = document.getElementById("vt-list"), btn = document.getElementById("btn-vt-run");
+    btn.disabled = true; listEl.innerHTML = ""; statusEl.textContent = "가게 목록 읽는 중...";
+    for (let i = 0; i < 50 && typeof kakao === "undefined"; i++) await new Promise((r) => setTimeout(r, 200));
+    await new Promise((res) => kakao.maps.load(res));
+    const snap = await db.collection("places").get();
+    const todo = snap.docs.filter((d) => !["bar", "restaurant", "cafe", "shop"].includes(d.data().venueType) && typeof d.data().lat === "number");
+    const norm = (t) => String(t || "").replace(/\s+/g, "").toLowerCase();
+    const LABEL = { bar: "🍸 바·펍", restaurant: "🍽️ 식당", cafe: "☕ 카페", shop: "🏪 판매점" };
+    let ok = 0, miss = 0; const rows = [];
+    for (let i = 0; i < todo.length; i++) {
+      const d = todo[i], v = d.data();
+      let type = "";
+      try {
+        const res = await vtSearch(v.name, v.lat, v.lng);
+        const n = norm(v.name);
+        const hit = res.find((r) => norm(r.place_name) === n) || res.find((r) => norm(r.place_name).includes(n) || n.includes(norm(r.place_name)));
+        if (hit) type = kakaoVenue(hit);
+        if (type) { await db.collection("places").doc(d.id).update({ venueType: type }); ok++; }
+        else miss++;
+        rows.push(`<div style="${type ? "" : "color:#94a3b8"}">${h(v.name)} → ${type ? LABEL[type] : "못 찾음 (" + h(hit ? hit.category_name : "카카오에 없음") + ")"}</div>`);
+      } catch (e) { miss++; }
+      statusEl.textContent = `진행 ${i + 1}/${todo.length} · 채움 ${ok} · 못 찾음 ${miss}`;
+      if (i % 10 === 9) listEl.innerHTML = rows.slice().reverse().join("");
+    }
+    listEl.innerHTML = rows.slice().reverse().join("");
+    statusEl.textContent = `완료: ${ok}곳 종류 채움 · 못 찾은 곳 ${miss}곳 (못 찾은 곳은 이름·설명으로 자동 추정돼요)`;
+    btn.disabled = false;
+  }
+
   // ── 체인점 한 번에 추가: 카카오 장소 검색을 지도 칸으로 나눠 전국을 훑는다 ──
   let chFound = [];
   function chSearchRect(kw, rect) {
@@ -903,7 +959,7 @@
     chFound = hits.map((p) => {
       const pt = { lat: parseFloat(p.y), lng: parseFloat(p.x) };
       const dup = existing.some((e) => e.name === norm(p.place_name) || (typeof e.lat === "number" && chDist(pt, e) < 60 && e.name.startsWith(pre)));
-      return { name: p.place_name, address: p.road_address_name || p.address_name, phone: p.phone || "", lat: pt.lat, lng: pt.lng, url: p.place_url || "", dup };
+      return { name: p.place_name, address: p.road_address_name || p.address_name, phone: p.phone || "", lat: pt.lat, lng: pt.lng, url: p.place_url || "", venueType: kakaoVenue(p), dup };
     }).sort((a, b) => a.address.localeCompare(b.address, "ko"));
     const fresh = chFound.filter((x) => !x.dup).length;
     statusEl.textContent = `전국 ${chFound.length}곳 찾음 · 새로 등록할 곳 ${fresh}곳 · 이미 있음 ${chFound.length - fresh}곳`;
@@ -925,6 +981,7 @@
           name: x.name.slice(0, 100), address: x.address.slice(0, 200), lat: x.lat, lng: x.lng,
           brands: brands.length ? brands : ["논알콜 맥주 (종류 무관)"], description: desc,
           phone: x.phone.slice(0, 40), hours: "", addedBy: "관리자(체인 일괄등록)", source: "chain-bulk",
+          ...(x.venueType ? { venueType: x.venueType } : {}),
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         });
         x.dup = true; ok++;
