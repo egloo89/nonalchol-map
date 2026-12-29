@@ -1387,6 +1387,13 @@ function renderMarkers(filtered) {
         focusPlace(linked.id);
       } else {
         startView();
+        // 금주 기록 화면의 '근처 논알콜 가게 찾기'(/?near=1)로 들어오면 내 위치로 바로 이동
+        try {
+          if (new URL(location.href).searchParams.get("near") === "1") {
+            history.replaceState({}, "", location.pathname);
+            setTimeout(() => document.getElementById("mobile-location-btn")?.click(), 400);
+          }
+        } catch (e) {}
       }
     }, 200);
     hasFitBounds = true;
