@@ -32,6 +32,18 @@ let premiumById = new Map();
 const isPremium = (p) => !!(p && premiumById.has(String(p.id)));
 // 가게 하나를 공유한 링크(?place=가게ID)로 들어오면 그 가게를 바로 연다
 const LINKED_PLACE_ID = (() => { try { return new URL(location.href).searchParams.get("place"); } catch (e) { return null; } })();
+// ─── 찜한 가게 ───
+// 기본은 이 기기(localStorage)에 저장한다. 구글 로그인 사용자는 favs/{uid} 문서에도 저장해 폰을 바꿔도 남는다.
+// (카카오·네이버 로그인은 Firebase 인증이 아니라서 서버 규칙으로 본인 확인을 할 수 없다 → 기기에만 저장)
+const FAV_KEY = "nam_favs";
+const FAV_MAX = 500;
+let favOnly = false;
+let favIds = new Set((() => {
+  try {
+    const a = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    return Array.isArray(a) ? a.filter((x) => typeof x === "string" && x.length > 0 && x.length <= 128).slice(0, FAV_MAX) : [];
+  } catch (e) { return []; }
+})());
 let lastNonMarkerClick = 0; // NON 마커 클릭 시각 (맵 클릭 이벤트 중복 방지)
 let isMapBlocked = false;
 let scheduleMapLayout = function () {};
@@ -291,6 +303,7 @@ function hasActiveFilter() {
     || selectedFilters.brand.size > 0
     || selectedFilters.region.size > 0
     || selectedFilters.venue.size > 0
+    || favOnly
     || Boolean(currentSearch);
 }
 
@@ -341,6 +354,7 @@ function initAuth() {
   auth.onAuthStateChanged(async (user) => {
     if (user) {
       // 구글 로그인 사용자
+      syncFavsFromCloud(user.uid);
       const doc = await db.collection("users").doc(user.uid).get();
       if (doc.exists && doc.data().nickname) {
         currentUser = { uid: user.uid, nickname: doc.data().nickname, photoURL: user.photoURL || "", email: user.email || "" };
@@ -499,6 +513,82 @@ function naverLogin() {
   const btn = document.querySelector("#naverIdLogin a");
   if (btn) btn.click();
   else setAuthError("네이버 로그인을 시작할 수 없습니다.");
+}
+
+// ─── 찜한 가게: 저장·동기화 ────────────────────────
+const isFav = (id) => favIds.has(String(id));
+function saveLocalFavs() {
+  try { localStorage.setItem(FAV_KEY, JSON.stringify([...favIds])); } catch (e) {}
+}
+let favPushTimer = null;
+function pushFavsToCloud() {
+  const u = window.firebase && firebase.auth && firebase.auth().currentUser;
+  if (!u || !window.db) return;
+  clearTimeout(favPushTimer);
+  // 여러 번 연달아 눌러도 1.5초 뒤 한 번만 저장한다 (쓰기 횟수 절약)
+  favPushTimer = setTimeout(() => {
+    db.collection("favs").doc(u.uid).set({
+      ids: [...favIds].slice(0, FAV_MAX),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    }).catch((e) => console.warn("[favs] 저장 실패", e && e.code));
+  }, 1500);
+}
+// 구글 로그인 직후: 기기에 있던 찜과 서버에 있던 찜을 합친다 (읽기 1번)
+async function syncFavsFromCloud(uid) {
+  if (!window.db || !uid) return;
+  try {
+    const snap = await db.collection("favs").doc(uid).get();
+    const cloud = snap.exists && Array.isArray(snap.data().ids) ? snap.data().ids : [];
+    const before = favIds.size;
+    cloud.forEach((id) => { if (typeof id === "string" && id && id.length <= 128 && favIds.size < FAV_MAX) favIds.add(id); });
+    saveLocalFavs();
+    if (favIds.size !== cloud.length) pushFavsToCloud();
+    if (favIds.size !== before) refreshFavUI();
+  } catch (e) { console.warn("[favs] 불러오기 실패", e && e.code); }
+}
+function refreshFavUI() {
+  renderFilterBar();
+  // '찜한 가게만' 보는 중이 아니면 마커는 그대로 두고(열린 정보창 유지) 목록의 별 표시만 다시 그린다
+  if (favOnly) applyFilters();
+  else renderSidebarForView();
+}
+function toggleFav(place) {
+  const id = String(place.id);
+  if (favIds.has(id)) {
+    favIds.delete(id);
+    if (favOnly && favIds.size === 0) favOnly = false;
+  } else {
+    if (favIds.size >= FAV_MAX) { showToast(`찜은 ${FAV_MAX}곳까지 할 수 있어요.`, "error"); return isFav(id); }
+    favIds.add(id);
+    if (window.NAMStats && window.NAMStats.hit) window.NAMStats.hit("fav_add");
+    nudgeLoginForFav();
+  }
+  saveLocalFavs();
+  pushFavsToCloud();
+  refreshFavUI();
+  return isFav(id);
+}
+// 처음 찜했을 때 한 번만: 구글로 로그인하면 폰을 바꿔도 남는다고 알려 준다 (강요하지 않는다)
+function nudgeLoginForFav() {
+  if (window.firebase && firebase.auth && firebase.auth().currentUser) return;
+  try { if (localStorage.getItem("nam_fav_nudged")) { showToast("⭐ 찜했어요", "success"); return; } localStorage.setItem("nam_fav_nudged", "1"); } catch (e) {}
+  showLoginNudge("⭐ 찜했어요! 구글로 로그인하면 폰을 바꿔도 찜한 가게가 그대로 남아요.");
+}
+function showLoginNudge(text) {
+  let el = document.getElementById("login-nudge");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "login-nudge";
+    el.setAttribute("role", "status");
+    el.innerHTML = `<span class="ln-text"></span><div class="ln-btns"><button type="button" class="ln-later">나중에</button><button type="button" class="ln-login">로그인</button></div>`;
+    document.body.appendChild(el);
+    el.querySelector(".ln-later").addEventListener("click", () => el.classList.remove("show"));
+    el.querySelector(".ln-login").addEventListener("click", () => { el.classList.remove("show"); openAuthModal(); });
+  }
+  el.querySelector(".ln-text").textContent = text;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 9000);
 }
 
 // ─── 외부 로그인(카카오/네이버) 사용자 상태 ────────
@@ -1239,6 +1329,15 @@ function renderMarkers(filtered) {
       closeInfoWindow();
     });
 
+    infoEl.querySelector(".iw-fav")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      kakao.maps.event.preventMap();
+      const on = toggleFav(place);
+      const b = e.currentTarget;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = on ? "★ 찜함" : "☆ 찜하기";
+    });
     infoEl.querySelector(".iw-share")?.addEventListener("click", (e) => {
       e.stopPropagation();
       kakao.maps.event.preventMap();
@@ -1321,7 +1420,8 @@ function buildInfoWindowContent(place) {
       ${place.hours ? `<div class="iw-meta">🕐 ${escapeHtml(place.hours)}</div>` : ""}
       <a href="${naverUrl}" target="_blank" rel="noopener" class="btn-naver-map">네이버맵 바로가기</a>
       <div class="iw-actions">
-        <button type="button" class="iw-share" data-id="${escapeHtml(place.id)}">📤 이 가게 공유</button>
+        <button type="button" class="iw-fav${isFav(place.id) ? " on" : ""}" data-id="${escapeHtml(place.id)}" aria-pressed="${isFav(place.id)}">${isFav(place.id) ? "★ 찜함" : "☆ 찜하기"}</button>
+        <button type="button" class="iw-share" data-id="${escapeHtml(place.id)}">📤 공유</button>
         <button type="button" class="iw-report" data-id="${escapeHtml(place.id)}">⚠️ 정보가 달라요</button>
       </div>
       <a class="iw-owner" href="${escapeHtml(ownerMailto(place))}">사장님이세요? 가게 홍보 문의 →</a>
@@ -1345,7 +1445,7 @@ function placeCardHtml(p, distM) {
   const desc = cleanDescription(p.description);
   return `
       <div class="place-card${p.id === activePlaceId ? " active" : ""}${isPremium(p) ? " premium" : ""}" role="button" tabindex="0" data-id="${escapeHtml(String(p.id))}" aria-label="${escapeHtml(p.name)} 지도에서 보기">
-        <div class="name">${isPremium(p) ? '<span class="card-verified" title="논알콜맵 인증 가게">✅ 인증</span>' : ""}${escapeHtml(p.name)}${venueTagHtml(p)}${distM != null ? `<span class="dist">내 위치에서 ${formatDistance(distM)}</span>` : ""}</div>
+        <div class="name">${isFav(p.id) ? '<span class="card-fav" title="찜한 가게" aria-label="찜한 가게">★</span>' : ""}${isPremium(p) ? '<span class="card-verified" title="논알콜맵 인증 가게">✅ 인증</span>' : ""}${escapeHtml(p.name)}${venueTagHtml(p)}${distM != null ? `<span class="dist">내 위치에서 ${formatDistance(distM)}</span>` : ""}</div>
         <div class="address">📍 ${escapeHtml(p.address)}</div>
         <div class="brands">
           ${(p.brands || []).map(brandTagHtml).join("")}
@@ -1480,6 +1580,7 @@ function byDemand(a, b) {
 
 function buildFilterChips() {
   const chips = [{ group: "all", value: "전체", label: "전체", icon: "✨" }];
+  if (favIds.size > 0) chips.push({ group: "fav", value: "1", label: `찜한 가게 ${favIds.size}`, icon: "⭐" });
 
   // 가게 종류(바·펍·식당·카페·판매점)를 맨 앞에: 어떤 곳인지가 가장 먼저 궁금하다
   const venueCounts = countPlaces((place) => [placeVenue(place)]);
@@ -1513,8 +1614,9 @@ function buildFilterChips() {
 
 function chipIsActive(chip) {
   if (chip.group === "all") {
-    return selectedFilters.kind.size + selectedFilters.brand.size + selectedFilters.region.size + selectedFilters.venue.size === 0;
+    return selectedFilters.kind.size + selectedFilters.brand.size + selectedFilters.region.size + selectedFilters.venue.size === 0 && !favOnly;
   }
+  if (chip.group === "fav") return favOnly;
   return selectedFilters[chip.group]?.has(chip.value);
 }
 
@@ -1549,9 +1651,12 @@ function toggleFilterChip(group, value) {
     selectedFilters.brand.clear();
     selectedFilters.region.clear();
     selectedFilters.venue.clear();
+    favOnly = false;
     currentSearch = "";
     const input = document.getElementById("search-input");
     if (input) input.value = "";
+  } else if (group === "fav") {
+    favOnly = !favOnly;
   } else if (selectedFilters[group].has(value)) {
     selectedFilters[group].delete(value);
   } else {
@@ -1566,8 +1671,8 @@ function syncFilterChipStates() {
     const group = button.dataset.group;
     const value = button.dataset.value;
     const active = group === "all"
-      ? selectedFilters.kind.size + selectedFilters.brand.size + selectedFilters.region.size + selectedFilters.venue.size === 0
-      : selectedFilters[group].has(value);
+      ? selectedFilters.kind.size + selectedFilters.brand.size + selectedFilters.region.size + selectedFilters.venue.size === 0 && !favOnly
+      : group === "fav" ? favOnly : selectedFilters[group].has(value);
     button.classList.toggle("active", active);
   });
 }
@@ -1631,7 +1736,8 @@ function getFilteredPlaces() {
     const matchesBrand = selectedFilters.brand.size === 0 || (place.brands || []).some((brand) => selectedFilters.brand.has(brand));
     const matchesRegion = selectedFilters.region.size === 0 || selectedFilters.region.has(placeRegion(place));
     const matchesVenue = selectedFilters.venue.size === 0 || selectedFilters.venue.has(placeVenue(place));
-    return matchesKind && matchesBrand && matchesRegion && matchesVenue && placeMatchesSearch(place, currentSearch);
+    const matchesFav = !favOnly || favIds.has(String(place.id));
+    return matchesKind && matchesBrand && matchesRegion && matchesVenue && matchesFav && placeMatchesSearch(place, currentSearch);
   });
 }
 
@@ -1665,6 +1771,7 @@ function updateFilterStatus(shownCount) {
     const venue = VENUE_TYPES.find((item) => item.id === id);
     if (venue) parts.push(`<span class="fs-tag">${venue.icon} ${escapeHtml(venue.label)}</span>`);
   });
+  if (favOnly) parts.push(`<span class="fs-tag">⭐ 찜한 가게</span>`);
   if (currentSearch) parts.push(`<span class="fs-tag">🔍 "${escapeHtml(currentSearch)}"</span>`);
 
   el.innerHTML = `
@@ -1681,6 +1788,7 @@ function clearFilters() {
   selectedFilters.brand.clear();
   selectedFilters.region.clear();
   selectedFilters.venue.clear();
+  favOnly = false;
   currentSearch = "";
   const input = document.getElementById("search-input");
   if (input) input.value = "";
@@ -2076,7 +2184,8 @@ function initReportModal() {
       });
 
       closeReportModal();
-      if (window.NAMSupport && window.NAMSupport.thanks) window.NAMSupport.thanks();
+      if (!currentUser) showLoginNudge("제보 고마워요! 🙏 다음엔 로그인하고 제보하면 닉네임이 제보자로 남아요.");
+      else if (window.NAMSupport && window.NAMSupport.thanks) window.NAMSupport.thanks();
       else showToast("제보 완료! 관리자 확인 후 지도에 표시됩니다. 🙏", "success");
     } catch (err) {
       console.error(err);

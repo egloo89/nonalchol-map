@@ -212,6 +212,16 @@ service cloud.firestore {
       allow list, write: if isOperator();
     }
 
+    // 찜한 가게: 구글 로그인 본인만. 가게 ID 목록(최대 500개)과 저장 시각만 허용.
+    match /favs/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ids', 'updatedAt'])
+        && request.resource.data.ids is list
+        && request.resource.data.ids.size() <= 500
+        && request.resource.data.updatedAt == request.time;
+    }
+
     // 유저 정보: 본인만 읽기/쓰기
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;

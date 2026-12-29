@@ -123,9 +123,46 @@
     } catch (e) {}
   }
 
+  // ─── 전면(비네트) 광고는 '지도 앱으로 가기' 링크에서만, 3번 누를 때 1번만 대상이 되게 한다 ───
+  // 애드센스 공식 기능: 링크에 data-google-vignette="false" 가 있으면 그 클릭에는 전면 광고를 띄우지 않는다.
+  // 실제로 뜰지·간격(3~5분)은 애드센스 설정과 구글이 정한다. 우리는 대상이 되는 클릭을 줄이기만 한다.
+  // 광고 없애기 구매자는 모든 링크에서 전면 광고를 끈다.
+  var VG_KEY = "nam_vg_n";
+  var MAP_LINK_RE = /^https?:\/\/(map\.naver\.com|m\.map\.naver\.com|naver\.me|map\.kakao\.com|place\.map\.kakao\.com|kko\.to|maps\.app\.goo\.gl|maps\.google\.[a-z.]+|(www\.)?google\.[a-z.]+\/maps|goo\.gl\/maps)/i;
+  function isMapLink(a) { return !!(a && a.href && MAP_LINK_RE.test(a.href)); }
+  function noVignette(a) { a.setAttribute("data-google-vignette", "false"); }
+  function decideVignette(a) {
+    if (!a || a.tagName !== "A" || a._namVg) return;
+    a._namVg = true; // 한 번의 클릭에 pointerdown·keydown·click 이 겹쳐도 한 번만 센다
+    setTimeout(function () { a._namVg = false; }, 800);
+    if (adFree() || !isMapLink(a)) { noVignette(a); return; }
+    var n = 0;
+    try { n = (parseInt(sessionStorage.getItem(VG_KEY) || "0", 10) || 0) + 1; sessionStorage.setItem(VG_KEY, String(n)); } catch (e) { n = 3; }
+    if (n % 3 === 0) a.removeAttribute("data-google-vignette");
+    else noVignette(a);
+  }
+  // 새로 그려지는 링크(가게 정보창 등)는 기본으로 전면 광고 대상에서 뺀다
+  function markAll(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.tagName === "A") noVignette(root);
+    root.querySelectorAll("a[href]").forEach(noVignette);
+  }
+  function initVignetteGate() {
+    markAll(document.body);
+    try {
+      new MutationObserver(function (list) {
+        list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) markAll(n); }); });
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    var pick = function (e) { decideVignette(e.target && e.target.closest ? e.target.closest("a[href]") : null); };
+    window.addEventListener("pointerdown", pick, true);
+    window.addEventListener("keydown", function (e) { if (e.key === "Enter") pick(e); }, true);
+    window.addEventListener("click", pick, true);
+  }
+
   window.NAMAds = { removeAds: startRemove, isAdFree: adFree };
 
-  function init() { placeAd(); syncPurchase(); }
+  function init() { initVignetteGate(); placeAd(); syncPurchase(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
