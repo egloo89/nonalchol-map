@@ -55,9 +55,12 @@
   var isTwa = false;
   try {
     var sp = new URLSearchParams(location.search);
-    if (sp.get("src") === "twa" || (document.referrer || "").indexOf("android-app://com.blackbay.nonalcoholmap") === 0) {
+    var src = sp.get("src") || "";
+    if (src === "twa" || src === "twa-w1" || (document.referrer || "").indexOf("android-app://com.blackbay.nonalcoholmap") === 0) {
       sessionStorage.setItem("nam_twa", "1");
     }
+    // 위젯 기능이 들어간 앱 버전(1.1.0~)은 시작 주소를 ?src=twa-w1 로 연다 → 금주 화면의 '위젯 추가' 버튼을 켠다
+    if (src === "twa-w1" || sp.get("wv") === "1") sessionStorage.setItem("nam_widget_v", "1");
     isTwa = sessionStorage.getItem("nam_twa") === "1";
   } catch (e) {}
   if (isTwa) document.documentElement.classList.add("is-twa");

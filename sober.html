@@ -346,20 +346,21 @@
   // ─── 홈 화면 위젯 ───
   // 앱(안드로이드)에 위젯이 들어간 버전이면 앱이 이 주소를 받아 위젯을 홈 화면에 고정한다.
   function isTwa() { try { return sessionStorage.getItem("nam_twa") === "1" || /[?&]src=twa/.test(location.search); } catch (e) { return false; } }
-  function appWidgetReady() { try { return sessionStorage.getItem("nam_widget_v") === "1" || /[?&]wv=1/.test(location.search); } catch (e) { return false; } }
-  try { if (/[?&]wv=1/.test(location.search)) sessionStorage.setItem("nam_widget_v", "1"); if (/[?&]src=twa/.test(location.search)) sessionStorage.setItem("nam_twa", "1"); } catch (e) {}
+  function appWidgetReady() { try { return sessionStorage.getItem("nam_widget_v") === "1" || /[?&](wv=1|src=twa-w1)/.test(location.search); } catch (e) { return false; } }
+  try { if (/[?&](wv=1|src=twa-w1)/.test(location.search)) sessionStorage.setItem("nam_widget_v", "1"); if (/[?&]src=twa/.test(location.search)) sessionStorage.setItem("nam_twa", "1"); } catch (e) {}
   function widgetUrl(action) {
     var st = startTs();
     return "nonalcoholmap://widget?action=" + action + "&start=" + st + "&best=" + Math.max(num(K.best, 0), st ? Date.now() - st : 0);
   }
   function syncWidget() {
-    // 위젯이 있는 앱 버전에서만: 시작일이 바뀌면 위젯도 바로 바뀌게 알려 준다 (화면 이동 없음)
-    if (!isTwa() || !appWidgetReady()) return;
-    try { var f = document.createElement("iframe"); f.style.display = "none"; f.src = widgetUrl("sync"); document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1500); } catch (e) {}
+    // 위젯을 홈 화면에 올린 적이 있을 때만: 시작일이 바뀌면 위젯도 바로 바뀌게 앱에 알려 준다.
+    // (버튼을 누른 직후에만 불리므로 브라우저가 앱 주소 열기를 막지 않는다. 화면은 그대로 남는다)
+    if (!isTwa() || !appWidgetReady() || get("nam_widget_pinned") !== "1") return;
+    try { location.href = widgetUrl("sync"); } catch (e) {}
   }
   $("b-widget").addEventListener("click", function () {
     stats("sober_widget_click");
-    if (isTwa() && appWidgetReady()) { location.href = widgetUrl("pin"); return; }
+    if (isTwa() && appWidgetReady()) { set("nam_widget_pinned", "1"); location.href = widgetUrl("pin"); return; }
     if (isTwa()) { toast("위젯은 곧 앱 업데이트로 추가돼요. 조금만 기다려 주세요!"); return; }
     toast("위젯은 논알콜맵 안드로이드 앱에서 쓸 수 있어요");
     setTimeout(function () { location.href = "https://play.google.com/store/apps/details?id=com.blackbay.nonalcoholmap"; }, 1200);
