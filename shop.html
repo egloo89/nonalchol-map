@@ -22,227 +22,80 @@
   <script src="shop-world.js"></script>
   <script src="analytics.js"></script>
   <style>
-    :root {
-      --primary: #2563eb;
-      --accent: #16a34a;
-      --bg: #f4f6fb;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --coupang: #ff5722;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Pretendard", -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      -webkit-text-size-adjust: 100%;
-    }
-    .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px 60px; }
-
-    /* ── 헤더 ── */
-    header {
-      text-align: center;
-      padding: 28px 16px 22px;
-      background: linear-gradient(135deg, #2563eb 0%, #16a34a 100%);
-      color: #fff;
-      border-radius: 0 0 24px 24px;
-      margin-bottom: 20px;
-    }
-    header .logo {
-      width: 64px; height: 64px;
-      border-radius: 16px;
-      margin: 0 auto 12px;
-      display: block;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
-    }
-    header h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
-    header p { font-size: 13.5px; opacity: 0.92; }
-    .back-link {
-      display: inline-flex; align-items: center; gap: 4px;
-      margin-top: 14px;
-      background: rgba(255,255,255,0.18);
-      color: #fff; text-decoration: none;
-      padding: 8px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 600;
-      backdrop-filter: blur(4px);
-    }
-    .back-link:active { transform: scale(0.97); }
-
-    /* ── 카테고리 ── */
-    .cat { margin-bottom: 30px; }
-    .cat-title {
-      display: flex; align-items: center; gap: 9px;
-      font-size: 17px; font-weight: 800;
-      color: #fff;
-      margin: 0 0 14px;
-      padding: 13px 16px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #2563eb 0%, #16a34a 100%);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-    }
-    .cat-title .emoji { font-size: 21px; }
-    .cat-title .count {
-      margin-left: auto;
-      font-size: 12px; font-weight: 700;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.25);
-      padding: 3px 11px; border-radius: 999px;
-    }
-
-    /* ── 상품 목록: 가로로 긴 줄을 같은 폭으로 쭉 쌓는다 ── */
-    .grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .product {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      padding: 10px 12px 10px 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      text-decoration: none;
-      color: inherit;
-      transition: transform 0.12s, box-shadow 0.12s;
-    }
-    .product:active { transform: scale(0.99); }
-    @media (hover: hover) {
-      .product:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.08); transform: translateY(-1px); }
-    }
-    .product:focus-visible {
-      outline: 2px solid var(--primary);
-      outline-offset: 3px;
-    }
-
-    /* 번호 */
-    .product .num {
-      flex: 0 0 auto;
-      min-width: 30px;
-      height: 30px;
-      padding: 0 6px;
-      border-radius: 999px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
-    }
-
-    /* 이미지: 모든 줄이 같은 크기. 원본이 작아서 크게 늘리지 않는다 */
-    .product .thumb {
-      flex: 0 0 auto;
-      width: 112px;
-      aspect-ratio: 5 / 4;
-      border-radius: 12px;
-      background: #fff;
-      border: 1px solid #f1f3f7;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-    }
-    .product .thumb img {
-      width: 100%; height: 100%;
-      object-fit: contain;
-    }
-    /* 쿠팡 배너(240×480: 로고·상품·이름·버튼이 세로로 든 이미지)는 상품 사진 부분만 보이게 자른다 */
-    .product .thumb img.banner {
-      object-fit: cover;
-      object-position: center 24%;
-    }
-    .product .thumb .ph { font-size: 38px; opacity: 0.55; }
-
-    .product .body {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex; flex-direction: column;
-      gap: 4px;
-    }
-    .product .name {
-      font-size: 14.5px; font-weight: 600;
-      line-height: 1.4;
-      word-break: keep-all;
-      overflow-wrap: break-word;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .product .price {
-      font-size: 15px;
-      font-weight: 800;
-      color: #111827;
-      letter-spacing: -0.01em;
-    }
-    .product .buy {
-      align-self: flex-start;
-      margin-top: 2px;
-      background: var(--coupang);
-      color: #fff;
-      font-size: 12.5px; font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-    @media (min-width: 560px) {
-      .product { gap: 16px; padding: 12px 16px 12px 12px; }
-      .product .thumb { width: 150px; }
-      .product .name { font-size: 15.5px; }
-    }
-
-    .store-switch { display: block; margin: 0 auto 12px; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .product.amazon .buy { background: #f59e0b; }
-    .product.amazon .thumb .ph { font-size: 40px; }
-    /* ── 면책 고지 ── */
-    .disclosure {
-      margin-top: 8px;
-      background: #fff8e1;
-      border: 1px solid #ffe0a3;
-      color: #8a6d3b;
-      font-size: 12px;
-      line-height: 1.6;
-      padding: 13px 15px;
-      border-radius: 12px;
-      text-align: center;
-    }
-
+    :root { --ink:#0f172a; --muted:#64748b; --line:#e8ebf2; --bg:#f6f7fb; --card:#fff; --brand:#2563eb; --hot:#f97316; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; background:var(--bg); color:var(--ink); }
+    body { font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif; line-height:1.45; word-break:keep-all; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; }
+    .top { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+    .top-in { max-width:1080px; margin:0 auto; padding:calc(10px + env(safe-area-inset-top)) 14px 0; }
+    .bar { display:flex; align-items:center; gap:10px; }
+    .back-link { flex-shrink:0; width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; color:var(--ink); background:#f1f3f8; }
+    .bar h1 { font-size:18px; margin:0; letter-spacing:-.02em; flex:1; min-width:0; }
+    .bar h1 small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; font-weight:500; color:var(--muted); letter-spacing:0; }
+    .store-switch { flex-shrink:0; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:7px 12px; font-size:12.5px; font-weight:700; font-family:inherit; cursor:pointer; }
+    .chips { display:flex; gap:7px; overflow-x:auto; padding:10px 0 11px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+    .chips::-webkit-scrollbar { display:none; }
+    .chip { flex:0 0 auto; border:1px solid var(--line); background:#fff; color:#334155; border-radius:999px; padding:8px 13px; font-size:13.5px; font-weight:700; font-family:inherit; cursor:pointer; white-space:nowrap; }
+    .chip b { font-weight:600; color:var(--muted); margin-left:3px; font-size:12px; }
+    .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+    .chip.on b { color:#cbd5e1; }
+    .wrap { max-width:1080px; margin:0 auto; padding:12px 14px 30px; }
+    .disclosure { font-size:11.5px; color:#8a6d3b; background:#fff8e6; border:1px solid #fde7b0; border-radius:10px; padding:8px 12px; margin:0 0 12px; text-align:center; }
+    .sec { margin:6px 0 22px; scroll-margin-top:120px; }
+    .sec-h { display:flex; align-items:baseline; gap:8px; margin:0 2px 10px; }
+    .sec-h h2 { font-size:17px; margin:0; letter-spacing:-.02em; }
+    .sec-h span { font-size:12.5px; color:var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    @media (min-width:640px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; } }
+    @media (min-width:900px) { .grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; } }
+    .product { position:relative; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; text-decoration:none; color:inherit; transition:transform .15s, box-shadow .15s; }
+    .product:hover { transform:translateY(-2px); box-shadow:0 8px 22px rgba(15,23,42,.08); }
+    .thumb { aspect-ratio:1/1; background:#fff; display:flex; align-items:center; justify-content:center; border-bottom:1px solid #f1f3f8; }
+    .thumb img { width:100%; height:100%; object-fit:contain; padding:8px; }
+    .thumb .ph { font-size:42px; }
+    .best { position:absolute; top:8px; left:8px; background:var(--hot); color:#fff; font-size:11px; font-weight:800; border-radius:6px; padding:3px 7px; }
+    .body { padding:9px 10px 11px; display:flex; flex-direction:column; gap:4px; flex:1; }
+    .name { font-size:13.5px; font-weight:600; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.7em; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:auto; }
+    .price { font-size:15px; font-weight:800; letter-spacing:-.01em; }
+    .buy { font-size:11.5px; font-weight:700; color:var(--brand); white-space:nowrap; }
+    .product.amazon .price { font-size:12px; font-weight:600; color:var(--muted); }
+    .empty { text-align:center; color:var(--muted); padding:30px 0; }
+    .shop-guide { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-top:10px; font-size:14px; color:#334155; }
+    .shop-guide h2 { font-size:16px; margin:0 0 8px; } .shop-guide h3 { font-size:14.5px; margin:14px 0 4px; } .shop-guide p { margin:0 0 6px; line-height:1.65; }
+    .site-links { color:var(--muted); } .site-links a { color:var(--muted); }
+    @media (prefers-reduced-motion: reduce) { .product { transition:none; } .product:hover { transform:none; } }
   </style>
 </head>
 <body>
-  <header>
-    <img src="icon-512.png" alt="논알콜맵" class="logo" />
-    <h1>🛒 논알콜 음료 구입</h1>
-    <p>엄선한 논알콜 맥주·사와·하이볼·제로 탄산·와인을 쿠팡에서 바로 구매하세요</p>
-    <a href="/" class="back-link">← 지도로 돌아가기</a>
-  </header>
+  <div class="top">
+    <div class="top-in">
+      <div class="bar">
+        <a href="/" class="back-link" aria-label="지도로 돌아가기">←</a>
+        <h1>논알콜 음료 구입<small id="shop-sub">엄선한 논알콜 음료 · 쿠팡 바로 주문</small></h1>
+        <button type="button" id="store-switch" class="store-switch"></button>
+      </div>
+      <nav class="chips" id="chips" aria-label="종류 고르기"></nav>
+    </div>
+  </div>
 
   <div class="wrap">
-    <button type="button" id="store-switch" class="store-switch"></button>
+    <div class="disclosure" id="coupang-disclosure">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
     <div id="amazon-wrap" style="display:none">
       <div id="amazon-list"></div>
       <div class="disclosure" id="amazon-disclosure" style="display:none">As an Amazon Associate, NonAlcohol Map earns from qualifying purchases.</div>
     </div>
     <div id="shop-list">
       <!-- STATIC_LIST_START : JS가 상품 목록을 그리기 전(검색로봇·JS 꺼진 방문자)에 보이는 정적 목록. seo-src/build_static_lists.py -->
-<section class="cat"><div class="cat-title" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);"><span class="emoji">⭐</span><span>인기 추천</span><span class="count">1개</span></div><div class="grid"><a class="product has-img" href="https://link.coupang.com/a/eMK0hJaNHw" target="_blank" rel="noopener sponsored" aria-label="1번. 산토리 논알콜 레몬사와 플러스 (일본) 350ml 24개. 쿠팡에서 구매하기"><span class="num">1</span><div class="thumb"><img src="https://image12.coupangcdn.com/image/affiliate/banner/6fee5252c61d69d04a313dd5483fecab@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">산토리 논알콜 레몬사와 플러스 (일본) 350ml 24개</div><div class="buy">구매하기 →</div></div></a></div></section>
-      <section class="cat"><div class="cat-title" style="background: linear-gradient(135deg, #ca8a04 0%, #a16207 100%);"><span class="emoji">🍺</span><span>논알콜 맥주</span><span class="count">1개</span></div><div class="grid"><a class="product has-img" href="https://link.coupang.com/a/iIUXCycNUq" target="_blank" rel="noopener sponsored" aria-label="2번. 비트버거 드라이브 제로 무알콜 몰트 비어 330ml 12개, 151,210원. 쿠팡에서 구매하기"><span class="num">2</span><div class="thumb"><img src="https://t5c.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/ebf5/7ab2c0b13566d246f62c388e125e321ac9853d292b5d61c8aadd178400dc.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">비트버거 드라이브 제로 무알콜 몰트 비어 330ml 12개</div><div class="price">151,210원</div><div class="buy">구매하기 →</div></div></a></div></section>
-      <section class="cat"><div class="cat-title" style="background: linear-gradient(135deg, #65a30d 0%, #4d7c0f 100%);"><span class="emoji">🍋</span><span>논알콜 사와</span><span class="count">1개</span></div><div class="grid"><a class="product has-img" href="https://link.coupang.com/a/eMKXoI5564" target="_blank" rel="noopener sponsored" aria-label="3번. 아사히 스타일 밸런스 논알콜 사워 7종 세트 350ml 20개. 쿠팡에서 구매하기"><span class="num">3</span><div class="thumb"><img src="https://img4a.coupangcdn.com/image/affiliate/banner/2d9356a79d03eecb905a5d8dfc1c810d@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">아사히 스타일 밸런스 논알콜 사워 7종 세트 350ml 20개</div><div class="buy">구매하기 →</div></div></a></div></section>
-      <section class="cat"><div class="cat-title" style="background: linear-gradient(135deg, #b45309 0%, #92400e 100%);"><span class="emoji">🥃</span><span>하이볼·제로 탄산</span><span class="count">6개</span></div><div class="grid"><a class="product has-img" href="https://link.coupang.com/a/iIU0GCtn8C" target="_blank" rel="noopener sponsored" aria-label="4번. 메가커피 콜롬보 하이볼 논알콜 위스키향 시럽 700ml, 24,900원. 쿠팡에서 구매하기"><span class="num">4</span><div class="thumb"><img src="https://t5a.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/3b08/96f34e44f446cbf207021cb369a97b370219fa23bbb4c47d1f946988c360.jpeg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">메가커피 콜롬보 하이볼 논알콜 위스키향 시럽 700ml</div><div class="price">24,900원</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/iIUVSoPwOG" target="_blank" rel="noopener sponsored" aria-label="5번. 클룹 오프아워 라임브리즈 350ml 6개, 10,280원. 쿠팡에서 구매하기"><span class="num">5</span><div class="thumb"><img src="https://t2c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/53119215622157-8a60fb62-8497-4a42-9c56-981130cd9655.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">클룹 오프아워 라임브리즈 350ml 6개</div><div class="price">10,280원</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/iIUXr98XL2" target="_blank" rel="noopener sponsored" aria-label="6번. 클룹 오프아워 자몽피즈 350ml 6개, 10,280원. 쿠팡에서 구매하기"><span class="num">6</span><div class="thumb"><img src="https://thumbnail12.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2026/08/26/11/5/883f239a-0f17-478f-aec0-6d9b35381d04.png" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">클룹 오프아워 자몽피즈 350ml 6개</div><div class="price">10,280원</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/iIUVnA7P7Q" target="_blank" rel="noopener sponsored" aria-label="7번. 싱하 라임레몬 소다 제로 355ml 6개, 7,980원. 쿠팡에서 구매하기"><span class="num">7</span><div class="thumb"><img src="https://thumbnail9.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2026/07/31/16/8/43e3916b-4d91-495e-b8ac-abff8a6312cc.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">싱하 라임레몬 소다 제로 355ml 6개</div><div class="price">7,980원</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/iIU0txvpwi" target="_blank" rel="noopener sponsored" aria-label="8번. 싱하 레몬 소다 제로 355ml 6개, 6,840원. 쿠팡에서 구매하기"><span class="num">8</span><div class="thumb"><img src="https://thumbnail10.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2026/07/31/16/2/deb6d30f-0416-4270-b51e-6feacd31f909.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">싱하 레몬 소다 제로 355ml 6개</div><div class="price">6,840원</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/iIUZGJSvq8" target="_blank" rel="noopener sponsored" aria-label="9번. 피버트리 프리미엄 진저비어 200ml 6개, 16,500원. 쿠팡에서 구매하기"><span class="num">9</span><div class="thumb"><img src="https://t1c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2024/07/22/17/1/2147ac9c-4614-4f88-b230-f39ffbc7e372.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">피버트리 프리미엄 진저비어 200ml 6개</div><div class="price">16,500원</div><div class="buy">구매하기 →</div></div></a></div></section>
-      <section class="cat"><div class="cat-title" style="background: linear-gradient(135deg, #9333ea 0%, #6b21a8 100%);"><span class="emoji">⭐</span><span>인기 논알콜 와인 추천</span><span class="count">5개</span></div><div class="grid"><a class="product has-img" href="https://link.coupang.com/a/eMK4i5Gjv2" target="_blank" rel="noopener sponsored" aria-label="10번. 산토리 논알콜 스파클링 휴일 레드 350ml 24개. 쿠팡에서 구매하기"><span class="num">10</span><div class="thumb"><img src="https://img1c.coupangcdn.com/image/affiliate/banner/bd3f2d9799ad3cba53e5e45a72f2716e@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">산토리 논알콜 스파클링 휴일 레드 350ml 24개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLa4t96Ae" target="_blank" rel="noopener sponsored" aria-label="11번. 도넬리 스카글리에티 무알콜 스파클링 비앙코 750ml. 쿠팡에서 구매하기"><span class="num">11</span><div class="thumb"><img src="https://img2c.coupangcdn.com/image/affiliate/banner/f7e214d99002270b2032fd5a372e965b@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">도넬리 스카글리에티 무알콜 스파클링 비앙코 750ml</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLCGFhctM" target="_blank" rel="noopener sponsored" aria-label="12번. 르뱅 샤르도네 프랑스 무알콜 화이트 750ml. 쿠팡에서 구매하기"><span class="num">12</span><div class="thumb"><img src="https://image13.coupangcdn.com/image/affiliate/banner/24fc86b150b62b7851478c0e152aa0cb@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">르뱅 샤르도네 프랑스 무알콜 화이트 750ml</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMK21ge2iy" target="_blank" rel="noopener sponsored" aria-label="13번. 여왕의 논아르 화이트 (샤르도네) 350ml 4개. 쿠팡에서 구매하기"><span class="num">13</span><div class="thumb"><img src="https://img3c.coupangcdn.com/image/affiliate/banner/1e7b3888df0a7628f8f9eee514d78cae@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">여왕의 논아르 화이트 (샤르도네) 350ml 4개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eML1rkOAFw" target="_blank" rel="noopener sponsored" aria-label="14번. 알랭밀리아 샤르도네 화이트 330ml. 쿠팡에서 구매하기"><span class="num">14</span><div class="thumb"><img src="https://img5a.coupangcdn.com/image/affiliate/banner/b4200d7ac1c2105a2fbe934e7bd904dc@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">알랭밀리아 샤르도네 화이트 330ml</div><div class="buy">구매하기 →</div></div></a></div></section>
-      <section class="cat"><div class="cat-title" style="background: linear-gradient(135deg, #be123c 0%, #881337 100%);"><span class="emoji">🍷</span><span>논알콜 와인</span><span class="count">9개</span></div><div class="grid"><a class="product has-img" href="https://link.coupang.com/a/eMK6fmjlgi" target="_blank" rel="noopener sponsored" aria-label="15번. 산토리 논알콜 스파클링 와인의 휴일 레드 350ml. 쿠팡에서 구매하기"><span class="num">15</span><div class="thumb"><img src="https://image3.coupangcdn.com/image/affiliate/banner/bd3f2d9799ad3cba53e5e45a72f2716e@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">산토리 논알콜 스파클링 와인의 휴일 레드 350ml</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLbXDy67E" target="_blank" rel="noopener sponsored" aria-label="16번. 도넬리 스카글리에티 무알콜 스파클링 비앙코 750ml 2개. 쿠팡에서 구매하기"><span class="num">16</span><div class="thumb"><img src="https://img2a.coupangcdn.com/image/affiliate/banner/7d3331528dc50bb0cdd556474014ea96@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">도넬리 스카글리에티 무알콜 스파클링 비앙코 750ml 2개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLgvKjvMG" target="_blank" rel="noopener sponsored" aria-label="17번. 오비티스카운트 무알콜 스파클링 포도주스 레드. 쿠팡에서 구매하기"><span class="num">17</span><div class="thumb"><img src="https://image14.coupangcdn.com/image/affiliate/banner/2e0d92b547f198b3e9cbed14e4e5cab7@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">오비티스카운트 무알콜 스파클링 포도주스 레드</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/iIUZVOnv4K" target="_blank" rel="noopener sponsored" aria-label="18번. 오비티스카운트 무알콜 스파클링 포도주스 화이트, 14,900원. 쿠팡에서 구매하기"><span class="num">18</span><div class="thumb"><img src="https://thumbnail10.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/image_audit/stage/manual/c046afc98961cef6b66a90b54c2913e0710a978cdd429cdc105a215caf2f_1785920539412.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">오비티스카운트 무알콜 스파클링 포도주스 화이트</div><div class="price">14,900원</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLi5Y92kK" target="_blank" rel="noopener sponsored" aria-label="19번. 벤돔 페틸런트 유기농 스파클링 와인 클래식 750ml. 쿠팡에서 구매하기"><span class="num">19</span><div class="thumb"><img src="https://img2c.coupangcdn.com/image/affiliate/banner/06a70fc0fc64b29ef85c5a49550458ea@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">벤돔 페틸런트 유기농 스파클링 와인 클래식 750ml</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLrrT9yzk" target="_blank" rel="noopener sponsored" aria-label="20번. 게르슈타커 크리스트킨들스 글뤼펀쉬 뱅쇼 1L. 쿠팡에서 구매하기"><span class="num">20</span><div class="thumb"><img src="https://image2.coupangcdn.com/image/affiliate/banner/2fd141057a1810e0bed7397749b8c852@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">게르슈타커 크리스트킨들스 글뤼펀쉬 뱅쇼 1L</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLsxWLZIa" target="_blank" rel="noopener sponsored" aria-label="21번. 게르슈타커 글뤼펀쉬 뱅쇼 1L 2개. 쿠팡에서 구매하기"><span class="num">21</span><div class="thumb"><img src="https://image14.coupangcdn.com/image/affiliate/banner/1a3f3fbddf2c720488a5a85274e103e4@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">게르슈타커 글뤼펀쉬 뱅쇼 1L 2개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLtLY8ylw" target="_blank" rel="noopener sponsored" aria-label="22번. 게르슈타커 글뤼펀쉬 뱅쇼 1L 3개. 쿠팡에서 구매하기"><span class="num">22</span><div class="thumb"><img src="https://image9.coupangcdn.com/image/affiliate/banner/f7a3ef5122ee285e8bc2c3955bdcf631@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">게르슈타커 글뤼펀쉬 뱅쇼 1L 3개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/iIU0a9NpDM" target="_blank" rel="noopener sponsored" aria-label="23번. 알랭밀리아 메를로 레드 330ml, 14,500원. 쿠팡에서 구매하기"><span class="num">23</span><div class="thumb"><img src="https://t5a.coupangcdn.com/thumbnails/remote/212x212ex/image/rs_quotation_api/nxbozufn/84ab5abb203f4b958133e79d4550f8b6.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">알랭밀리아 메를로 레드 330ml</div><div class="price">14,500원</div><div class="buy">구매하기 →</div></div></a></div></section>
-      <section class="cat"><div class="cat-title" style="background: linear-gradient(135deg, #fb7185 0%, #f472b6 100%);"><span class="emoji">🤰</span><span>임산부도 마실 수 있는 와인</span><span class="count">17개</span></div><div class="grid"><a class="product has-img" href="https://link.coupang.com/a/eMLwvLOI56" target="_blank" rel="noopener sponsored" aria-label="24번. 리피즈 이츠리치 무알콜 칵테일 (20잔) 1.1L. 쿠팡에서 구매하기"><span class="num">24</span><div class="thumb"><img src="https://img2c.coupangcdn.com/image/affiliate/banner/b66e8c1deea9078eccb0f42c0778dc8f@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">리피즈 이츠리치 무알콜 칵테일 (20잔) 1.1L</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLyo4YCXc" target="_blank" rel="noopener sponsored" aria-label="25번. 논 있는 술집 레드 와인 스파클링 350ml 24병. 쿠팡에서 구매하기"><span class="num">25</span><div class="thumb"><img src="https://image1.coupangcdn.com/image/affiliate/banner/c68b1fd2a127f423fbe5aa88342d411f@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">논 있는 술집 레드 와인 스파클링 350ml 24병</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLDEx4rPE" target="_blank" rel="noopener sponsored" aria-label="26번. 르뱅 샤르도네 프랑스 무알콜 화이트 750ml (쇼핑백 포함). 쿠팡에서 구매하기"><span class="num">26</span><div class="thumb"><img src="https://img1c.coupangcdn.com/image/affiliate/banner/4bcd401fe360e8d8009a6c58d7e0e060@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">르뱅 샤르도네 프랑스 무알콜 화이트 750ml (쇼핑백 포함)</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLE6M5OHk" target="_blank" rel="noopener sponsored" aria-label="27번. 르뱅 블랑 드 블랑 프랑스 무알콜 스파클링 750ml. 쿠팡에서 구매하기"><span class="num">27</span><div class="thumb"><img src="https://img2c.coupangcdn.com/image/affiliate/banner/0aa25d5d2598c7db3a90e93f5dd07924@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">르뱅 블랑 드 블랑 프랑스 무알콜 스파클링 750ml</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLTFxs1AG" target="_blank" rel="noopener sponsored" aria-label="28번. 구스타프호프 트라우벤사푸트 레드 유기농 730ml 2개. 쿠팡에서 구매하기"><span class="num">28</span><div class="thumb"><img src="https://img4a.coupangcdn.com/image/affiliate/banner/cb05fbbea205942f57b579e805f87d8b@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">구스타프호프 트라우벤사푸트 레드 유기농 730ml 2개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLVIYBS1Y" target="_blank" rel="noopener sponsored" aria-label="29번. 구스타프호프 트라우벤사푸트 화이트 유기농 730ml. 쿠팡에서 구매하기"><span class="num">29</span><div class="thumb"><img src="https://image8.coupangcdn.com/image/affiliate/banner/4a54d28faa4d728b603862a58834f15a@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">구스타프호프 트라우벤사푸트 화이트 유기농 730ml</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMLZyJPRe0" target="_blank" rel="noopener sponsored" aria-label="30번. 하이세븐 무알콜 샴페인맛 375ml. 쿠팡에서 구매하기"><span class="num">30</span><div class="thumb"><img src="https://img2a.coupangcdn.com/image/affiliate/banner/32082eb822f88af9647d5cf65f2930fe@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">하이세븐 무알콜 샴페인맛 375ml</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eML2zYxq7U" target="_blank" rel="noopener sponsored" aria-label="31번. 알랭밀리아 샤르도네 화이트 330ml 2개. 쿠팡에서 구매하기"><span class="num">31</span><div class="thumb"><img src="https://img4c.coupangcdn.com/image/affiliate/banner/4572548a896b043f452006556a9e26c1@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">알랭밀리아 샤르도네 화이트 330ml 2개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eML3dJfWfI" target="_blank" rel="noopener sponsored" aria-label="32번. 알랭밀리아 샤르도네 화이트 330ml 3개. 쿠팡에서 구매하기"><span class="num">32</span><div class="thumb"><img src="https://img3a.coupangcdn.com/image/affiliate/banner/c3f47bac3ab825c311cb9acb2bbda108@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">알랭밀리아 샤르도네 화이트 330ml 3개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eML9CWiAFw" target="_blank" rel="noopener sponsored" aria-label="33번. 반나멘 유기농 리즐링 화이트 750ml. 쿠팡에서 구매하기"><span class="num">33</span><div class="thumb"><img src="https://img4a.coupangcdn.com/image/affiliate/banner/a256e4ad3648a0614c015f7eb37659e3@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">반나멘 유기농 리즐링 화이트 750ml</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMMaIBfkkK" target="_blank" rel="noopener sponsored" aria-label="34번. 반나멘 유기농 리즐링 화이트 750ml 2개. 쿠팡에서 구매하기"><span class="num">34</span><div class="thumb"><img src="https://img2c.coupangcdn.com/image/affiliate/banner/d8615dcfa93780f6f9c7625270617f18@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">반나멘 유기농 리즐링 화이트 750ml 2개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMMdGJ5yZE" target="_blank" rel="noopener sponsored" aria-label="35번. 쁘아뽐 스파클링 화이트 750ml. 쿠팡에서 구매하기"><span class="num">35</span><div class="thumb"><img src="https://image10.coupangcdn.com/image/affiliate/banner/b11e579e654903106a66b7821de203c5@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">쁘아뽐 스파클링 화이트 750ml</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMMf1nXI4a" target="_blank" rel="noopener sponsored" aria-label="36번. 쁘아뽐 스파클링 화이트 750ml 2개. 쿠팡에서 구매하기"><span class="num">36</span><div class="thumb"><img src="https://image7.coupangcdn.com/image/affiliate/banner/d80036d13d8b80d765500a0ab23f4da8@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">쁘아뽐 스파클링 화이트 750ml 2개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMMe1kmvDg" target="_blank" rel="noopener sponsored" aria-label="37번. 쁘아뽐 스파클링 화이트 750ml 3개. 쿠팡에서 구매하기"><span class="num">37</span><div class="thumb"><img src="https://img4c.coupangcdn.com/image/affiliate/banner/b67e1361ea015118f9384a49d07d47c1@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">쁘아뽐 스파클링 화이트 750ml 3개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMMhnHoyui" target="_blank" rel="noopener sponsored" aria-label="38번. 쁘아뽐 스파클링 화이트+레드 세트 1.5L. 쿠팡에서 구매하기"><span class="num">38</span><div class="thumb"><img src="https://img5c.coupangcdn.com/image/affiliate/banner/50caaa710b1f60e01932d5147a74e779@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">쁘아뽐 스파클링 화이트+레드 세트 1.5L</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMMlb8o6P6" target="_blank" rel="noopener sponsored" aria-label="39번. 논알콜 뱅쇼 DIY 키트 (청포도농축액+시나몬스틱) 95g 2개. 쿠팡에서 구매하기"><span class="num">39</span><div class="thumb"><img src="https://image9.coupangcdn.com/image/affiliate/banner/c18d2936f4a65ed56050f0c43ea6d733@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">논알콜 뱅쇼 DIY 키트 (청포도농축액+시나몬스틱) 95g 2개</div><div class="buy">구매하기 →</div></div></a><a class="product has-img" href="https://link.coupang.com/a/eMMo1aIRNs" target="_blank" rel="noopener sponsored" aria-label="40번. 제주 한라봉 뱅쇼 선물세트 무알콜 무설탕 300ml. 쿠팡에서 구매하기"><span class="num">40</span><div class="thumb"><img src="https://img4c.coupangcdn.com/image/affiliate/banner/cff9de355f71da01c4079e0c01104e24@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">제주 한라봉 뱅쇼 선물세트 무알콜 무설탕 300ml</div><div class="buy">구매하기 →</div></div></a></div></section>
+<section class="sec" id="cat-beer"><div class="sec-h"><h2>🍺 맥주·사이다</h2><span>3개</span></div><div class="grid"><a class="product" href="https://link.coupang.com/a/jTq2H0IeU8" target="_blank" rel="noopener sponsored" aria-label="애슬레틱 런 와일드 논알콜 IPA 355ml 12캔, 86,600원. 쿠팡에서 구매하기"><span class="best">추천</span><div class="thumb"><img src="https://t2a.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/aec0/a275ba167b3d2a05962281c72a2521bdc500d201e9a6cd0ca954c73761e3.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">애슬레틱 런 와일드 논알콜 IPA 355ml 12캔</div><div class="row"><span class="price">86,600원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq2Nfej12" target="_blank" rel="noopener sponsored" aria-label="비트버거 드라이브 제로 무알콜 몰트 비어 330ml 12병, 148,220원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t4c.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/ebf5/7ab2c0b13566d246f62c388e125e321ac9853d292b5d61c8aadd178400dc.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">비트버거 드라이브 제로 무알콜 몰트 비어 330ml 12병</div><div class="row"><span class="price">148,220원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq2SXrsL6" target="_blank" rel="noopener sponsored" aria-label="헤를링아 논알콜 애플 사이다 330ml 12병, 26,950원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t3c.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/e18d/5b6c098292c2ad6db2541087b02ba5a43d203f4480e9c9deb4ee19242169.png" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">헤를링아 논알콜 애플 사이다 330ml 12병</div><div class="row"><span class="price">26,950원</span><span class="buy">쿠팡 →</span></div></div></a></div></section>
+      <section class="sec" id="cat-sour"><div class="sec-h"><h2>🍋 사와·하이볼·칵테일</h2><span>6개</span></div><div class="grid"><a class="product" href="https://link.coupang.com/a/eMK0hJaNHw" target="_blank" rel="noopener sponsored" aria-label="산토리 논알콜 레몬사와 플러스 (일본) 350ml 24캔. 쿠팡에서 구매하기"><div class="thumb"><img src="https://image12.coupangcdn.com/image/affiliate/banner/6fee5252c61d69d04a313dd5483fecab@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">산토리 논알콜 레몬사와 플러스 (일본) 350ml 24캔</div><div class="row"><span class="price"></span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq2XWyDqm" target="_blank" rel="noopener sponsored" aria-label="아사히 스타일 밸런스 논알콜 사워 7종 350ml 20캔, 87,000원. 쿠팡에서 구매하기"><span class="best">추천</span><div class="thumb"><img src="https://thumbnail10.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/76fc/bce110ae6db7305e97189eaed04b805e7382f2c05d659044c92b8baf3c1e.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">아사히 스타일 밸런스 논알콜 사워 7종 350ml 20캔</div><div class="row"><span class="price">87,000원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq22UjkRw" target="_blank" rel="noopener sponsored" aria-label="콜롬보 하이볼 논알콜 위스키향 시럽 1kg, 28,250원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t4a.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/5b9c/141354b6c7c81f5e7ce18f8e0a16e5f54d6fdd86fe5d6a347231778118b3.png" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">콜롬보 하이볼 논알콜 위스키향 시럽 1kg</div><div class="row"><span class="price">28,250원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq27Qzfmm" target="_blank" rel="noopener sponsored" aria-label="리피즈 유자우롱츄하이 무알콜 칵테일 원액 (20잔), 38,000원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail13.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/image_audit/stage/manual/521befa491273d198e3a0a3eca81f1ca9b1d8810e493138601757d37e282_1770877959450.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">리피즈 유자우롱츄하이 무알콜 칵테일 원액 (20잔)</div><div class="row"><span class="price">38,000원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq3eaODw4" target="_blank" rel="noopener sponsored" aria-label="리피즈 미도리사워 무알콜 칵테일 원액 (20잔), 34,720원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail6.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/image_audit/advertiser/1775540624622/a874fc67-fdca-4f92-9102-e8f689f66478.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">리피즈 미도리사워 무알콜 칵테일 원액 (20잔)</div><div class="row"><span class="price">34,720원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq3jwl7sq" target="_blank" rel="noopener sponsored" aria-label="리피즈 이츠리치 무알콜 칵테일 원액 (20잔), 38,000원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t1c.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/3c4b/5fdf5dac823983fa89514a38ef359b3d88b77c91fdf92aff5d185251dc0f.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">리피즈 이츠리치 무알콜 칵테일 원액 (20잔)</div><div class="row"><span class="price">38,000원</span><span class="buy">쿠팡 →</span></div></div></a></div></section>
+      <section class="sec" id="cat-wine"><div class="sec-h"><h2>🍷 와인·스파클링</h2><span>16개</span></div><div class="grid"><a class="product" href="https://link.coupang.com/a/eMK4i5Gjv2" target="_blank" rel="noopener sponsored" aria-label="산토리 와인의 휴일 무알콜 스파클링 레드 350ml 24캔. 쿠팡에서 구매하기"><div class="thumb"><img src="https://img1c.coupangcdn.com/image/affiliate/banner/bd3f2d9799ad3cba53e5e45a72f2716e@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">산토리 와인의 휴일 무알콜 스파클링 레드 350ml 24캔</div><div class="row"><span class="price"></span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/eMK21ge2iy" target="_blank" rel="noopener sponsored" aria-label="여왕의 논아르 화이트 (샤르도네) 350ml 4캔. 쿠팡에서 구매하기"><div class="thumb"><img src="https://img3c.coupangcdn.com/image/affiliate/banner/1e7b3888df0a7628f8f9eee514d78cae@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">여왕의 논아르 화이트 (샤르도네) 350ml 4캔</div><div class="row"><span class="price"></span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/eMLi5Y92kK" target="_blank" rel="noopener sponsored" aria-label="벤돔 페틸런트 유기농 무알콜 스파클링 750ml. 쿠팡에서 구매하기"><div class="thumb"><img src="https://img2c.coupangcdn.com/image/affiliate/banner/06a70fc0fc64b29ef85c5a49550458ea@2x.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">벤돔 페틸런트 유기농 무알콜 스파클링 750ml</div><div class="row"><span class="price"></span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq3ojiM6m" target="_blank" rel="noopener sponsored" aria-label="리무스 비앙코 무알콜 스파클링 라임 750ml, 29,500원. 쿠팡에서 구매하기"><span class="best">추천</span><div class="thumb"><img src="https://t5c.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/506e/3d3ae015e451a4f8fc4f073d97fef049904df2c7c2ef948a902cf9ec1403.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">리무스 비앙코 무알콜 스파클링 라임 750ml</div><div class="row"><span class="price">29,500원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq3tMM2Fw" target="_blank" rel="noopener sponsored" aria-label="리무스 리치 펄 무알콜 스파클링 750ml, 27,500원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail12.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/9a73/de4e9c922bec4f5ce3c0b6aa9e2a19e5d6dad432890aab195a0fe7b12d6d.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">리무스 리치 펄 무알콜 스파클링 750ml</div><div class="row"><span class="price">27,500원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq3zdmJuS" target="_blank" rel="noopener sponsored" aria-label="오비티스카운트 무알콜 스파클링 레드, 14,450원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t1a.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/e479/995f40dfd4944aa37047ba890096d653156228e44dab58b378adcc103e09.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">오비티스카운트 무알콜 스파클링 레드</div><div class="row"><span class="price">14,450원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq3Ekwv4S" target="_blank" rel="noopener sponsored" aria-label="오비티스카운트 무알콜 스파클링 화이트, 14,900원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail2.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/image_audit/stage/manual/c046afc98961cef6b66a90b54c2913e0710a978cdd429cdc105a215caf2f_1785920539412.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">오비티스카운트 무알콜 스파클링 화이트</div><div class="row"><span class="price">14,900원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq3Jv72rY" target="_blank" rel="noopener sponsored" aria-label="알랭밀리아 샤르도네 화이트 330ml, 14,500원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail8.coupangcdn.com/thumbnails/remote/492x492ex/image/rs_quotation_api/yw01wx7t/9715bc2e2d7b422281a370979f646fe7.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">알랭밀리아 샤르도네 화이트 330ml</div><div class="row"><span class="price">14,500원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq3OU4HV6" target="_blank" rel="noopener sponsored" aria-label="알랭밀리아 메를로 레드 330ml, 14,500원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail5.coupangcdn.com/thumbnails/remote/492x492ex/image/rs_quotation_api/nxbozufn/84ab5abb203f4b958133e79d4550f8b6.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">알랭밀리아 메를로 레드 330ml</div><div class="row"><span class="price">14,500원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq3TQtO2K" target="_blank" rel="noopener sponsored" aria-label="알랭밀리아 피노누아 스파클링 750ml 2병, 118,900원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail13.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/01cd/9d10573491c973d761d06940029f83b51aa6eba5249294f693aa5c90bf5e.png" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">알랭밀리아 피노누아 스파클링 750ml 2병</div><div class="row"><span class="price">118,900원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq3YyAkJU" target="_blank" rel="noopener sponsored" aria-label="쁘아뽐 스파클링 화이트 750ml 4병, 29,470원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail6.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/d0b8/b9405d310b33ce56ec046b94b542507ada229bb66cd5ab3b90168213b5cb.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">쁘아뽐 스파클링 화이트 750ml 4병</div><div class="row"><span class="price">29,470원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq34zgnFQ" target="_blank" rel="noopener sponsored" aria-label="쁘아뽐 스파클링 레드 750ml, 12,440원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail8.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/b430/f6e10f2a7a4cda58f9ab66776915b8368c57beefdd69bd8ff28f80d6b14e.JPG" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">쁘아뽐 스파클링 레드 750ml</div><div class="row"><span class="price">12,440원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq395ymXc" target="_blank" rel="noopener sponsored" aria-label="쁘아뽐 스파클링 화이트+레드 세트, 21,080원. 쿠팡에서 구매하기"><span class="best">추천</span><div class="thumb"><img src="https://thumbnail5.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/d1dd/6dddab898c2a99bbe89996634747be8856e330278262ac404a816547d4dd.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">쁘아뽐 스파클링 화이트+레드 세트</div><div class="row"><span class="price">21,080원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq4fEIA7E" target="_blank" rel="noopener sponsored" aria-label="구스타프호프 유기농 레드 730ml, 25,500원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t4a.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/7b97/ecd83f10cba136f53cee835adc640ea51771d4e950f4e4e1a04a18d1b4e7.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">구스타프호프 유기농 레드 730ml</div><div class="row"><span class="price">25,500원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq4kSC97I" target="_blank" rel="noopener sponsored" aria-label="반나멘 리즐링 화이트 750ml, 18,900원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t4c.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/1136057355463221-6621653c-5eb5-4436-a251-f030f3d567ab.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">반나멘 리즐링 화이트 750ml</div><div class="row"><span class="price">18,900원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq4p990DI" target="_blank" rel="noopener sponsored" aria-label="반나멘 유기농 도른펠더 레드 750ml, 23,820원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t4a.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/2025/10/30/14/0/5ee72cbb-ca6a-47d0-9c0e-e12659940dd7.png" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">반나멘 유기농 도른펠더 레드 750ml</div><div class="row"><span class="price">23,820원</span><span class="buy">쿠팡 →</span></div></div></a></div></section>
+      <section class="sec" id="cat-warm"><div class="sec-h"><h2>♨️ 무알콜 뱅쇼</h2><span>3개</span></div><div class="grid"><a class="product" href="https://link.coupang.com/a/jTq4v8Un6q" target="_blank" rel="noopener sponsored" aria-label="게르슈타커 글뤼펀쉬 무알콜 뱅쇼 1L, 17,920원. 쿠팡에서 구매하기"><span class="best">추천</span><div class="thumb"><img src="https://thumbnail7.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/98e4/5f1db214d108000cd6773392eebc02cde7ed733a3a4479186b841c042985.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">게르슈타커 글뤼펀쉬 무알콜 뱅쇼 1L</div><div class="row"><span class="price">17,920원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq4DmvyDJ" target="_blank" rel="noopener sponsored" aria-label="게르슈타커 크리스트킨들스 뱅쇼 1L 2병, 40,000원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail2.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/36f3/c12e403d0efd4ee13960b78ee295e44f4e9ec1a07a77b63bc19f435fb198.png" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">게르슈타커 크리스트킨들스 뱅쇼 1L 2병</div><div class="row"><span class="price">40,000원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq4IPIc4O" target="_blank" rel="noopener sponsored" aria-label="제주 천혜향 무알콜 뱅쇼 300ml, 12,000원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail11.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/98c3/3e10185714ed62c2471a2c1e7b1cf42ca3b0f71dd1102a301725db030d96.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">제주 천혜향 무알콜 뱅쇼 300ml</div><div class="row"><span class="price">12,000원</span><span class="buy">쿠팡 →</span></div></div></a></div></section>
+      <section class="sec" id="cat-mixer"><div class="sec-h"><h2>🫧 진저비어·토닉·제로탄산</h2><span>9개</span></div><div class="grid"><a class="product" href="https://link.coupang.com/a/jTq4OCbgvA" target="_blank" rel="noopener sponsored" aria-label="피버트리 프리미엄 진저비어 200ml 6병, 16,500원. 쿠팡에서 구매하기"><span class="best">추천</span><div class="thumb"><img src="https://thumbnail7.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/2024/07/22/17/1/2147ac9c-4614-4f88-b230-f39ffbc7e372.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">피버트리 프리미엄 진저비어 200ml 6병</div><div class="row"><span class="price">16,500원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq4UbHFfg" target="_blank" rel="noopener sponsored" aria-label="피버트리 프리미엄 토닉워터 200ml 18병, 46,500원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail4.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/image_audit/prod/554f43b5-110e-4e4a-8ba4-3cfc926136ac_fixing_v2.png" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">피버트리 프리미엄 토닉워터 200ml 18병</div><div class="row"><span class="price">46,500원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq4ZON1Ea" target="_blank" rel="noopener sponsored" aria-label="토마스헨리 진저비어 200ml 12병, 40,500원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t1c.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/6488/d391489357370bf7506ec736718eee16cbab527470e11ca786298a02fa7d.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">토마스헨리 진저비어 200ml 12병</div><div class="row"><span class="price">40,500원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq45kBjQi" target="_blank" rel="noopener sponsored" aria-label="분다버그 4종 믹스 375ml 12병, 28,870원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t2a.coupangcdn.com/thumbnails/remote/492x492ex/image/vendor_inventory/eea7/c7e985c5e9fb81c75f57b70b1cb2513d3d546a1c37140a84e542ad8b786f.png" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">분다버그 4종 믹스 375ml 12병</div><div class="row"><span class="price">28,870원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq5a1qIwu" target="_blank" rel="noopener sponsored" aria-label="캐나다드라이 진저에일 250ml 12캔, 6,930원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://thumbnail14.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/56373796916585-d1fbef75-3305-4e18-b0a5-1368f8fd0975.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">캐나다드라이 진저에일 250ml 12캔</div><div class="row"><span class="price">6,930원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq5gvJvTo" target="_blank" rel="noopener sponsored" aria-label="클룹 오프아워 라임브리즈 350ml 6캔, 10,280원. 쿠팡에서 구매하기"><span class="best">추천</span><div class="thumb"><img src="https://t5a.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/53119215622157-8a60fb62-8497-4a42-9c56-981130cd9655.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">클룹 오프아워 라임브리즈 350ml 6캔</div><div class="row"><span class="price">10,280원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq5mGmNem" target="_blank" rel="noopener sponsored" aria-label="클룹 오프아워 자몽피즈 350ml 12캔, 20,400원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t5c.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/0b3438be-d214-478f-a188-50ccfd754c8116674364389136682113.png" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">클룹 오프아워 자몽피즈 350ml 12캔</div><div class="row"><span class="price">20,400원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq5sAu1aS" target="_blank" rel="noopener sponsored" aria-label="싱하 레몬 소다 제로 355ml 6캔, 7,360원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t5c.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/2026/07/31/16/2/deb6d30f-0416-4270-b51e-6feacd31f909.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">싱하 레몬 소다 제로 355ml 6캔</div><div class="row"><span class="price">7,360원</span><span class="buy">쿠팡 →</span></div></div></a><a class="product" href="https://link.coupang.com/a/jTq5yvSwVw" target="_blank" rel="noopener sponsored" aria-label="싱하 라임레몬 소다 제로 355ml 6캔, 7,980원. 쿠팡에서 구매하기"><div class="thumb"><img src="https://t1c.coupangcdn.com/thumbnails/remote/492x492ex/image/retail/images/2026/07/31/16/8/43e3916b-4d91-495e-b8ac-abff8a6312cc.jpg" alt="" loading="lazy" decoding="async" /></div><div class="body"><div class="name">싱하 라임레몬 소다 제로 355ml 6캔</div><div class="row"><span class="price">7,980원</span><span class="buy">쿠팡 →</span></div></div></a></div></section>
       <!-- STATIC_LIST_END -->
     </div>
 
-    <div class="disclosure" id="coupang-disclosure">
-      이 페이지는 쿠팡 파트너스 활동의 일환으로,<br>
-      이에 따른 일정액의 수수료를 제공받습니다.
-    </div>
 
     <section class="shop-guide" aria-label="논알콜 음료 구입 안내">
       <h2>논알콜 음료 구입 안내</h2>
@@ -280,172 +133,140 @@
     // =====================================================
     const SHOP = [
       {
-        title: "인기 추천",
-        emoji: "⭐",
-        grad: ["#f97316", "#ea580c"],
-        items: [
-          { name: "산토리 논알콜 레몬사와 플러스 (일본) 350ml 24개", url: "https://link.coupang.com/a/eMK0hJaNHw", img: "https://image12.coupangcdn.com/image/affiliate/banner/6fee5252c61d69d04a313dd5483fecab@2x.jpg" },
-        ],
-      },
-      {
-        title: "논알콜 맥주",
+        id: "beer",
+        title: "맥주·사이다",
         emoji: "🍺",
-        grad: ["#ca8a04", "#a16207"],
         items: [
-          { name: "비트버거 드라이브 제로 무알콜 몰트 비어 330ml 12개", price: "151,210원", url: "https://link.coupang.com/a/iIUXCycNUq", img: "https://t5c.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/ebf5/7ab2c0b13566d246f62c388e125e321ac9853d292b5d61c8aadd178400dc.jpg" },
+          { name: "애슬레틱 런 와일드 논알콜 IPA 355ml 12캔", price: "86,600원", url: "https://link.coupang.com/a/jTq2H0IeU8", img: "https://t2a.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/aec0/a275ba167b3d2a05962281c72a2521bdc500d201e9a6cd0ca954c73761e3.jpg", best: true },
+          { name: "비트버거 드라이브 제로 무알콜 몰트 비어 330ml 12병", price: "148,220원", url: "https://link.coupang.com/a/jTq2Nfej12", img: "https://t4c.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/ebf5/7ab2c0b13566d246f62c388e125e321ac9853d292b5d61c8aadd178400dc.jpg" },
+          { name: "헤를링아 논알콜 애플 사이다 330ml 12병", price: "26,950원", url: "https://link.coupang.com/a/jTq2SXrsL6", img: "https://t3c.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/e18d/5b6c098292c2ad6db2541087b02ba5a43d203f4480e9c9deb4ee19242169.png" },
         ],
       },
       {
-        title: "논알콜 사와",
+        id: "sour",
+        title: "사와·하이볼·칵테일",
         emoji: "🍋",
-        grad: ["#65a30d", "#4d7c0f"],
         items: [
-          { name: "아사히 스타일 밸런스 논알콜 사워 7종 세트 350ml 20개", url: "https://link.coupang.com/a/eMKXoI5564", img: "https://img4a.coupangcdn.com/image/affiliate/banner/2d9356a79d03eecb905a5d8dfc1c810d@2x.jpg" },
+          { name: "산토리 논알콜 레몬사와 플러스 (일본) 350ml 24캔", url: "https://link.coupang.com/a/eMK0hJaNHw", img: "https://image12.coupangcdn.com/image/affiliate/banner/6fee5252c61d69d04a313dd5483fecab@2x.jpg" },
+          { name: "아사히 스타일 밸런스 논알콜 사워 7종 350ml 20캔", price: "87,000원", url: "https://link.coupang.com/a/jTq2XWyDqm", img: "https://thumbnail10.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/76fc/bce110ae6db7305e97189eaed04b805e7382f2c05d659044c92b8baf3c1e.jpg", best: true },
+          { name: "콜롬보 하이볼 논알콜 위스키향 시럽 1kg", price: "28,250원", url: "https://link.coupang.com/a/jTq22UjkRw", img: "https://t4a.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/5b9c/141354b6c7c81f5e7ce18f8e0a16e5f54d6fdd86fe5d6a347231778118b3.png" },
+          { name: "리피즈 유자우롱츄하이 무알콜 칵테일 원액 (20잔)", price: "38,000원", url: "https://link.coupang.com/a/jTq27Qzfmm", img: "https://thumbnail13.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/image_audit/stage/manual/521befa491273d198e3a0a3eca81f1ca9b1d8810e493138601757d37e282_1770877959450.jpg" },
+          { name: "리피즈 미도리사워 무알콜 칵테일 원액 (20잔)", price: "34,720원", url: "https://link.coupang.com/a/jTq3eaODw4", img: "https://thumbnail6.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/image_audit/advertiser/1775540624622/a874fc67-fdca-4f92-9102-e8f689f66478.jpg" },
+          { name: "리피즈 이츠리치 무알콜 칵테일 원액 (20잔)", price: "38,000원", url: "https://link.coupang.com/a/jTq3jwl7sq", img: "https://t1c.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/3c4b/5fdf5dac823983fa89514a38ef359b3d88b77c91fdf92aff5d185251dc0f.jpg" },
         ],
       },
       {
-        title: "하이볼·제로 탄산",
-        emoji: "🥃",
-        grad: ["#b45309", "#92400e"],
-        items: [
-          { name: "메가커피 콜롬보 하이볼 논알콜 위스키향 시럽 700ml", price: "24,900원", url: "https://link.coupang.com/a/iIU0GCtn8C", img: "https://t5a.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/3b08/96f34e44f446cbf207021cb369a97b370219fa23bbb4c47d1f946988c360.jpeg" },
-          { name: "클룹 오프아워 라임브리즈 350ml 6개", price: "10,280원", url: "https://link.coupang.com/a/iIUVSoPwOG", img: "https://t2c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/53119215622157-8a60fb62-8497-4a42-9c56-981130cd9655.jpg" },
-          { name: "클룹 오프아워 자몽피즈 350ml 6개", price: "10,280원", url: "https://link.coupang.com/a/iIUXr98XL2", img: "https://thumbnail12.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2026/08/26/11/5/883f239a-0f17-478f-aec0-6d9b35381d04.png" },
-          { name: "싱하 라임레몬 소다 제로 355ml 6개", price: "7,980원", url: "https://link.coupang.com/a/iIUVnA7P7Q", img: "https://thumbnail9.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2026/07/31/16/8/43e3916b-4d91-495e-b8ac-abff8a6312cc.jpg" },
-          { name: "싱하 레몬 소다 제로 355ml 6개", price: "6,840원", url: "https://link.coupang.com/a/iIU0txvpwi", img: "https://thumbnail10.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2026/07/31/16/2/deb6d30f-0416-4270-b51e-6feacd31f909.jpg" },
-          { name: "피버트리 프리미엄 진저비어 200ml 6개", price: "16,500원", url: "https://link.coupang.com/a/iIUZGJSvq8", img: "https://t1c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2024/07/22/17/1/2147ac9c-4614-4f88-b230-f39ffbc7e372.jpg" },
-        ],
-      },
-      {
-        title: "인기 논알콜 와인 추천",
-        emoji: "⭐",
-        grad: ["#9333ea", "#6b21a8"],
-        items: [
-          { name: "산토리 논알콜 스파클링 휴일 레드 350ml 24개", url: "https://link.coupang.com/a/eMK4i5Gjv2", img: "https://img1c.coupangcdn.com/image/affiliate/banner/bd3f2d9799ad3cba53e5e45a72f2716e@2x.jpg" },
-          { name: "도넬리 스카글리에티 무알콜 스파클링 비앙코 750ml", url: "https://link.coupang.com/a/eMLa4t96Ae", img: "https://img2c.coupangcdn.com/image/affiliate/banner/f7e214d99002270b2032fd5a372e965b@2x.jpg" },
-          { name: "르뱅 샤르도네 프랑스 무알콜 화이트 750ml", url: "https://link.coupang.com/a/eMLCGFhctM", img: "https://image13.coupangcdn.com/image/affiliate/banner/24fc86b150b62b7851478c0e152aa0cb@2x.jpg" },
-          { name: "여왕의 논아르 화이트 (샤르도네) 350ml 4개", url: "https://link.coupang.com/a/eMK21ge2iy", img: "https://img3c.coupangcdn.com/image/affiliate/banner/1e7b3888df0a7628f8f9eee514d78cae@2x.jpg" },
-          { name: "알랭밀리아 샤르도네 화이트 330ml", url: "https://link.coupang.com/a/eML1rkOAFw", img: "https://img5a.coupangcdn.com/image/affiliate/banner/b4200d7ac1c2105a2fbe934e7bd904dc@2x.jpg" },
-        ],
-      },
-      {
-        title: "논알콜 와인",
+        id: "wine",
+        title: "와인·스파클링",
         emoji: "🍷",
-        grad: ["#be123c", "#881337"],
         items: [
-          { name: "산토리 논알콜 스파클링 와인의 휴일 레드 350ml", url: "https://link.coupang.com/a/eMK6fmjlgi", img: "https://image3.coupangcdn.com/image/affiliate/banner/bd3f2d9799ad3cba53e5e45a72f2716e@2x.jpg" },
-          { name: "도넬리 스카글리에티 무알콜 스파클링 비앙코 750ml 2개", url: "https://link.coupang.com/a/eMLbXDy67E", img: "https://img2a.coupangcdn.com/image/affiliate/banner/7d3331528dc50bb0cdd556474014ea96@2x.jpg" },
-          { name: "오비티스카운트 무알콜 스파클링 포도주스 레드", url: "https://link.coupang.com/a/eMLgvKjvMG", img: "https://image14.coupangcdn.com/image/affiliate/banner/2e0d92b547f198b3e9cbed14e4e5cab7@2x.jpg" },
-          { name: "오비티스카운트 무알콜 스파클링 포도주스 화이트", price: "14,900원", url: "https://link.coupang.com/a/iIUZVOnv4K", img: "https://thumbnail10.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/image_audit/stage/manual/c046afc98961cef6b66a90b54c2913e0710a978cdd429cdc105a215caf2f_1785920539412.jpg" },
-          { name: "벤돔 페틸런트 유기농 스파클링 와인 클래식 750ml", url: "https://link.coupang.com/a/eMLi5Y92kK", img: "https://img2c.coupangcdn.com/image/affiliate/banner/06a70fc0fc64b29ef85c5a49550458ea@2x.jpg" },
-          { name: "게르슈타커 크리스트킨들스 글뤼펀쉬 뱅쇼 1L", url: "https://link.coupang.com/a/eMLrrT9yzk", img: "https://image2.coupangcdn.com/image/affiliate/banner/2fd141057a1810e0bed7397749b8c852@2x.jpg" },
-          { name: "게르슈타커 글뤼펀쉬 뱅쇼 1L 2개", url: "https://link.coupang.com/a/eMLsxWLZIa", img: "https://image14.coupangcdn.com/image/affiliate/banner/1a3f3fbddf2c720488a5a85274e103e4@2x.jpg" },
-          { name: "게르슈타커 글뤼펀쉬 뱅쇼 1L 3개", url: "https://link.coupang.com/a/eMLtLY8ylw", img: "https://image9.coupangcdn.com/image/affiliate/banner/f7a3ef5122ee285e8bc2c3955bdcf631@2x.jpg" },
-          { name: "알랭밀리아 메를로 레드 330ml", price: "14,500원", url: "https://link.coupang.com/a/iIU0a9NpDM", img: "https://t5a.coupangcdn.com/thumbnails/remote/212x212ex/image/rs_quotation_api/nxbozufn/84ab5abb203f4b958133e79d4550f8b6.jpg" },
+          { name: "산토리 와인의 휴일 무알콜 스파클링 레드 350ml 24캔", url: "https://link.coupang.com/a/eMK4i5Gjv2", img: "https://img1c.coupangcdn.com/image/affiliate/banner/bd3f2d9799ad3cba53e5e45a72f2716e@2x.jpg" },
+          { name: "여왕의 논아르 화이트 (샤르도네) 350ml 4캔", url: "https://link.coupang.com/a/eMK21ge2iy", img: "https://img3c.coupangcdn.com/image/affiliate/banner/1e7b3888df0a7628f8f9eee514d78cae@2x.jpg" },
+          { name: "벤돔 페틸런트 유기농 무알콜 스파클링 750ml", url: "https://link.coupang.com/a/eMLi5Y92kK", img: "https://img2c.coupangcdn.com/image/affiliate/banner/06a70fc0fc64b29ef85c5a49550458ea@2x.jpg" },
+          { name: "리무스 비앙코 무알콜 스파클링 라임 750ml", price: "29,500원", url: "https://link.coupang.com/a/jTq3ojiM6m", img: "https://t5c.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/506e/3d3ae015e451a4f8fc4f073d97fef049904df2c7c2ef948a902cf9ec1403.jpg", best: true },
+          { name: "리무스 리치 펄 무알콜 스파클링 750ml", price: "27,500원", url: "https://link.coupang.com/a/jTq3tMM2Fw", img: "https://thumbnail12.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/9a73/de4e9c922bec4f5ce3c0b6aa9e2a19e5d6dad432890aab195a0fe7b12d6d.jpg" },
+          { name: "오비티스카운트 무알콜 스파클링 레드", price: "14,450원", url: "https://link.coupang.com/a/jTq3zdmJuS", img: "https://t1a.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/e479/995f40dfd4944aa37047ba890096d653156228e44dab58b378adcc103e09.jpg" },
+          { name: "오비티스카운트 무알콜 스파클링 화이트", price: "14,900원", url: "https://link.coupang.com/a/jTq3Ekwv4S", img: "https://thumbnail2.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/image_audit/stage/manual/c046afc98961cef6b66a90b54c2913e0710a978cdd429cdc105a215caf2f_1785920539412.jpg" },
+          { name: "알랭밀리아 샤르도네 화이트 330ml", price: "14,500원", url: "https://link.coupang.com/a/jTq3Jv72rY", img: "https://thumbnail8.coupangcdn.com/thumbnails/remote/212x212ex/image/rs_quotation_api/yw01wx7t/9715bc2e2d7b422281a370979f646fe7.jpg" },
+          { name: "알랭밀리아 메를로 레드 330ml", price: "14,500원", url: "https://link.coupang.com/a/jTq3OU4HV6", img: "https://thumbnail5.coupangcdn.com/thumbnails/remote/212x212ex/image/rs_quotation_api/nxbozufn/84ab5abb203f4b958133e79d4550f8b6.jpg" },
+          { name: "알랭밀리아 피노누아 스파클링 750ml 2병", price: "118,900원", url: "https://link.coupang.com/a/jTq3TQtO2K", img: "https://thumbnail13.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/01cd/9d10573491c973d761d06940029f83b51aa6eba5249294f693aa5c90bf5e.png" },
+          { name: "쁘아뽐 스파클링 화이트 750ml 4병", price: "29,470원", url: "https://link.coupang.com/a/jTq3YyAkJU", img: "https://thumbnail6.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/d0b8/b9405d310b33ce56ec046b94b542507ada229bb66cd5ab3b90168213b5cb.jpg" },
+          { name: "쁘아뽐 스파클링 레드 750ml", price: "12,440원", url: "https://link.coupang.com/a/jTq34zgnFQ", img: "https://thumbnail8.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/b430/f6e10f2a7a4cda58f9ab66776915b8368c57beefdd69bd8ff28f80d6b14e.JPG" },
+          { name: "쁘아뽐 스파클링 화이트+레드 세트", price: "21,080원", url: "https://link.coupang.com/a/jTq395ymXc", img: "https://thumbnail5.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/d1dd/6dddab898c2a99bbe89996634747be8856e330278262ac404a816547d4dd.jpg", best: true },
+          { name: "구스타프호프 유기농 레드 730ml", price: "25,500원", url: "https://link.coupang.com/a/jTq4fEIA7E", img: "https://t4a.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/7b97/ecd83f10cba136f53cee835adc640ea51771d4e950f4e4e1a04a18d1b4e7.jpg" },
+          { name: "반나멘 리즐링 화이트 750ml", price: "18,900원", url: "https://link.coupang.com/a/jTq4kSC97I", img: "https://t4c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/1136057355463221-6621653c-5eb5-4436-a251-f030f3d567ab.jpg" },
+          { name: "반나멘 유기농 도른펠더 레드 750ml", price: "23,820원", url: "https://link.coupang.com/a/jTq4p990DI", img: "https://t4a.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2025/10/30/14/0/5ee72cbb-ca6a-47d0-9c0e-e12659940dd7.png" },
         ],
       },
       {
-        title: "임산부도 마실 수 있는 와인",
-        emoji: "🤰",
-        grad: ["#fb7185", "#f472b6"],
+        id: "warm",
+        title: "무알콜 뱅쇼",
+        emoji: "♨️",
         items: [
-          { name: "리피즈 이츠리치 무알콜 칵테일 (20잔) 1.1L", url: "https://link.coupang.com/a/eMLwvLOI56", img: "https://img2c.coupangcdn.com/image/affiliate/banner/b66e8c1deea9078eccb0f42c0778dc8f@2x.jpg" },
-          { name: "논 있는 술집 레드 와인 스파클링 350ml 24병", url: "https://link.coupang.com/a/eMLyo4YCXc", img: "https://image1.coupangcdn.com/image/affiliate/banner/c68b1fd2a127f423fbe5aa88342d411f@2x.jpg" },
-          { name: "르뱅 샤르도네 프랑스 무알콜 화이트 750ml (쇼핑백 포함)", url: "https://link.coupang.com/a/eMLDEx4rPE", img: "https://img1c.coupangcdn.com/image/affiliate/banner/4bcd401fe360e8d8009a6c58d7e0e060@2x.jpg" },
-          { name: "르뱅 블랑 드 블랑 프랑스 무알콜 스파클링 750ml", url: "https://link.coupang.com/a/eMLE6M5OHk", img: "https://img2c.coupangcdn.com/image/affiliate/banner/0aa25d5d2598c7db3a90e93f5dd07924@2x.jpg" },
-          { name: "구스타프호프 트라우벤사푸트 레드 유기농 730ml 2개", url: "https://link.coupang.com/a/eMLTFxs1AG", img: "https://img4a.coupangcdn.com/image/affiliate/banner/cb05fbbea205942f57b579e805f87d8b@2x.jpg" },
-          { name: "구스타프호프 트라우벤사푸트 화이트 유기농 730ml", url: "https://link.coupang.com/a/eMLVIYBS1Y", img: "https://image8.coupangcdn.com/image/affiliate/banner/4a54d28faa4d728b603862a58834f15a@2x.jpg" },
-          { name: "하이세븐 무알콜 샴페인맛 375ml", url: "https://link.coupang.com/a/eMLZyJPRe0", img: "https://img2a.coupangcdn.com/image/affiliate/banner/32082eb822f88af9647d5cf65f2930fe@2x.jpg" },
-          { name: "알랭밀리아 샤르도네 화이트 330ml 2개", url: "https://link.coupang.com/a/eML2zYxq7U", img: "https://img4c.coupangcdn.com/image/affiliate/banner/4572548a896b043f452006556a9e26c1@2x.jpg" },
-          { name: "알랭밀리아 샤르도네 화이트 330ml 3개", url: "https://link.coupang.com/a/eML3dJfWfI", img: "https://img3a.coupangcdn.com/image/affiliate/banner/c3f47bac3ab825c311cb9acb2bbda108@2x.jpg" },
-          { name: "반나멘 유기농 리즐링 화이트 750ml", url: "https://link.coupang.com/a/eML9CWiAFw", img: "https://img4a.coupangcdn.com/image/affiliate/banner/a256e4ad3648a0614c015f7eb37659e3@2x.jpg" },
-          { name: "반나멘 유기농 리즐링 화이트 750ml 2개", url: "https://link.coupang.com/a/eMMaIBfkkK", img: "https://img2c.coupangcdn.com/image/affiliate/banner/d8615dcfa93780f6f9c7625270617f18@2x.jpg" },
-          { name: "쁘아뽐 스파클링 화이트 750ml", url: "https://link.coupang.com/a/eMMdGJ5yZE", img: "https://image10.coupangcdn.com/image/affiliate/banner/b11e579e654903106a66b7821de203c5@2x.jpg" },
-          { name: "쁘아뽐 스파클링 화이트 750ml 2개", url: "https://link.coupang.com/a/eMMf1nXI4a", img: "https://image7.coupangcdn.com/image/affiliate/banner/d80036d13d8b80d765500a0ab23f4da8@2x.jpg" },
-          { name: "쁘아뽐 스파클링 화이트 750ml 3개", url: "https://link.coupang.com/a/eMMe1kmvDg", img: "https://img4c.coupangcdn.com/image/affiliate/banner/b67e1361ea015118f9384a49d07d47c1@2x.jpg" },
-          { name: "쁘아뽐 스파클링 화이트+레드 세트 1.5L", url: "https://link.coupang.com/a/eMMhnHoyui", img: "https://img5c.coupangcdn.com/image/affiliate/banner/50caaa710b1f60e01932d5147a74e779@2x.jpg" },
-          { name: "논알콜 뱅쇼 DIY 키트 (청포도농축액+시나몬스틱) 95g 2개", url: "https://link.coupang.com/a/eMMlb8o6P6", img: "https://image9.coupangcdn.com/image/affiliate/banner/c18d2936f4a65ed56050f0c43ea6d733@2x.jpg" },
-          { name: "제주 한라봉 뱅쇼 선물세트 무알콜 무설탕 300ml", url: "https://link.coupang.com/a/eMMo1aIRNs", img: "https://img4c.coupangcdn.com/image/affiliate/banner/cff9de355f71da01c4079e0c01104e24@2x.jpg" },
+          { name: "게르슈타커 글뤼펀쉬 무알콜 뱅쇼 1L", price: "17,920원", url: "https://link.coupang.com/a/jTq4v8Un6q", img: "https://thumbnail7.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/98e4/5f1db214d108000cd6773392eebc02cde7ed733a3a4479186b841c042985.jpg", best: true },
+          { name: "게르슈타커 크리스트킨들스 뱅쇼 1L 2병", price: "40,000원", url: "https://link.coupang.com/a/jTq4DmvyDJ", img: "https://thumbnail2.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/36f3/c12e403d0efd4ee13960b78ee295e44f4e9ec1a07a77b63bc19f435fb198.png" },
+          { name: "제주 천혜향 무알콜 뱅쇼 300ml", price: "12,000원", url: "https://link.coupang.com/a/jTq4IPIc4O", img: "https://thumbnail11.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/98c3/3e10185714ed62c2471a2c1e7b1cf42ca3b0f71dd1102a301725db030d96.jpg" },
+        ],
+      },
+      {
+        id: "mixer",
+        title: "진저비어·토닉·제로탄산",
+        emoji: "🫧",
+        items: [
+          { name: "피버트리 프리미엄 진저비어 200ml 6병", price: "16,500원", url: "https://link.coupang.com/a/jTq4OCbgvA", img: "https://thumbnail7.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2024/07/22/17/1/2147ac9c-4614-4f88-b230-f39ffbc7e372.jpg", best: true },
+          { name: "피버트리 프리미엄 토닉워터 200ml 18병", price: "46,500원", url: "https://link.coupang.com/a/jTq4UbHFfg", img: "https://thumbnail4.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/image_audit/prod/554f43b5-110e-4e4a-8ba4-3cfc926136ac_fixing_v2.png" },
+          { name: "토마스헨리 진저비어 200ml 12병", price: "40,500원", url: "https://link.coupang.com/a/jTq4ZON1Ea", img: "https://t1c.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/6488/d391489357370bf7506ec736718eee16cbab527470e11ca786298a02fa7d.jpg" },
+          { name: "분다버그 4종 믹스 375ml 12병", price: "28,870원", url: "https://link.coupang.com/a/jTq45kBjQi", img: "https://t2a.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/eea7/c7e985c5e9fb81c75f57b70b1cb2513d3d546a1c37140a84e542ad8b786f.png" },
+          { name: "캐나다드라이 진저에일 250ml 12캔", price: "6,930원", url: "https://link.coupang.com/a/jTq5a1qIwu", img: "https://thumbnail14.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/56373796916585-d1fbef75-3305-4e18-b0a5-1368f8fd0975.jpg" },
+          { name: "클룹 오프아워 라임브리즈 350ml 6캔", price: "10,280원", url: "https://link.coupang.com/a/jTq5gvJvTo", img: "https://t5a.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/53119215622157-8a60fb62-8497-4a42-9c56-981130cd9655.jpg", best: true },
+          { name: "클룹 오프아워 자몽피즈 350ml 12캔", price: "20,400원", url: "https://link.coupang.com/a/jTq5mGmNem", img: "https://t5c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/0b3438be-d214-478f-a188-50ccfd754c8116674364389136682113.png" },
+          { name: "싱하 레몬 소다 제로 355ml 6캔", price: "7,360원", url: "https://link.coupang.com/a/jTq5sAu1aS", img: "https://t5c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2026/07/31/16/2/deb6d30f-0416-4270-b51e-6feacd31f909.jpg" },
+          { name: "싱하 라임레몬 소다 제로 355ml 6캔", price: "7,980원", url: "https://link.coupang.com/a/jTq5yvSwVw", img: "https://t1c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2026/07/31/16/8/43e3916b-4d91-495e-b8ac-abff8a6312cc.jpg" },
         ],
       },
     ];
 
-    const PLACEHOLDER = { "🍺": "🍺", "🍷": "🍷", "🍋": "🍋", "⭐": "🍾", "🤰": "🍇", "🥃": "🥃" };
-
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
-
     // 쿠팡 썸네일은 주소 안의 크기만 바꾸면 더 큰 이미지를 준다 (212px → 492px)
-    function sharperImage(url) {
-      return String(url).replace("/thumbnails/remote/212x212ex/", "/thumbnails/remote/492x492ex/");
-    }
-    function isBanner(url) {
-      return String(url).includes("/image/affiliate/banner/");
+    function sharperImage(url) { return String(url).replace("/thumbnails/remote/212x212ex/", "/thumbnails/remote/492x492ex/"); }
+
+    function cardHtml(p, emoji) {
+      const thumb = p.img
+        ? `<img src="${escapeHtml(sharperImage(p.img))}" alt="" loading="lazy" decoding="async" />`
+        : `<span class="ph">${escapeHtml(emoji || "🥤")}</span>`;
+      const label = `${p.name}${p.price ? ", " + p.price : ""}. 쿠팡에서 구매하기`;
+      return `<a class="product" href="${escapeHtml(p.url)}" target="_blank" rel="noopener sponsored" aria-label="${escapeHtml(label)}">` +
+        (p.best ? `<span class="best">추천</span>` : "") +
+        `<div class="thumb">${thumb}</div>` +
+        `<div class="body"><div class="name">${escapeHtml(p.name)}</div>` +
+        `<div class="row"><span class="price">${escapeHtml(p.price || "")}</span><span class="buy">쿠팡 →</span></div></div></a>`;
     }
 
+    let current = "all";
+    function renderChips() {
+      const total = SHOP.reduce((n, c) => n + c.items.length, 0);
+      const bestN = SHOP.reduce((n, c) => n + c.items.filter((p) => p.best).length, 0);
+      const chips = [["all", "전체", total], ["best", "⭐ 추천", bestN]].concat(SHOP.map((c) => [c.id, c.emoji + " " + c.title, c.items.length]));
+      const nav = document.getElementById("chips");
+      nav.innerHTML = chips.map(([id, label, n]) =>
+        `<button type="button" class="chip${id === current ? " on" : ""}" data-cat="${escapeHtml(id)}" aria-pressed="${id === current}">${escapeHtml(label)}<b>${n}</b></button>`).join("");
+    }
     function render() {
-      let n = 0;
-      const html = SHOP.map((cat) => {
-        const cards = cat.items.map((p) => {
-          n += 1;
-          const thumb = p.img
-            ? `<img src="${escapeHtml(sharperImage(p.img))}"${isBanner(p.img) ? ' class="banner"' : ""} alt="" loading="lazy" decoding="async" />`
-            : `<span class="ph">${PLACEHOLDER[cat.emoji] || "🥤"}</span>`;
-          const price = p.price ? `<div class="price">${escapeHtml(p.price)}</div>` : "";
-          const label = `${n}번. ${p.name}${p.price ? ", " + p.price : ""}. 쿠팡에서 구매하기`;
-          return `
-            <a class="product${p.img ? " has-img" : ""}" href="${escapeHtml(p.url)}" target="_blank" rel="noopener sponsored" aria-label="${escapeHtml(label)}">
-              <span class="num">${n}</span>
-              <div class="thumb">
-                ${thumb}
-              </div>
-              <div class="body">
-                <div class="name">${escapeHtml(p.name)}</div>
-                ${price}
-                <div class="buy">구매하기 →</div>
-              </div>
-            </a>`;
-        }).join("");
-        const grad = cat.grad
-          ? `background: linear-gradient(135deg, ${cat.grad[0]} 0%, ${cat.grad[1]} 100%);`
-          : "";
-        return `
-          <section class="cat">
-            <div class="cat-title" style="${grad}">
-              <span class="emoji">${cat.emoji}</span>
-              <span>${escapeHtml(cat.title)}</span>
-              <span class="count">${cat.items.length}개</span>
-            </div>
-            <div class="grid">${cards}</div>
-          </section>`;
-      }).join("");
-      const list = document.getElementById("shop-list");
-      list.innerHTML = html;
-      if (!list.dataset.clickBound) {
-        list.dataset.clickBound = "1";
-        const onBuyClick = (event) => {
-          const link = event.target.closest("a.product");
-          if (!link) return;
-          const name = link.querySelector(".name");
-          if (window.trackCoupangClick) trackCoupangClick(name ? name.textContent : "");
-        };
-        list.addEventListener("click", onBuyClick);
-        list.addEventListener("auxclick", onBuyClick);
+      let html;
+      if (current === "best") {
+        const items = [];
+        SHOP.forEach((c) => c.items.forEach((p) => { if (p.best) items.push(cardHtml(p, c.emoji)); }));
+        html = `<section class="sec"><div class="sec-h"><h2>⭐ 추천</h2><span>처음이라면 이것부터</span></div><div class="grid">${items.join("")}</div></section>`;
+      } else {
+        html = SHOP.filter((c) => current === "all" || c.id === current).map((c) =>
+          `<section class="sec" id="cat-${escapeHtml(c.id)}"><div class="sec-h"><h2>${escapeHtml(c.emoji + " " + c.title)}</h2><span>${c.items.length}개</span></div>` +
+          `<div class="grid">${c.items.map((p) => cardHtml(p, c.emoji)).join("")}</div></section>`).join("");
       }
+      const list = document.getElementById("shop-list");
+      list.innerHTML = html || `<p class="empty">상품이 없어요</p>`;
       list.querySelectorAll(".product img").forEach((img) => {
         img.addEventListener("error", () => {
-          const thumb = img.closest(".thumb");
-          img.remove();
-          if (!thumb || thumb.querySelector(".ph")) return;
-          const fallback = document.createElement("span");
-          fallback.className = "ph";
-          fallback.textContent = "🥤";
-          thumb.appendChild(fallback);
+          const thumb = img.closest(".thumb"); img.remove();
+          if (thumb && !thumb.querySelector(".ph")) { const f = document.createElement("span"); f.className = "ph"; f.textContent = "🥤"; thumb.appendChild(f); }
         });
       });
     }
-
+    document.getElementById("chips").addEventListener("click", (e) => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      current = b.dataset.cat; renderChips(); render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    const shopList = document.getElementById("shop-list");
+    const onBuyClick = (event) => {
+      const link = event.target.closest("a.product"); if (!link) return;
+      const name = link.querySelector(".name");
+      if (window.trackCoupangClick) trackCoupangClick(name ? name.textContent : "");
+    };
+    shopList.addEventListener("click", onBuyClick);
+    shopList.addEventListener("auxclick", onBuyClick);
+    renderChips();
     render();
   </script>
 </body>

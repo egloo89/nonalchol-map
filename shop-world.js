@@ -38,13 +38,13 @@
   };
   // 나라별 검색어 (그 나라에서 실제로 쓰는 말)
   var SEARCHES = {
-    us: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"], ["🍾", "논알콜 스파클링", "non alcoholic sparkling wine"]],
-    uk: [["🍺", "논알콜 맥주", "alcohol free beer"], ["🍷", "논알콜 와인", "alcohol free wine"], ["🥃", "논알콜 증류주", "alcohol free spirits"], ["🍹", "논알콜 칵테일", "alcohol free cocktails"], ["🍾", "논알콜 스파클링", "alcohol free prosecco"]],
-    jp: [["🍺", "논알콜 맥주", "ノンアルコールビール"], ["🍷", "논알콜 와인", "ノンアルコールワイン"], ["🍋", "논알콜 사와", "ノンアルコール サワー"], ["🥃", "논알콜 증류주", "ノンアルコール ジン"], ["🍾", "논알콜 스파클링", "ノンアルコール スパークリング"]],
-    ca: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"]],
-    au: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"]],
+    us: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"], ["🍾", "논알콜 스파클링", "non alcoholic sparkling wine"], ["🍺", "Athletic Brewing", "Athletic Brewing non alcoholic beer"], ["🍺", "Heineken 0.0", "Heineken 0.0 non alcoholic beer"], ["🍺", "Guinness 0.0", "Guinness 0.0"], ["🍺", "Corona Sunbrew 0.0", "Corona Sunbrew 0.0"], ["🥃", "Lyre's", "Lyre's non alcoholic spirit"], ["🍸", "Ritual Zero Proof", "Ritual Zero Proof"], ["🍷", "Fre Wine", "Fre alcohol removed wine"], ["🍾", "Noughty", "Noughty alcohol free sparkling"], ["🍹", "Ghia", "Ghia non alcoholic aperitif"]],
+    uk: [["🍺", "논알콜 맥주", "alcohol free beer"], ["🍷", "논알콜 와인", "alcohol free wine"], ["🥃", "논알콜 증류주", "alcohol free spirits"], ["🍹", "논알콜 칵테일", "alcohol free cocktails"], ["🍾", "논알콜 스파클링", "alcohol free prosecco"], ["🍺", "Lucky Saint", "Lucky Saint alcohol free"], ["🍺", "Guinness 0.0", "Guinness 0.0"], ["🍺", "Heineken 0.0", "Heineken 0.0"], ["🥃", "Lyre's", "Lyre's alcohol free spirit"], ["🍾", "Noughty", "Noughty alcohol free sparkling"]],
+    jp: [["🍺", "논알콜 맥주", "ノンアルコールビール"], ["🍷", "논알콜 와인", "ノンアルコールワイン"], ["🍋", "논알콜 사와", "ノンアルコール サワー"], ["🥃", "논알콜 증류주", "ノンアルコール ジン"], ["🍾", "논알콜 스파클링", "ノンアルコール スパークリング"], ["🍺", "アサヒ ドライゼロ", "アサヒ ドライゼロ"], ["🍺", "サントリー オールフリー", "サントリー オールフリー"], ["🍺", "キリン グリーンズフリー", "キリン グリーンズフリー"], ["🍋", "のんある晩酌 レモンサワー", "のんある晩酌 レモンサワー ノンアル"], ["🍷", "ワインの休日", "サントリー ノンアルでワインの休日"]],
+    ca: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"], ["🍺", "Athletic Brewing", "Athletic Brewing non alcoholic beer"], ["🍺", "Heineken 0.0", "Heineken 0.0 non alcoholic beer"], ["🍺", "Guinness 0.0", "Guinness 0.0"], ["🍺", "Corona Sunbrew 0.0", "Corona Sunbrew 0.0"], ["🥃", "Lyre's", "Lyre's non alcoholic spirit"], ["🍸", "Ritual Zero Proof", "Ritual Zero Proof"], ["🍷", "Fre Wine", "Fre alcohol removed wine"], ["🍾", "Noughty", "Noughty alcohol free sparkling"], ["🍹", "Ghia", "Ghia non alcoholic aperitif"]],
+    au: [["🍺", "논알콜 맥주", "non alcoholic beer"], ["🍷", "논알콜 와인", "non alcoholic wine"], ["🥃", "논알콜 증류주", "non alcoholic spirits"], ["🍹", "논알콜 칵테일", "non alcoholic cocktails"], ["🍺", "Athletic Brewing", "Athletic Brewing non alcoholic beer"], ["🍺", "Heineken 0.0", "Heineken 0.0 non alcoholic beer"], ["🍺", "Guinness 0.0", "Guinness 0.0"], ["🍺", "Corona Sunbrew 0.0", "Corona Sunbrew 0.0"], ["🥃", "Lyre's", "Lyre's non alcoholic spirit"], ["🍸", "Ritual Zero Proof", "Ritual Zero Proof"], ["🍷", "Fre Wine", "Fre alcohol removed wine"], ["🍾", "Noughty", "Noughty alcohol free sparkling"], ["🍹", "Ghia", "Ghia non alcoholic aperitif"]],
     br: [["🍺", "논알콜 맥주", "cerveja sem álcool"], ["🍷", "논알콜 와인", "vinho sem álcool"], ["🍹", "논알콜 칵테일", "drink sem álcool"]],
-    de: [["🍺", "논알콜 맥주", "alkoholfreies bier"], ["🍷", "논알콜 와인", "alkoholfreier wein"], ["🥃", "논알콜 증류주", "alkoholfreier gin"], ["🍾", "논알콜 스파클링", "alkoholfreier sekt"]],
+    de: [["🍺", "논알콜 맥주", "alkoholfreies bier"], ["🍷", "논알콜 와인", "alkoholfreier wein"], ["🥃", "논알콜 증류주", "alkoholfreier gin"], ["🍾", "논알콜 스파클링", "alkoholfreier sekt"], ["🍺", "Erdinger Alkoholfrei", "Erdinger Alkoholfrei"], ["🍺", "Krombacher 0,0", "Krombacher 0,0"], ["🍺", "Paulaner Alkoholfrei", "Paulaner Weissbier alkoholfrei"], ["🍾", "Rotkäppchen Alkoholfrei", "Rotkäppchen alkoholfrei"]],
     fr: [["🍺", "논알콜 맥주", "bière sans alcool"], ["🍷", "논알콜 와인", "vin sans alcool"], ["🥃", "논알콜 증류주", "spiritueux sans alcool"], ["🍾", "논알콜 스파클링", "champagne sans alcool"]],
     es: [["🍺", "논알콜 맥주", "cerveza sin alcohol"], ["🍷", "논알콜 와인", "vino sin alcohol"], ["🥃", "논알콜 증류주", "ginebra sin alcohol"], ["🍹", "논알콜 칵테일", "cócteles sin alcohol"]],
     it: [["🍺", "논알콜 맥주", "birra analcolica"], ["🍷", "논알콜 와인", "vino analcolico"], ["🥃", "논알콜 증류주", "gin analcolico"], ["🍾", "논알콜 스파클링", "spumante analcolico"]],
@@ -80,14 +80,12 @@
     var box = document.getElementById("amazon-list");
     var items = SEARCHES[code] || SEARCHES.us;
     box.innerHTML =
-      '<section class="cat"><div class="cat-title" style="background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%)">' +
-      '<span class="emoji">🛒</span><span>' + esc(T("아마존에서 사기")) + '</span><span class="count" data-no-i18n>' + esc(STORES[code].label) + '</span></div>' +
+      '<section class="sec"><div class="sec-h"><h2>🛒 ' + esc(T("아마존에서 사기")) + '</h2><span data-no-i18n>' + esc(STORES[code].label) + '</span></div>' +
       '<div class="grid">' + items.map(function (it) {
         return '<a class="product amazon" href="' + esc(amazonUrl(code, it[2])) + '" target="_blank" rel="noopener sponsored">' +
           '<div class="thumb"><span class="ph">' + it[0] + '</span></div>' +
           '<div class="body"><div class="name">' + esc(T(it[1])) + '</div>' +
-          '<div class="price" data-no-i18n>“' + esc(it[2]) + '”</div>' +
-          '<div class="buy">' + esc(T("아마존에서 보기")) + ' →</div></div></a>';
+          '<div class="row"><span class="price" data-no-i18n>' + esc(it[2]) + '</span><span class="buy">' + esc(T("아마존에서 보기")) + ' →</span></div></div></a>';
       }).join("") + '</div></section>';
     var disc = document.getElementById("amazon-disclosure");
     disc.style.display = AMAZON_TAGS[code] ? "block" : "none";
@@ -96,11 +94,13 @@
   var subKo = null;
   function show(r) {
     var kr = r === "kr";
-    var sub = document.querySelector("header p");
+    var sub = document.getElementById("shop-sub");
     if (sub) {
-      if (subKo === null) subKo = "엄선한 논알콜 맥주·사와·하이볼·제로 탄산·와인을 쿠팡에서 바로 구매하세요";
+      if (subKo === null) subKo = "엄선한 논알콜 음료 · 쿠팡 바로 주문";
       sub.textContent = kr ? T(subKo) : T("인기 논알콜 음료 둘러보기");
     }
+    var chips = document.getElementById("chips");
+    if (chips) chips.style.display = kr ? "" : "none";
     document.getElementById("shop-list").style.display = kr ? "" : "none";
     document.getElementById("coupang-disclosure").style.display = kr ? "" : "none";
     document.getElementById("amazon-wrap").style.display = kr ? "none" : "";

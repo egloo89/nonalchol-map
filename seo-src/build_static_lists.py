@@ -205,33 +205,23 @@ def build_shop():
     src = read("shop.html")
     arr = extract_js_array(src, "const SHOP =")
     shop = js_json("globalThis.SHOP = " + arr + ";", "SHOP")
-    n = 0
     out = []
     for cat in shop:
         cards = []
         for p in cat.get("items", []):
-            n += 1
-            if p.get("img"):
-                thumb = '<img src="%s" alt="" loading="lazy" decoding="async" />' % esc(p["img"])
-            else:
-                thumb = '<span class="ph">%s</span>' % esc(cat.get("emoji", "🥤"))
-            price = '<div class="price">%s</div>' % esc(p["price"]) if p.get("price") else ""
-            label = "%d번. %s%s. 쿠팡에서 구매하기" % (n, p.get("name", ""), (", " + p["price"]) if p.get("price") else "")
+            img = p.get("img", "").replace("/thumbnails/remote/212x212ex/", "/thumbnails/remote/492x492ex/")
+            thumb = ('<img src="%s" alt="" loading="lazy" decoding="async" />' % esc(img)) if img else ('<span class="ph">%s</span>' % esc(cat.get("emoji", "🥤")))
+            label = "%s%s. 쿠팡에서 구매하기" % (p.get("name", ""), (", " + p["price"]) if p.get("price") else "")
             cards.append(
-                '<a class="product%s" href="%s" target="_blank" rel="noopener sponsored" aria-label="%s">'
-                '<span class="num">%d</span>'
+                '<a class="product" href="%s" target="_blank" rel="noopener sponsored" aria-label="%s">%s'
                 '<div class="thumb">%s</div>'
-                '<div class="body"><div class="name">%s</div>%s<div class="buy">구매하기 →</div></div>'
-                '</a>' % (" has-img" if p.get("img") else "", esc(p.get("url", "")), esc(label), n, thumb,
-                          esc(p.get("name", "")), price))
-        grad = cat.get("grad")
-        style = ("background: linear-gradient(135deg, %s 0%%, %s 100%%);" % (grad[0], grad[1])) if grad else ""
+                '<div class="body"><div class="name">%s</div><div class="row"><span class="price">%s</span><span class="buy">쿠팡 →</span></div></div>'
+                '</a>' % (esc(p.get("url", "")), esc(label), '<span class="best">추천</span>' if p.get("best") else "", thumb,
+                          esc(p.get("name", "")), esc(p.get("price", ""))))
         out.append(
-            '<section class="cat">'
-            '<div class="cat-title" style="%s"><span class="emoji">%s</span><span>%s</span>'
-            '<span class="count">%d개</span></div>'
+            '<section class="sec" id="cat-%s"><div class="sec-h"><h2>%s</h2><span>%d개</span></div>'
             '<div class="grid">%s</div></section>' % (
-                esc(style), esc(cat.get("emoji", "")), esc(cat.get("title", "")), len(cat.get("items", [])),
+                esc(cat.get("id", "")), esc(cat.get("emoji", "") + " " + cat.get("title", "")), len(cat.get("items", [])),
                 "".join(cards)))
     return "\n      ".join(out)
 
