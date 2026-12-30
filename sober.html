@@ -22,41 +22,44 @@
     .top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .back { display:inline-flex; align-items:center; gap:6px; color:var(--muted); text-decoration:none; font-size:14px; padding:6px 2px; }
     .brand { font-size:12px; letter-spacing:.12em; color:var(--blue); font-weight:700; }
-    .since { text-align:center; color:var(--muted); font-size:13px; margin-top:18px; }
-    .big { text-align:center; margin:4px 0 0; line-height:1; }
-    .big .n { font-size:clamp(84px,26vw,120px); font-weight:800; color:var(--blue); letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
-    .big .u { font-size:22px; color:var(--muted); margin-left:4px; }
-    .hms { text-align:center; font-size:21px; color:#e2e8f0; letter-spacing:.04em; margin-top:8px; font-variant-numeric:tabular-nums; }
-    .now { border:1.5px solid var(--green); border-radius:16px; padding:14px 16px; margin:22px 0 20px; background:rgba(16,185,129,.06); }
-    .now .lab { font-size:12px; color:var(--green); font-weight:700; margin-bottom:4px; }
-    .now .tt { font-size:16px; font-weight:700; margin-bottom:3px; }
-    .now .tx { font-size:14px; color:#d1fae5; }
-    .now.warn { border-color:var(--amber); background:rgba(245,158,11,.07); }
-    .now.warn .lab { color:var(--amber); } .now.warn .tx { color:#fde68a; }
-    .stage { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
-    .stage .s { font-size:15px; font-weight:800; letter-spacing:.02em; }
-    .stage .s b { font-size:26px; color:var(--green); margin-left:4px; }
-    .stage .s span { color:var(--dim); font-weight:600; }
-    .stage .p { font-size:20px; color:var(--blue); font-weight:800; font-variant-numeric:tabular-nums; }
-    .seg { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:3px; }
-    .seg i { height:30px; border-radius:4px; background:var(--line); position:relative; overflow:hidden; }
-    .seg i.done { background:linear-gradient(180deg,#3b82f6,#2563eb); }
-    .seg i.done.late { background:linear-gradient(180deg,#34d399,#10b981); }
-    .seg i.cur { background:var(--line); box-shadow:0 0 0 1.5px var(--green) inset; }
-    .seg i.cur::after { content:""; position:absolute; left:0; bottom:0; width:100%; height:var(--fill,0%); background:linear-gradient(180deg,#6ee7b7,#10b981); animation:pulse 1.6s ease-in-out infinite; }
-    @keyframes pulse { 50% { opacity:.45; } }
+    .since { text-align:center; color:var(--muted); font-size:13px; margin-top:14px; }
+    .dial { --size:min(76vw,300px); position:relative; width:var(--size); height:var(--size); margin:14px auto 6px; }
+    .dial::before { content:""; position:absolute; inset:16%; border-radius:50%; background:radial-gradient(circle at 50% 35%,#13233d,#0b1220 70%); box-shadow:0 0 60px rgba(45,212,191,.10) inset; }
+    .seg { position:absolute; inset:0; }
+    .seg i { position:absolute; left:50%; top:0; width:9px; height:13%; margin-left:-4.5px; border-radius:6px; background:#1b2638; transform-origin:50% calc(var(--size) / 2); overflow:hidden; }
+    .seg i.done { background:linear-gradient(0deg,#0ea5e9,#38bdf8); }
+    .seg i.done.late { background:linear-gradient(0deg,#14b8a6,#5eead4); }
+    .seg i.cur { background:#1b2638; box-shadow:0 0 0 1.5px #fbbf24 inset, 0 0 14px rgba(251,191,36,.45); }
+    .seg i.cur::after { content:""; position:absolute; left:0; bottom:0; width:100%; height:var(--fill,0%); background:linear-gradient(0deg,#f59e0b,#fde68a); animation:pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity:.5; } }
     @media (prefers-reduced-motion: reduce) { .seg i.cur::after { animation:none; } }
-    .seg-lab { display:flex; justify-content:space-between; font-size:11px; color:var(--dim); margin-top:7px; }
-    .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:20px; }
-    .stat { background:var(--card); border-radius:14px; padding:12px 14px; }
-    .stat .k { font-size:12px; color:var(--muted); }
-    .stat .v { font-size:19px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
-    .stat .v.amber { color:var(--amber); }
+    .core { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+    .dplus { font-size:clamp(46px,15vw,64px); font-weight:800; letter-spacing:-.03em; line-height:1; color:#f8fafc; font-variant-numeric:tabular-nums; }
+    .dplus span { background:linear-gradient(135deg,#5eead4,#38bdf8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .core .hms { font-size:14px; color:var(--muted); margin-top:8px; letter-spacing:.02em; font-variant-numeric:tabular-nums; }
+    .stg { margin-top:10px; font-size:12px; font-weight:700; color:#fbbf24; letter-spacing:.06em; background:rgba(251,191,36,.1); border-radius:999px; padding:4px 10px; }
+    .stg b { font-size:13px; }
+    .pin { display:flex; align-items:center; gap:12px; margin:18px 0 4px; padding:14px 14px 14px 16px; border-radius:18px; background:linear-gradient(120deg,#0f766e,#0369a1); box-shadow:0 10px 30px rgba(14,165,233,.18); }
+    .pin-tx { flex:1; min-width:0; }
+    .pin-tx b { display:block; font-size:15.5px; }
+    .pin-tx span { display:block; font-size:12.5px; color:#ccfbf1; margin-top:1px; }
+    .pin-btn { flex-shrink:0; background:#fff; color:#0f172a; border:0; border-radius:12px; padding:11px 14px; font-size:14px; font-weight:800; }
+    .now { border-left:4px solid #2dd4bf; border-radius:6px 16px 16px 6px; padding:13px 16px; margin:18px 0 0; background:var(--card); }
+    .now .lab { font-size:12px; color:#2dd4bf; font-weight:700; margin-bottom:4px; }
+    .now .tt { font-size:16px; font-weight:700; margin-bottom:3px; }
+    .now .tx { font-size:14px; color:#cbd5e1; }
+    .now.warn { border-left-color:var(--amber); }
+    .now.warn .lab { color:var(--amber); } .now.warn .tx { color:#fde68a; }
+    .strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:14px; background:var(--card); border-radius:16px; padding:12px 4px; }
+    .strip .stat { padding:0 6px; text-align:center; border-left:1px solid var(--line); }
+    .strip .stat:first-child { border-left:0; }
+    .stat .k { font-size:11.5px; color:var(--muted); }
+    .stat .v { font-size:15px; font-weight:800; margin-top:3px; font-variant-numeric:tabular-nums; }
+    .stat .v.amber { color:#fbbf24; }
     .cta { display:block; text-align:center; text-decoration:none; background:var(--blue2); color:#fff; font-weight:800; font-size:15.5px; border-radius:14px; padding:15px; margin-top:14px; }
     .row { display:flex; gap:8px; margin-top:10px; }
     .btn2 { flex:1; background:var(--card); color:#e2e8f0; border:1px solid var(--line); border-radius:12px; padding:12px 8px; font-size:14px; font-weight:700; }
     .btn2.red { color:var(--red); }
-    .widget-btn { width:100%; margin-top:10px; background:transparent; border:1.5px dashed #334155; color:#cbd5e1; border-radius:14px; padding:13px; font-size:14.5px; font-weight:700; }
     h2 { font-size:16px; margin:30px 0 12px; }
     .tl { list-style:none; margin:0; padding:0; }
     .tl li { display:grid; grid-template-columns:62px 1fr; gap:10px; padding:11px 0; border-top:1px solid var(--line); }
@@ -70,9 +73,12 @@
     .tl li.future { opacity:.6; }
     .note { font-size:12px; color:var(--dim); margin-top:20px; line-height:1.6; }
     .note a { color:var(--muted); }
-    .start { text-align:center; padding:40px 0 10px; }
-    .start h1 { font-size:26px; margin:0 0 10px; letter-spacing:-.02em; }
-    .start p { color:var(--muted); font-size:15px; margin:0 0 22px; }
+    .start { text-align:center; padding:28px 0 10px; }
+    .start h1 { font-size:27px; line-height:1.3; margin:0 0 12px; letter-spacing:-.02em; }
+    .start p { color:var(--muted); font-size:15px; margin:0 0 6px; line-height:1.6; }
+    .start p.small { font-size:13px; color:var(--dim); margin-bottom:26px; }
+    .orb { width:132px; height:132px; margin:6px auto 22px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 35%,#13233d,#0b1220 70%); box-shadow:0 0 0 2px #1b2638, 0 0 0 9px #0b1220, 0 0 0 11px rgba(45,212,191,.35), 0 0 40px rgba(56,189,248,.2); }
+    .orb span { font-size:34px; font-weight:800; background:linear-gradient(135deg,#5eead4,#38bdf8); -webkit-background-clip:text; background-clip:text; color:transparent; }
     .start .cta { max-width:320px; margin:0 auto; border:0; width:100%; }
     .start .alt { display:block; margin:14px auto 0; background:none; border:0; color:var(--blue); font-size:14px; font-weight:700; }
     .sheet-bg { position:fixed; inset:0; background:rgba(2,6,23,.7); display:none; align-items:flex-end; justify-content:center; z-index:50; }
@@ -100,8 +106,10 @@
 
   <!-- 시작 전 -->
   <section id="v-start" class="start" hidden>
-    <h1>오늘부터 금주, 같이 세어 볼까요?</h1>
-    <p>며칠째인지, 지금 몸에 어떤 변화가 생기는지 24단계로 보여 드려요.<br>기록은 이 휴대폰에만 저장돼요.</p>
+    <div class="orb" aria-hidden="true"><span>D+0</span></div>
+    <h1>오늘부터 금주,<br>같이 세어 볼까요?</h1>
+    <p>며칠째인지, 지금 몸에 생기는 변화를<br>24단계로 보여 드려요.</p>
+    <p class="small">기록은 이 휴대폰에만 저장돼요.</p>
     <button type="button" class="cta" id="b-start-now">지금부터 시작</button>
     <button type="button" class="alt" id="b-start-past">이미 금주 중이에요 (시작일 넣기)</button>
   </section>
@@ -109,8 +117,19 @@
   <!-- 진행 중 -->
   <section id="v-run" hidden>
     <div class="since" id="since"></div>
-    <div class="big"><span class="n" id="days">0</span><span class="u">일</span></div>
-    <div class="hms" id="hms">0시간 00분 00초</div>
+    <div class="dial">
+      <div class="seg" id="seg" role="img" aria-label="24단계 중 진행 상황"></div>
+      <div class="core">
+        <div class="dplus">D+<span id="days">0</span></div>
+        <div class="hms" id="hms">0시간 00분 00초</div>
+        <div class="stg">STAGE <b id="stage-n">1</b>/24 · <span id="stage-p">0%</span></div>
+      </div>
+    </div>
+
+    <div class="pin">
+      <div class="pin-tx"><b>홈 화면에 붙여 두기</b><span>폰을 켤 때마다 오늘의 기록이 보여요</span></div>
+      <button type="button" class="pin-btn" id="b-widget">위젯 추가</button>
+    </div>
 
     <div class="now" id="now-card" aria-live="polite">
       <div class="lab" id="now-lab">지금 내 몸</div>
@@ -118,14 +137,8 @@
       <div class="tx" id="now-text"></div>
     </div>
 
-    <div class="stage">
-      <span class="s">STAGE<b id="stage-n">1</b><span> / 24</span></span>
-      <span class="p" id="stage-p">0%</span>
-    </div>
-    <div class="seg" id="seg" role="img" aria-label="24단계 중 진행 상황"></div>
-    <div class="seg-lab"><span>금단 고비</span><span>1개월</span><span>1년</span></div>
 
-    <div class="grid2">
+    <div class="strip">
       <div class="stat"><div class="k">최장 기록</div><div class="v amber" id="best">-</div></div>
       <div class="stat"><div class="k">아낀 술값</div><div class="v" id="saved">-</div></div>
       <div class="stat"><div class="k">안 마신 잔</div><div class="v" id="cups">-</div></div>
@@ -133,7 +146,6 @@
     </div>
 
     <a class="cta" href="/?near=1">술 생각 날 때, 근처 논알콜 가게 찾기</a>
-    <button type="button" class="widget-btn" id="b-widget">📱 홈 화면에 위젯으로 추가</button>
     <div class="row">
       <button type="button" class="btn2" id="b-settings">⚙️ 술값·시작일</button>
       <button type="button" class="btn2 red" id="b-reset">다시 시작</button>
@@ -228,14 +240,14 @@
   function num(k, def) { var v = Number(get(k)); return isFinite(v) && get(k) !== null ? v : def; }
   function $(id) { return document.getElementById(id); }
   function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove("show"); }, 2600); }
-  function won(n) { return n >= 10000 ? "약 " + (Math.round(n / 1000) / 10).toLocaleString("ko-KR") + "만원" : "약 " + Math.round(n).toLocaleString("ko-KR") + "원"; }
+  function won(n) { return n >= 10000 ? (Math.round(n / 1000) / 10).toLocaleString("ko-KR") + "만원" : Math.round(n).toLocaleString("ko-KR") + "원"; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function whenLabel(h) { return h === 0 ? "시작" : h < 24 ? h + "시간" : h < 24 * 30 ? (h / 24) + "일" : h < 24 * 365 ? (h % (24 * 30) === 0 ? (h / 24 / 30) + "개월" : (h / 24) + "일") : "1년"; }
   function stats(ms) { if (window.NAMStats && window.NAMStats.hit) try { window.NAMStats.hit(ms); } catch (e) {} }
 
   var segEl = $("seg"), tlEl = $("tl");
   STAGES.forEach(function (s, i) {
-    var c = document.createElement("i"); segEl.appendChild(c);
+    var c = document.createElement("i"); c.style.transform = "rotate(" + (i * 15) + "deg)"; segEl.appendChild(c);
     var li = document.createElement("li");
     var w = document.createElement("div"); w.className = "when"; w.textContent = whenLabel(s.h);
     var b = document.createElement("div");
@@ -281,10 +293,10 @@
     }
     var best = Math.max(num(K.best, 0), el);
     var bestDays = Math.floor(best / D);
-    $("best").textContent = bestDays + "일" + (el >= num(K.best, 0) ? " · 갱신 중" : "");
+    $("best").textContent = bestDays + "일" + (el >= num(K.best, 0) ? " ↑" : "");
     var exactDays = el / D;
     $("saved").textContent = won(exactDays * num(K.money, 6000));
-    $("cups").textContent = "약 " + Math.floor(exactDays * num(K.cups, 3)).toLocaleString("ko-KR") + "잔";
+    $("cups").textContent = Math.floor(exactDays * num(K.cups, 3)).toLocaleString("ko-KR") + "잔";
     $("tries").textContent = Math.max(1, num(K.tries, 1)) + "회째";
   }
 
