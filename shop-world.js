@@ -11,7 +11,7 @@
   var T = typeof window.t === "function" ? window.t : function (s) { return s; };
 
   var AMAZON_TAGS = {
-    us: "", // 예: "nonalcmap-20"
+    us: "nonalcoholmap-20", // 2026-12-30 가입 (amazon.com)
     uk: "",
     jp: "",
     ca: "",
