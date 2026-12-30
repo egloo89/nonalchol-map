@@ -433,31 +433,50 @@
   function shareText() {
     var st = startTs(), days = st ? Math.floor((Date.now() - st) / D) : 0;
     var text = "나 금주 " + days + "일째 🔥 응원해 줘! 술 생각 날 땐 논알콜맵";
-    var url = "https://nonalcoholmap.com/sober";
+    var url = appLink("sober_share", days);
     if (navigator.share) { navigator.share({ text: text, url: url }).then(function () { msMark("share"); }).catch(function () {}); return; }
     try { navigator.clipboard.writeText(text + " " + url).then(function () { toast("링크를 복사했어요. 친구에게 붙여 넣어 주세요"); msMark("share"); }); } catch (e) {}
   }
+  function appLink(ref, days) { return "https://nonalcoholmap.com/app?ref=" + ref + (days ? "&d=" + days : ""); }
+  function copyLink(url) { try { if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {}); } catch (e) {} }
   function makeCard(cert) {
     var st = startTs(); if (!st) return;
     var el = Date.now() - st, days = Math.floor(el / D), i = levelAt(el / H), L = LEVELS[i], t = tierAt(i);
-    var c = document.createElement("canvas"); c.width = 1080; c.height = 1350; var x = c.getContext("2d");
-    var g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, "#0b1220"); g.addColorStop(1, "#13233d"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
-    x.textAlign = "center"; x.fillStyle = "#60a5fa"; x.font = "700 40px sans-serif"; x.fillText(cert ? "NON · 금주 레전드 인증서" : "NON · 금주 인증", 540, 130);
-    x.font = "200px sans-serif"; x.fillText(L[1], 540, 420);
-    x.fillStyle = "#f8fafc"; x.font = "800 190px sans-serif"; x.fillText("D+" + days, 540, 680);
-    x.fillStyle = t[2]; x.font = "800 56px sans-serif"; x.fillText("Lv." + (i + 1) + " " + L[2], 540, 800);
-    x.fillStyle = "#94a3b8"; x.font = "500 40px sans-serif";
-    var d0 = new Date(st); x.fillText(d0.getFullYear() + "." + (d0.getMonth() + 1) + "." + d0.getDate() + "부터 술 없이", 540, 880);
-    if (cert) { x.fillStyle = "#fbbf24"; x.font = "700 44px sans-serif"; x.fillText("배지 21개와 미션을 모두 모은 사람에게 드려요", 540, 990); }
-    x.fillStyle = "#e2e8f0"; x.font = "600 40px sans-serif"; x.fillText("술 생각 날 땐 논알콜맵", 540, 1180);
-    x.fillStyle = "#60a5fa"; x.font = "700 44px sans-serif"; x.fillText("nonalcoholmap.com", 540, 1250);
+    var link = appLink(cert ? "sober_cert" : "sober_card", days);
+    copyLink(link); // 인스타 스토리 '링크' 스티커에 바로 붙여 넣을 수 있게 미리 복사
+    var W = 1080, Hh = 1920, F = '"Pretendard","Noto Sans KR",system-ui,sans-serif';
+    var c = document.createElement("canvas"); c.width = W; c.height = Hh; var x = c.getContext("2d");
+    var g = x.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, "#0b1220"); g.addColorStop(1, "#13233d"); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
+    x.textAlign = "center";
+    x.fillStyle = "#60a5fa"; x.font = "700 44px " + F; x.fillText(cert ? "NON · 금주 레전드 인증서" : "NON · 금주 인증", 540, 200);
+    x.font = "230px " + F; x.fillText(L[1], 540, 520);
+    x.fillStyle = "#f8fafc"; x.font = "800 210px " + F; x.fillText("D+" + days, 540, 800);
+    x.fillStyle = t[2]; x.font = "800 62px " + F; x.fillText("Lv." + (i + 1) + " " + L[2], 540, 930);
+    x.fillStyle = "#94a3b8"; x.font = "500 42px " + F;
+    var d0 = new Date(st); x.fillText(d0.getFullYear() + "." + (d0.getMonth() + 1) + "." + d0.getDate() + "부터 술 없이", 540, 1010);
+    if (cert) { x.fillStyle = "#fbbf24"; x.font = "700 44px " + F; x.fillText("배지 21개와 미션을 모두 모은 사람", 540, 1100); }
+    // QR: 찍으면 앱 받기 페이지로 (안드로이드는 플레이스토어로 바로)
+    var qy = 1240, qs = 330;
+    x.fillStyle = "#ffffff"; roundRect(x, 540 - qs / 2 - 24, qy - 24, qs + 48, qs + 48, 28); x.fill();
+    try {
+      var q = qrcode(0, "M"); q.addData(link); q.make();
+      var n = q.getModuleCount(), cell = qs / n; x.fillStyle = "#0b1220";
+      for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(Math.floor(540 - qs / 2 + k * cell), Math.floor(qy + r * cell), Math.ceil(cell), Math.ceil(cell));
+    } catch (e) {}
+    x.fillStyle = "#e2e8f0"; x.font = "700 46px " + F; x.fillText("QR 찍고 같이 금주 기록 시작하기", 540, 1680);
+    x.fillStyle = "#60a5fa"; x.font = "700 44px " + F; x.fillText("nonalcoholmap.com/app", 540, 1750);
     c.toBlob(function (blob) {
       if (!blob) return;
       var file = new File([blob], "nonalcoholmap-sober.png", { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: "금주 D+" + days + " 🔥 nonalcoholmap.com/sober" }).then(function () { msMark("share"); }).catch(function () {}); return; }
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "nonalcoholmap-sober.png"; document.body.appendChild(a); a.click(); a.remove(); toast("인증 카드를 저장했어요");
+      toast("링크도 복사했어요. 스토리에 '링크' 스티커로 붙여 넣어 주세요");
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], text: "금주 D+" + days + " 🔥 같이 해요 " + link }).then(function () { msMark("share"); }).catch(function () {});
+        return;
+      }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "nonalcoholmap-sober.png"; document.body.appendChild(a); a.click(); a.remove();
     }, "image/png");
   }
+  function roundRect(x, l, t, w, h, r) { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
 
   $("b-near").addEventListener("click", function () { set("nam_sober_m_near", "1"); });
   applySkin(); renderMissions();
@@ -615,6 +634,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
 })();
 </script>
+<script src="vendor/qrcode.js"></script>
 <script src="analytics.js" defer></script>
 </body>
 </html>
