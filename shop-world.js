@@ -13,7 +13,7 @@
   var AMAZON_TAGS = {
     us: "nonalcoholmap-20", // 2026-12-30 가입 (amazon.com)
     uk: "",
-    jp: "",
+    jp: "nonalcoholmap-22", // 2027-01-03 가입 (amazon.co.jp)
     ca: "",
     au: "",
     br: "",
